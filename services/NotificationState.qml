@@ -28,6 +28,10 @@ Singleton {
     property var activePopup: null
     readonly property bool hasActivePopup: activePopup !== null
 
+    // Canlı C++ Notification nesneleri yalnızca burada tutulur; Repeater
+    // modellerine ham QObject* koymak Qt 6.12'de use-after-free çökmesine yol açar.
+    property var _liveNotifications: ({})
+
     // Kuyruk: ekranda popup varken gelenler burada bekler.
     property var popupQueue: []
 
@@ -60,16 +64,37 @@ Singleton {
         // Geçmişte tutulacaksa tracked = true (aksi halde nesne serbest kalır).
         notif.tracked = true
 
+        const notifKey = String(notif.id)
+        root._liveNotifications[notifKey] = notif
+        try {
+            if (notif.closed && typeof notif.closed.connect === "function") {
+                notif.closed.connect(function() {
+                    delete root._liveNotifications[notifKey]
+                })
+            }
+        } catch (e) {}
+
+        const safeActions = []
+        const rawActs = notif.actions || []
+        for (let i = 0; i < rawActs.length; i++) {
+            const a = rawActs[i]
+            if (a) {
+                safeActions.push({
+                    identifier: String(a.identifier || ""),
+                    text: String(a.text || a.identifier || "")
+                })
+            }
+        }
+
         const item = {
             id: notif.id,
-            rawNotification: notif,
             appName: notif.appName || "Sistem",
             appIcon: notif.appIcon || "",
             summary: notif.summary || "",
             body: notif.body || "",
             image: notif.image || "",
             urgency: notif.urgency,
-            actions: notif.actions || [],
+            actions: safeActions,
             // expiry: -1 = sunucu karar verir, 0 = asla kapatma
             expireTimeout: (typeof notif.expireTimeout === "number") ? notif.expireTimeout : -1,
             time: Qt.formatTime(new Date(), "hh:mm")
@@ -86,6 +111,17 @@ Singleton {
             root.popupQueue = q
         } else {
             list.unshift(item)
+        }
+        if (list.length > root.maxHistory) {
+            const dropped = list.slice(root.maxHistory)
+            for (let i = 0; i < dropped.length; i++) {
+                const dk = String(dropped[i].id)
+                const live = root._liveNotifications[dk]
+                if (live) {
+                    try { live.dismiss() } catch (e) {}
+                    delete root._liveNotifications[dk]
+                }
+            }
         }
         root.notifications = list.slice(0, root.maxHistory)
 
@@ -153,9 +189,6 @@ Singleton {
     }
 
     function dismissPopup() {
-        if (root.activePopup && root.activePopup.rawNotification) {
-            try { root.activePopup.rawNotification.dismiss() } catch (e) {}
-        }
         root.activePopup = null
         root.drainQueue()
     }
@@ -164,35 +197,39 @@ Singleton {
         let list = root.notifications.slice()
         const idx = list.findIndex(n => n.id === id)
         if (idx >= 0) {
-            const item = list[idx]
-            if (item.rawNotification) {
-                try { item.rawNotification.dismiss() } catch (e) {}
-            }
             list.splice(idx, 1)
             root.notifications = list
+        }
+        const key = String(id)
+        const live = root._liveNotifications[key]
+        if (live) {
+            try { live.dismiss() } catch (e) {}
+            delete root._liveNotifications[key]
         }
         root.popupQueue = root.popupQueue.filter(n => n.id !== id)
         if (root.activePopup && root.activePopup.id === id) root.activePopup = null
     }
 
     function clearAll() {
-        for (let i = 0; i < root.notifications.length; i++) {
-            const item = root.notifications[i]
-            if (item.rawNotification) {
-                try { item.rawNotification.dismiss() } catch (e) {}
+        const keys = Object.keys(root._liveNotifications)
+        for (let i = 0; i < keys.length; i++) {
+            const live = root._liveNotifications[keys[i]]
+            if (live) {
+                try { live.dismiss() } catch (e) {}
             }
         }
+        root._liveNotifications = ({})
         root.notifications = []
         root.popupQueue = []
         root.activePopup = null
     }
 
     function invokeAction(notificationId, actionIdentifier) {
-        const item = root.notifications.find(n => n.id === notificationId)
-        if (item && item.rawNotification && item.rawNotification.actions) {
-            for (let i = 0; i < item.rawNotification.actions.length; i++) {
-                const act = item.rawNotification.actions[i]
-                if (act.identifier === actionIdentifier) {
+        const live = root._liveNotifications[String(notificationId)]
+        if (live && live.actions) {
+            for (let i = 0; i < live.actions.length; i++) {
+                const act = live.actions[i]
+                if (act && act.identifier === actionIdentifier) {
                     try { act.invoke() } catch (e) {}
                     break
                 }
