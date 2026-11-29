@@ -13,10 +13,10 @@ Item {
         implicitHeight: mainLayout.implicitHeight + 32
 
         anchors.top: parent.top
-        anchors.topMargin: TimeState.isPanelOpen ? 44 : 24
+        anchors.topMargin: TimeState.isPanelOpen ? Theme.panelTopMargin : Math.max(0, Theme.panelTopMargin - 16)
         anchors.horizontalCenter: parent.horizontalCenter
 
-        color: Theme.bgGlass
+        color: Theme.bgPanel
         radius: Theme.radiusPanel
         border.color: Theme.borderSubtle
         border.width: Theme.borderWidth

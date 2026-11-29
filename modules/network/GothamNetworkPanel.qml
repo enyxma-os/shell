@@ -38,8 +38,8 @@ Item {
         id: card
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.topMargin: 42
-        anchors.rightMargin: 12
+        anchors.topMargin: NetworkState.isOpen ? Theme.panelTopMargin : Math.max(0, Theme.panelTopMargin - 16)
+        anchors.rightMargin: Theme.panelRightMargin
         width: 368
         height: Math.min(parent.height - 64, contentCol.implicitHeight + 28)
 
@@ -47,6 +47,14 @@ Item {
         radius: 0
         border.color: Theme.borderFocus
         border.width: 1
+
+        Behavior on anchors.topMargin {
+            enabled: !Theme.reduceMotion
+            NumberAnimation {
+                duration: Theme.animNormal
+                easing.type: Easing.OutQuint
+            }
+        }
 
         MouseArea {
             anchors.fill: parent

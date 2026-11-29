@@ -10,13 +10,13 @@ Item {
         id: mainCard
         anchors {
             top: parent.top
-            topMargin: NotificationState.isPanelOpen ? 42 : 20
+            topMargin: NotificationState.isPanelOpen ? Theme.panelTopMargin : Math.max(0, Theme.panelTopMargin - 16)
             right: parent.right
-            rightMargin: 12
+            rightMargin: Theme.panelRightMargin
         }
         implicitWidth: 340
         implicitHeight: contentCol.implicitHeight + Theme.spacingMedium * 2
-        color: Theme.bgGlass
+        color: Theme.bgPanel
         radius: Theme.radiusPanel
         border.color: Theme.borderSubtle
         border.width: Theme.borderWidth

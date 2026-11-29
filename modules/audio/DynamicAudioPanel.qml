@@ -63,8 +63,8 @@ Item {
         id: card
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.topMargin: Theme.barHeight + Theme.barMarginTop + 8
-        anchors.rightMargin: 12
+        anchors.topMargin: AudioState.isOpen ? Theme.panelTopMargin : Math.max(0, Theme.panelTopMargin - 16)
+        anchors.rightMargin: Theme.panelRightMargin
         width: 396
         height: Math.min(parent.height - Theme.barHeight - 28, 540)
         color: Theme.bgPanel
@@ -72,6 +72,14 @@ Item {
         border.color: Theme.borderSubtle
         border.width: Theme.borderWidth
         clip: true
+
+        Behavior on anchors.topMargin {
+            enabled: !Theme.reduceMotion
+            NumberAnimation {
+                duration: Theme.animNormal
+                easing.type: Easing.OutQuint
+            }
+        }
 
         MouseArea {
             anchors.fill: parent

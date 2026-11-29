@@ -38,15 +38,23 @@ Item {
         id: card
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.topMargin: 42
-        anchors.rightMargin: 12
+        anchors.topMargin: NetworkState.isOpen ? Theme.panelTopMargin : Math.max(0, Theme.panelTopMargin - 16)
+        anchors.rightMargin: Theme.panelRightMargin
         width: 364
         height: Math.min(parent.height - 64, contentCol.implicitHeight + Theme.spacingMedium * 2)
 
-        color: Theme.bgGlass
+        color: Theme.bgPanel
         radius: Theme.radiusPanel
         border.color: Theme.borderSubtle
         border.width: Theme.borderWidth
+
+        Behavior on anchors.topMargin {
+            enabled: !Theme.reduceMotion
+            NumberAnimation {
+                duration: Theme.animNormal
+                easing.type: Easing.OutQuint
+            }
+        }
 
         // Kart ici tiklamalari yakala; disariya tiklama overlay'i kapatir
         MouseArea {

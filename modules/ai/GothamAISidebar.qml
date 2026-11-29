@@ -17,8 +17,9 @@ Item {
         id: dockCard
         anchors {
             top: parent.top
-            topMargin: AIState.isOpen ? Theme.barHeight : 18
+            topMargin: AIState.isOpen ? Theme.panelTopMargin : Math.max(0, Theme.panelTopMargin - 16)
             right: parent.right
+            rightMargin: Theme.panelRightMargin
         }
         implicitWidth: 448
         implicitHeight: root.currentTabH

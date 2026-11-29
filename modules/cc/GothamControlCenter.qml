@@ -22,13 +22,22 @@ Item {
         id: drawerCard
         anchors {
             top: parent.top
-            topMargin: Theme.barHeight
+            topMargin: SystemState.isControlCenterOpen ? Theme.panelTopMargin : Math.max(0, Theme.panelTopMargin - 16)
             right: parent.right
+            rightMargin: Theme.panelRightMargin
         }
         width: 360
         implicitHeight: contentCol.implicitHeight + Theme.spacingMedium * 2
         radius: 0
         color: Theme.bgPanel
+
+        Behavior on anchors.topMargin {
+            enabled: !Theme.reduceMotion
+            NumberAnimation {
+                duration: Theme.animNormal
+                easing.type: Easing.OutQuint
+            }
+        }
 
         // Sol ve alt kenar icin 1px keskin sinir hatlari
         Rectangle {

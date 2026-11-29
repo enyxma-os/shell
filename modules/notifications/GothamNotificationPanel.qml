@@ -9,8 +9,9 @@ Item {
         id: dockCard
         anchors {
             top: parent.top
-            topMargin: NotificationState.isPanelOpen ? Theme.barHeight : 18
+            topMargin: NotificationState.isPanelOpen ? Theme.panelTopMargin : Math.max(0, Theme.panelTopMargin - 16)
             right: parent.right
+            rightMargin: Theme.panelRightMargin
         }
         implicitWidth: 360
         implicitHeight: contentCol.implicitHeight + 24

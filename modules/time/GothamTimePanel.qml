@@ -11,7 +11,7 @@ Item {
         implicitHeight: deckCol.implicitHeight + 24
 
         anchors.top: parent.top
-        anchors.topMargin: TimeState.isPanelOpen ? Theme.barHeight : 18
+        anchors.topMargin: TimeState.isPanelOpen ? Theme.panelTopMargin : Math.max(0, Theme.panelTopMargin - 16)
         anchors.horizontalCenter: parent.horizontalCenter
 
         color: Theme.bgPanel

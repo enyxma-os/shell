@@ -17,9 +17,9 @@ Item {
         id: mainCard
         anchors {
             top: parent.top
-            topMargin: AIState.isOpen ? 44 : 20
+            topMargin: AIState.isOpen ? Theme.panelTopMargin : Math.max(0, Theme.panelTopMargin - 16)
             right: parent.right
-            rightMargin: 14
+            rightMargin: Theme.panelRightMargin
         }
         implicitWidth: 432
         implicitHeight: root.currentTabH

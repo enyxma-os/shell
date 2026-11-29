@@ -588,12 +588,22 @@ Rectangle {
         // Yerel Bar Eklentileri (~/.config/enyxma/plugins)
         Repeater {
             model: PluginState.activeBarPlugins
-            delegate: Loader {
+            delegate: RowLayout {
                 required property var modelData
-                source: "file://" + modelData.entryPath
-                asynchronous: true
-                Layout.alignment: Qt.AlignVCenter
-                Layout.leftMargin: 4
+                Layout.fillHeight: true
+                spacing: 0
+
+                Rectangle {
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: 1
+                    color: Theme.borderSubtle
+                }
+
+                Loader {
+                    source: "file://" + modelData.entryPath
+                    asynchronous: true
+                    Layout.fillHeight: true
+                }
             }
         }
 

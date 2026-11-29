@@ -20,15 +20,23 @@ Item {
         anchors {
             top: parent.top
             right: parent.right
-            topMargin: Theme.barHeight + Theme.barMarginTop + 6
-            rightMargin: 12
+            topMargin: SystemState.isControlCenterOpen ? Theme.panelTopMargin : Math.max(0, Theme.panelTopMargin - 16)
+            rightMargin: Theme.panelRightMargin
         }
         width: 340
         implicitHeight: contentCol.implicitHeight + Theme.spacingMedium * 2
-        color: Theme.bgGlass
+        color: Theme.bgPanel
         radius: Theme.radiusPanel
         border.color: Theme.borderSubtle
         border.width: Theme.borderWidth
+
+        Behavior on anchors.topMargin {
+            enabled: !Theme.reduceMotion
+            NumberAnimation {
+                duration: Theme.animNormal
+                easing.type: Easing.OutQuint
+            }
+        }
 
         // Kart uzerindeki bos tiklamalarin dis kapatmaya gecmesini onle
         MouseArea {
