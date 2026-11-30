@@ -524,6 +524,83 @@ Item {
                             }
                         }
 
+                        Rectangle {
+                            width: parent.width
+                            implicitHeight: 54
+                            radius: Theme.radiusButton
+                            color: Theme.surface1
+                            border.color: UpdateState.staleCount > 0 ? Theme.accent : Theme.borderSubtle
+                            border.width: 1
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 12
+                                anchors.rightMargin: 12
+                                spacing: 10
+
+                                Rectangle {
+                                    width: 8
+                                    height: 8
+                                    radius: 4
+                                    color: !UpdateState.hasData ? Theme.textMuted : (UpdateState.staleCount > 0 ? Theme.accent : Theme.success)
+                                }
+
+                                Column {
+                                    Layout.fillWidth: true
+                                    spacing: 2
+
+                                    Text {
+                                        text: I18n.t("Sistem Güncelliği", "System Freshness")
+                                        color: Theme.textMuted
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 10
+                                        font.bold: true
+                                    }
+
+                                    Text {
+                                        width: parent.width
+                                        text: UpdateState.refreshing
+                                            ? I18n.t("Denetleniyor...", "Checking...")
+                                            : (UpdateState.hasData
+                                                ? I18n.t(UpdateState.summaryTr, UpdateState.summaryEn)
+                                                : I18n.t("Henüz denetlenmedi · enyxma status", "Not checked yet · enyxma status"))
+                                        color: Theme.textPrimary
+                                        font.family: Theme.fontMono
+                                        font.pixelSize: 11
+                                        font.bold: true
+                                        elide: Text.ElideRight
+                                    }
+                                }
+
+                                Rectangle {
+                                    implicitWidth: updBtnTxt.implicitWidth + 18
+                                    implicitHeight: 28
+                                    radius: Theme.radiusButton
+                                    color: updMa.containsMouse ? Theme.surfaceHover : Theme.surface2
+                                    border.color: updMa.containsMouse ? Theme.accent : Theme.borderSubtle
+                                    border.width: 1
+
+                                    Text {
+                                        id: updBtnTxt
+                                        anchors.centerIn: parent
+                                        text: UpdateState.refreshing ? "…" : I18n.t("Denetle", "Check")
+                                        color: Theme.textPrimary
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 11
+                                        font.bold: true
+                                    }
+
+                                    MouseArea {
+                                        id: updMa
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: UpdateState.refresh()
+                                    }
+                                }
+                            }
+                        }
+
                         Rectangle { width: parent.width; height: 1; color: Theme.borderSubtle }
 
                         Text { text: I18n.t("Hızlı Erişim", "Quick Access"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true }
