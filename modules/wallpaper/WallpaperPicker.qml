@@ -192,6 +192,7 @@ PanelWindow {
         Loader {
             id: stageLoader
             anchors.fill: parent
+            active: WallpaperState.pickerVisible || root.reveal > 0.0
             visible: root.filteredWallpapers.length > 0
             sourceComponent: Theme.isGotham ? gothamStageComponent : dynamicStageComponent
             onLoaded: {

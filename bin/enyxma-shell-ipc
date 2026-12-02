@@ -1,0 +1,40 @@
+#!/bin/sh
+# enyxma-shell-ipc — Enyxma Shell için güvenli, zaman aşımı korumalı IPC sarmalayıcısı.
+#
+# Kullanım:
+#   enyxma-shell-ipc <hedef> <eylem> [argümanlar...]
+#   enyxma-shell-ipc --list
+#
+# Neden ayrı bir giriş noktası:
+#   - Çakışan QS_CONFIG_PATH ortam değişkenini temizler
+#   - Çalışma ağacı yolunu tek merkezden çözer
+#   - Askıda kalan veya yeniden başlayan kabukta kısayolları kilitlememek için
+#     zaman aşımı uygular (ENYXMA_IPC_TIMEOUT, varsayılan 3 saniye)
+set -eu
+
+if [ "$#" -lt 1 ]; then
+    echo "kullanım: enyxma-shell-ipc <hedef> <eylem> [argümanlar...] | --list" >&2
+    exit 2
+fi
+
+RUNTIME_SHELL="${ENYXMA_SHELL_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/enyxma-shell/runtime}/shell.qml"
+TIMEOUT_SEC="${ENYXMA_IPC_TIMEOUT:-3}"
+
+if [ ! -f "$RUNTIME_SHELL" ]; then
+    echo "enyxma-shell-ipc: shell.qml bulunamadı: $RUNTIME_SHELL" >&2
+    exit 1
+fi
+
+run_qs() {
+    if command -v timeout >/dev/null 2>&1; then
+        exec env -u QS_CONFIG_PATH timeout "${TIMEOUT_SEC}" quickshell -p "$RUNTIME_SHELL" "$@"
+    else
+        exec env -u QS_CONFIG_PATH quickshell -p "$RUNTIME_SHELL" "$@"
+    fi
+}
+
+if [ "$1" = "--list" ] || [ "$1" = "show" ]; then
+    run_qs ipc show
+fi
+
+run_qs ipc call "$@"

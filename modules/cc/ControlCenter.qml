@@ -1,95 +1,30 @@
-import Quickshell
-import Quickshell.Wayland
-import Quickshell.Io
 import QtQuick
 import "../../services"
+import "../../widgets"
 
 /**
- * ControlCenter — Enyxma Shell Kontrol Merkezi Yonlendiricisi.
- *
- * Ekran kaplayan saydam overlay katmani olarak calisir; disariya tiklama ve Esc
- * ile kapatma ergononomisini saglar, gece isigi durumunu tutar ve temaya gore
- * Dynamic veya Gotham varyantini yukler.
+ * ControlCenter — Enyxma Shell Kontrol Merkezi Yönlendiricisi.
  */
-PanelWindow {
+EnyxmaOverlayWindow {
     id: root
 
-    property var modelData
-    screen: modelData
+    panelNamespace: "enyxma-cc"
+    isOpen: SystemState.isControlCenterOpen
+    onCloseRequested: SystemState.closeControlCenter()
 
-    WlrLayershell.namespace: "enyxma-cc"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: SystemState.isControlCenterOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    exclusionMode: ExclusionMode.Ignore
-
-    anchors {
-        top: true
-        bottom: true
-        left: true
-        right: true
-    }
-
-    color: "transparent"
-    visible: contentHost.opacity > 0.0
-
-    // Gece Isigi durumu — SettingsState uzerinden merkezi yonetilir
-
-    Connections {
-        target: SystemState
-        function onIsControlCenterOpenChanged() {
-            if (SystemState.isControlCenterOpen) {
-                contentHost.forceActiveFocus()
-            }
+    dynamicComponent: Component {
+        DynamicControlCenter {
+            anchors.fill: parent
+            nightLightActive: SettingsState.nightLightEnabled
+            onToggleNightLightRequested: SettingsState.toggleNightLight()
         }
     }
 
-    Item {
-        id: contentHost
-        anchors.fill: parent
-        focus: SystemState.isControlCenterOpen
-        opacity: SystemState.isControlCenterOpen ? 1.0 : 0.0
-
-        Behavior on opacity {
-            enabled: !Theme.reduceMotion
-            NumberAnimation {
-                duration: Theme.animNormal
-                easing.type: Easing.OutQuint
-            }
-        }
-
-        Keys.onEscapePressed: (event) => {
-            SystemState.closeControlCenter()
-            event.accepted = true
-        }
-
-        // Kart disina tiklaninca Kontrol Merkezini kapat
-        MouseArea {
+    gothamComponent: Component {
+        GothamControlCenter {
             anchors.fill: parent
-            onClicked: SystemState.closeControlCenter()
-        }
-
-        Loader {
-            id: ccLoader
-            anchors.fill: parent
-            sourceComponent: Theme.isGotham ? gothamCcComponent : dynamicCcComponent
-        }
-
-        Component {
-            id: dynamicCcComponent
-            DynamicControlCenter {
-                anchors.fill: parent
-                nightLightActive: SettingsState.nightLightEnabled
-                onToggleNightLightRequested: SettingsState.toggleNightLight()
-            }
-        }
-
-        Component {
-            id: gothamCcComponent
-            GothamControlCenter {
-                anchors.fill: parent
-                nightLightActive: SettingsState.nightLightEnabled
-                onToggleNightLightRequested: SettingsState.toggleNightLight()
-            }
+            nightLightActive: SettingsState.nightLightEnabled
+            onToggleNightLightRequested: SettingsState.toggleNightLight()
         }
     }
 }

@@ -30,7 +30,7 @@ PanelWindow {
     implicitHeight: mainCard.implicitHeight
     color: "transparent"
 
-    visible: mainCard.opacity > 0.0
+    visible: MediaState.isPanelOpen || mainCard.opacity > 0.0
 
     Behavior on margins.top {
         enabled: !Theme.reduceMotion

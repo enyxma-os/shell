@@ -1,86 +1,26 @@
-import Quickshell
-import Quickshell.Wayland
 import QtQuick
 import "../../services"
+import "../../widgets"
 
 /**
- * PerformancePanel — Birlesik Sistem Paneli Yonlendiricisi (Performans & Depolama).
- *
- * Disariya tiklama ve Esc ile kapatma ergonomisini saglar;
- * aktif temaya gore DynamicPerformancePanel veya GothamPerformancePanel yukler.
+ * PerformancePanel — Birleşik Sistem Paneli Yönlendiricisi (Performans & Depolama).
  */
-PanelWindow {
+EnyxmaOverlayWindow {
     id: root
 
-    property var modelData
-    screen: modelData
+    panelNamespace: "enyxma-performance"
+    isOpen: PerformanceState.isOpen
+    onCloseRequested: PerformanceState.close()
 
-    WlrLayershell.namespace: "enyxma-performance"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: PerformanceState.isOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    exclusionMode: ExclusionMode.Ignore
-
-    anchors {
-        top: true
-        bottom: true
-        left: true
-        right: true
-    }
-
-    color: "transparent"
-    visible: contentHost.opacity > 0.0
-
-    Connections {
-        target: PerformanceState
-        function onIsOpenChanged() {
-            if (PerformanceState.isOpen) {
-                contentHost.forceActiveFocus()
-            }
+    dynamicComponent: Component {
+        DynamicPerformancePanel {
+            anchors.fill: parent
         }
     }
 
-    Item {
-        id: contentHost
-        anchors.fill: parent
-        focus: PerformanceState.isOpen
-        opacity: PerformanceState.isOpen ? 1.0 : 0.0
-
-        Behavior on opacity {
-            enabled: !Theme.reduceMotion
-            NumberAnimation {
-                duration: Theme.animNormal
-                easing.type: Easing.OutQuint
-            }
-        }
-
-        Keys.onEscapePressed: (event) => {
-            PerformanceState.close()
-            event.accepted = true
-        }
-
-        MouseArea {
+    gothamComponent: Component {
+        GothamPerformancePanel {
             anchors.fill: parent
-            onClicked: PerformanceState.close()
-        }
-
-        Loader {
-            id: perfLoader
-            anchors.fill: parent
-            sourceComponent: Theme.isGotham ? gothamPerfComponent : dynamicPerfComponent
-        }
-
-        Component {
-            id: dynamicPerfComponent
-            DynamicPerformancePanel {
-                anchors.fill: parent
-            }
-        }
-
-        Component {
-            id: gothamPerfComponent
-            GothamPerformancePanel {
-                anchors.fill: parent
-            }
         }
     }
 }

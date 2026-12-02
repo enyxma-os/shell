@@ -24,7 +24,7 @@ PanelWindow {
     }
 
     color: "transparent"
-    visible: overlayRect.opacity > 0.0
+    visible: OverviewState.isOpen || overlayRect.opacity > 0.0
 
     Item {
         id: keyHandler

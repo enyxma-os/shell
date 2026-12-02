@@ -1,93 +1,27 @@
-import Quickshell
-import Quickshell.Wayland
 import QtQuick
 import "../../services"
+import "../../widgets"
 
 /**
- * SettingsPanel — Enyxma Ayarlar Penceresi Yonlendiricisi.
- *
- * Disariya tiklama ve Esc ile kapatma ergonomisini saglar;
- * aktif temaya gore DynamicSettingsPanel veya GothamSettingsPanel yukler.
+ * SettingsPanel — Enyxma Ayarlar Penceresi Yönlendiricisi.
  */
-PanelWindow {
+EnyxmaOverlayWindow {
     id: root
 
-    property var modelData
-    screen: modelData
+    panelNamespace: "enyxma-settings"
+    isOpen: SettingsState.isOpen
+    scrimOpacity: 0.52
+    onCloseRequested: SettingsState.close()
 
-    WlrLayershell.namespace: "enyxma-settings"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: SettingsState.isOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    exclusionMode: ExclusionMode.Ignore
-
-    anchors {
-        top: true
-        bottom: true
-        left: true
-        right: true
-    }
-
-    color: "transparent"
-    visible: contentHost.opacity > 0.0
-
-    Connections {
-        target: SettingsState
-        function onIsOpenChanged() {
-            if (SettingsState.isOpen) {
-                contentHost.forceActiveFocus()
-            }
+    dynamicComponent: Component {
+        DynamicSettingsPanel {
+            anchors.fill: parent
         }
     }
 
-    Item {
-        id: contentHost
-        anchors.fill: parent
-        focus: SettingsState.isOpen
-        opacity: SettingsState.isOpen ? 1.0 : 0.0
-
-        Behavior on opacity {
-            enabled: !Theme.reduceMotion
-            NumberAnimation {
-                duration: Theme.animNormal
-                easing.type: Easing.OutQuint
-            }
-        }
-
-        Keys.onEscapePressed: (event) => {
-            SettingsState.close()
-            event.accepted = true
-        }
-
-        Rectangle {
+    gothamComponent: Component {
+        GothamSettingsPanel {
             anchors.fill: parent
-            color: Theme.scrim
-            opacity: 0.52
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            onClicked: SettingsState.close()
-        }
-
-        Loader {
-            id: settingsLoader
-            anchors.fill: parent
-            sourceComponent: Theme.isGotham ? gothamSettingsComponent : dynamicSettingsComponent
-        }
-
-        Component {
-            id: dynamicSettingsComponent
-            DynamicSettingsPanel {
-                anchors.fill: parent
-            }
-        }
-
-        Component {
-            id: gothamSettingsComponent
-            GothamSettingsPanel {
-                anchors.fill: parent
-            }
         }
     }
 }
-
