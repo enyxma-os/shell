@@ -14,7 +14,6 @@ import "./modules/performance"
 import "./modules/media"
 import "./modules/time"
 import "./modules/wallpaper"
-import "./modules/overview"
 import "./modules/settings"
 import "./modules/audio"
 import "./modules/bluetooth"
@@ -192,16 +191,7 @@ ShellRoot {
         }
     }
 
-    // ── 17. Genel Bakış / Mission Control (odaklı ekran) ──────────────
-    Variants {
-        model: ScreenState.overlayScreens
-        Overview {
-            property var modelData
-            screen: modelData
-        }
-    }
-
-    // ── 18. Enyxma Ayarlar Penceresi (odaklı ekran) ───────────────────
+    // ── 17. Enyxma Ayarlar Penceresi (odaklı ekran) ───────────────────
     Variants {
         model: ScreenState.overlayScreens
         SettingsPanel {

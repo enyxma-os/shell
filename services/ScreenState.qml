@@ -65,7 +65,6 @@ Singleton {
         PerformanceState?.close()
         MediaState?.close()
         NotificationState?.close()
-        OverviewState?.close()
         WallpaperState?.closePicker()
         MediaBrowserState?.close()
         SettingsState?.close()

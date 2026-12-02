@@ -29,7 +29,6 @@ Singleton {
             { id: "theme-cycle",       title: I18n.t("Tema Değiştir — Dynamic / Gotham", "Cycle Theme — Dynamic / Gotham"),         subtitle: I18n.t("Aktif masaüstü tasarım kimliğini ve renk motorunu değiştirir", "Switches active desktop visual identity and color engine"),      icon: "󰏘", badge: "SUPER + T" },
             { id: "wallpaper-picker",  title: I18n.t("Duvar Kağıdı Koleksiyonu", "Wallpaper Collection"),                            subtitle: I18n.t("Temaya özel duvar kağıdı galerisini açar", "Opens theme-specific wallpaper gallery"),                                         icon: "󰸉", badge: "SUPER + SHIFT + T" },
             { id: "screenshot-studio", title: I18n.t("Ekran Alıntısı ve Çizim Stüdyosu", "Screenshot & Annotation Studio"),          subtitle: I18n.t("Bölge seçimi, ok, kutu, sansür ve çerçeveleme aracı", "Region selection, arrows, boxes, redaction, and framing tool"),          icon: "󰄀", badge: "SUPER + SHIFT + S" },
-            { id: "overview",          title: I18n.t("Genel Bakış — Masaüstü Şeridi", "Overview — Workspace Strip"),                 subtitle: I18n.t("Tüm açık pencereleri ve çalışma alanlarını yönetir", "Manages all open windows and workspaces"),                               icon: "󰕮", badge: "SUPER + TAB" },
             { id: "control-center",    title: I18n.t("Kontrol Merkezi", "Control Center"),                                           subtitle: I18n.t("Ses, parlaklık, gece ışığı, Bluetooth ve hızlı ayarlar", "Volume, brightness, night light, Bluetooth, and quick settings"),       icon: "󰒓", badge: "SUPER + D" },
             { id: "enyxma-settings",   title: I18n.t("Enyxma Ayarlar", "Enyxma Settings"),                                           subtitle: I18n.t("Görünüm, üst çubuk modülleri, kısayollar ve sistem tercihleri", "Appearance, top bar modules, shortcuts, and system preferences"),   icon: "󰒓", badge: "SUPER + I" },
             { id: "ai-assistant",      title: I18n.t("Enyxma AI Kenar Çubuğu", "Enyxma AI Sidebar"),                                 subtitle: I18n.t("Yapay zeka sohbet, araçlar ve kullanım paneli", "AI chat, tools, and usage panel"),                                                icon: "󰧑", badge: "SUPER + S" },
@@ -159,9 +158,6 @@ Singleton {
             break
         case "screenshot-studio":
             Quickshell.execDetached(["enyxma-shot"])
-            break
-        case "overview":
-            OverviewState.open()
             break
         case "control-center":
             SystemState.openControlCenter()

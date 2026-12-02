@@ -135,7 +135,6 @@ Singleton {
             { keys: "SUPER + SHIFT + T", action: en ? "Wallpaper gallery" : "Duvar kağıdı galerisi" },
             { keys: "SUPER + SHIFT + S", action: en ? "Screenshot & annotation studio" : "Ekran alıntısı ve çizim stüdyosu" },
             { keys: "SUPER + ALT + S", action: en ? "Save full-screen capture" : "Tam ekran görüntüsü kaydet" },
-            { keys: "SUPER + Tab", action: en ? "Overview — workspace strip" : "Genel bakış — masaüstü şeridi" },
             { keys: "SUPER + D", action: en ? "Control Center" : "Kontrol Merkezi" },
             { keys: "SUPER + S", action: en ? "Enyxma AI sidebar" : "Enyxma AI kenar çubuğu" },
             { keys: "SUPER + N", action: en ? "Notification center" : "Bildirim merkezi" },
@@ -823,7 +822,6 @@ Singleton {
         if (s.indexOf("tui_file_manager") >= 0) return en ? "Yazi file manager" : "Yazi dosya yöneticisi"
         if (s.indexOf("web_browser") >= 0) return en ? "Web browser" : "Web tarayıcı"
         if (s.indexOf("screen_lock") >= 0) return en ? "Lock screen" : "Ekranı kilitle"
-        if (s.indexOf("\"overview\"") >= 0) return en ? "Overview — workspace strip" : "Genel bakış — masaüstü şeridi"
         if (s.indexOf("\"dashboard\"") >= 0) return en ? "Control Center" : "Kontrol Merkezi"
         if (s.indexOf("\"ai\"") >= 0) return en ? "Enyxma AI sidebar" : "Enyxma AI kenar çubuğu"
         if (s.indexOf("\"notifications\"") >= 0) return en ? "Notification center" : "Bildirim merkezi"
