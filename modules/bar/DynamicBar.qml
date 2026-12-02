@@ -211,7 +211,8 @@ Rectangle {
         // Sistem Tepsisi
         Tray {
             id: tray
-            visible: SettingsState.showTray && implicitWidth > 0
+            visible: SettingsState.showTray && tray.hasItems
+            Layout.alignment: Qt.AlignVCenter
         }
     }
 }

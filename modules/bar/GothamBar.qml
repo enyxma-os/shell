@@ -725,14 +725,20 @@ Rectangle {
             }
         }
 
-        // Sistem Tepsisi
+        // Sistem Tepsisi (tam boy kokpit hücresi + 1px ayrım çizgisi)
+        Rectangle {
+            visible: SettingsState.showTray && tray.hasItems
+            Layout.fillHeight: true
+            Layout.preferredWidth: 1
+            color: Theme.borderSubtle
+        }
+
         Tray {
             id: tray
-            visible: SettingsState.showTray && implicitWidth > 0
+            visible: SettingsState.showTray && tray.hasItems
             Layout.fillWidth: false
+            Layout.fillHeight: true
             Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: visible ? Theme.spacingXS : 0
-            Layout.rightMargin: visible ? Theme.spacingSmall : 0
         }
     }
 

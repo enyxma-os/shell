@@ -1,67 +1,123 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import Quickshell.Services.SystemTray
 import "../../services"
-import "../../widgets"
 
 /**
- * Tray — StatusNotifierItem tepsisi.
- * Her tepsi öğesi için 24x24 EnyxmaPill içinde 16x16 sınırlandırılmış ikon.
+ * Tray — Çift temalı StatusNotifierItem sistem tepsisi.
+ *
+ * - `hasItems` doğrudan `SystemTray.items.values.length` üzerinden okunur;
+ *   `implicitWidth > 0` kilitlenmesinden kaynaklanan kaybolma hatasını giderir.
+ * - Gotham 2.0: Tam boy kokpit hücresi + tek renk/kehribar hover uyumu.
+ * - Dynamic: Tüm tepsi ikonları tek birleşik hap içinde, Matugen uyumlu yumuşak ton.
  */
-RowLayout {
+Item {
     id: root
-    spacing: Theme.spacingXS
 
-    Repeater {
-        model: SystemTray.items
+    readonly property int itemCount: (SystemTray.items && SystemTray.items.values)
+        ? SystemTray.items.values.length
+        : 0
+    readonly property bool hasItems: itemCount > 0
 
-        EnyxmaPill {
-            id: trayPill
-            Layout.preferredWidth: 24
-            Layout.preferredHeight: 24
-            implicitWidth: 24
-            implicitHeight: 24
-            clip: true
-            visible: !!modelData
+    implicitWidth: hasItems ? trayContainer.implicitWidth : 0
+    implicitHeight: Theme.isGotham ? Theme.barHeight : Math.max(24, Theme.barHeight - 8)
 
-            onRightClicked: {
-                if (modelData) {
-                    modelData.display(trayPill, 0, trayPill.height)
+    Rectangle {
+        id: trayContainer
+        anchors.fill: parent
+        implicitWidth: trayRow.implicitWidth + (Theme.isGotham ? 12 : 16)
+        implicitHeight: root.implicitHeight
+        radius: Theme.isGotham ? 0 : (height / 2)
+        color: Theme.isGotham ? "transparent" : Theme.surface1
+        border.color: Theme.isGotham ? "transparent" : Theme.borderSubtle
+        border.width: Theme.isGotham ? 0 : Theme.borderWidth
+
+        RowLayout {
+            id: trayRow
+            anchors.centerIn: parent
+            spacing: Theme.isGotham ? 4 : 6
+
+            Repeater {
+                model: SystemTray.items
+
+                delegate: Rectangle {
+                    id: trayCell
+                    required property var modelData
+
+                    readonly property bool hovered: cellMa.containsMouse
+
+                    Layout.preferredWidth: Theme.isGotham ? 28 : 22
+                    Layout.preferredHeight: Theme.isGotham ? (Theme.barHeight - 4) : 22
+                    radius: Theme.isGotham ? 0 : 11
+                    color: trayCell.hovered ? Theme.surfaceHover : "transparent"
+                    visible: !!trayCell.modelData
+
+                    Behavior on color {
+                        enabled: !Theme.reduceMotion
+                        ColorAnimation { duration: Theme.animFast }
+                    }
+
+                    // Gotham 2.0 aktif hover alt vurgu çizgisi
+                    Rectangle {
+                        visible: Theme.isGotham && trayCell.hovered
+                        anchors.bottom: parent.bottom
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        height: 2
+                        color: Theme.accent
+                    }
+
+                    Image {
+                        id: trayIcon
+                        anchors.centerIn: parent
+                        width: 15
+                        height: 15
+                        sourceSize.width: 30
+                        sourceSize.height: 30
+                        source: trayCell.modelData?.icon ?? ""
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                        visible: false
+                    }
+
+                    MultiEffect {
+                        anchors.fill: trayIcon
+                        source: trayIcon
+                        visible: trayIcon.status === Image.Ready
+                        saturation: Theme.isGotham ? -1.0 : (trayCell.hovered ? 0.0 : -0.65)
+                        brightness: Theme.isGotham ? (trayCell.hovered ? 0.12 : 0.0) : 0.0
+                        colorization: Theme.isGotham ? (trayCell.hovered ? 0.65 : 0.20) : 0.0
+                        colorizationColor: trayCell.hovered ? Theme.accent : Theme.textPrimary
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        visible: !!(trayCell.modelData && trayIcon.status !== Image.Ready)
+                        text: "•"
+                        color: trayCell.hovered ? Theme.accent : Theme.textMuted
+                        font.family: Theme.fontMono
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
+
+                    MouseArea {
+                        id: cellMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: (mouse) => {
+                            if (!trayCell.modelData) return
+                            if (mouse.button === Qt.RightButton) {
+                                trayCell.modelData.display(trayCell, 0, trayCell.height)
+                            } else if (mouse.button === Qt.MiddleButton) {
+                                trayCell.modelData.secondaryActivate()
+                            } else {
+                                trayCell.modelData.activate()
+                            }
+                        }
+                    }
                 }
-            }
-
-            onClicked: {
-                if (modelData) {
-                    modelData.activate()
-                }
-            }
-
-            onMiddleClicked: {
-                if (modelData) {
-                    modelData.secondaryActivate()
-                }
-            }
-
-            Image {
-                Layout.preferredWidth: 16
-                Layout.preferredHeight: 16
-                Layout.alignment: Qt.AlignCenter
-                sourceSize.width: 16
-                sourceSize.height: 16
-                width: 16
-                height: 16
-                source: modelData?.icon ?? ""
-                fillMode: Image.PreserveAspectFit
-                visible: status === Image.Ready
-            }
-
-            Text {
-                visible: !!(modelData && !modelData.icon)
-                text: "•"
-                color: Theme.textMuted
-                font.family: Theme.fontMono
-                font.pixelSize: Theme.fontSizeSmall
-                Layout.alignment: Qt.AlignCenter
             }
         }
     }
