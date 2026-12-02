@@ -18,16 +18,21 @@ Row {
             readonly property bool isViewed: OverviewState.viewedWorkspaceId === deskCard.modelData.id
             readonly property bool isActive: OverviewState.activeWorkspaceId === deskCard.modelData.id
             readonly property var wsClients: OverviewState.clientsForWorkspace(deskCard.modelData.id)
+            readonly property bool isDropHover: stripDrop.containsDrag
 
             width: 84
             height: 44
             radius: Theme.radiusWidget
 
-            color: deskCard.isViewed ? Theme.surfaceActive : (cardMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
-            border.width: (deskCard.isViewed || deskCard.isActive) ? 2 : Theme.borderWidth
-            border.color: deskCard.isViewed ? Theme.accent : (deskCard.isActive ? Theme.borderFocus : Theme.borderSubtle)
+            color: deskCard.isDropHover
+                ? Theme.surfaceActive
+                : (deskCard.isViewed ? Theme.surfaceActive : (cardMa.containsMouse ? Theme.surfaceHover : Theme.surface1))
+            border.width: (deskCard.isDropHover || deskCard.isViewed || deskCard.isActive) ? 2 : Theme.borderWidth
+            border.color: (deskCard.isDropHover || deskCard.isViewed)
+                ? Theme.accent
+                : (deskCard.isActive ? Theme.borderFocus : Theme.borderSubtle)
 
-            scale: cardMa.containsMouse ? (Theme.isGotham ? 1.0 : 1.04) : 1.0
+            scale: (cardMa.containsMouse || deskCard.isDropHover) ? (Theme.isGotham ? 1.0 : 1.05) : 1.0
 
             Behavior on scale {
                 enabled: !Theme.reduceMotion
@@ -38,6 +43,18 @@ Row {
                 ColorAnimation { duration: Theme.animFast }
             }
 
+            DropArea {
+                id: stripDrop
+                anchors.fill: parent
+                keys: ["enyxma-window"]
+                onDropped: (drop) => {
+                    if (drop.source && drop.source.windowAddress) {
+                        OverviewState.moveClientToWorkspace(drop.source.windowAddress, deskCard.modelData.id)
+                        drop.accept()
+                    }
+                }
+            }
+
             ColumnLayout {
                 anchors.centerIn: parent
                 spacing: 2
@@ -45,7 +62,7 @@ Row {
                 Text {
                     Layout.alignment: Qt.AlignHCenter
                     text: ("0" + deskCard.modelData.id).slice(-2)
-                    color: deskCard.isViewed ? Theme.accent : Theme.textPrimary
+                    color: (deskCard.isDropHover || deskCard.isViewed) ? Theme.accent : Theme.textPrimary
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeNormal
                     font.bold: true
@@ -75,26 +92,43 @@ Row {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: OverviewState.viewedWorkspaceId = deskCard.modelData.id
+                onDoubleClicked: OverviewState.switchWorkspace(deskCard.modelData.id)
             }
         }
     }
 
-    // Trailing "YENİ +" Kartı
+    // Trailing "YENİ +" Kartı (sürükle-bırak ile yeni çalışma alanına taşıma destekli)
     Rectangle {
         id: addCard
-        width: 68
+        readonly property bool isDropHover: addDrop.containsDrag
+
+        width: 72
         height: 44
         radius: Theme.radiusWidget
 
-        color: addMa.containsMouse ? Theme.surfaceHover : Theme.surface1
-        border.width: Theme.borderWidth
-        border.color: addMa.containsMouse ? Theme.accent : Theme.borderSubtle
+        color: addCard.isDropHover
+            ? Theme.surfaceActive
+            : (addMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
+        border.width: addCard.isDropHover ? 2 : Theme.borderWidth
+        border.color: (addCard.isDropHover || addMa.containsMouse) ? Theme.accent : Theme.borderSubtle
 
-        scale: addMa.containsMouse ? (Theme.isGotham ? 1.0 : 1.04) : 1.0
+        scale: (addMa.containsMouse || addCard.isDropHover) ? (Theme.isGotham ? 1.0 : 1.05) : 1.0
 
         Behavior on scale {
             enabled: !Theme.reduceMotion
             NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutQuint }
+        }
+
+        DropArea {
+            id: addDrop
+            anchors.fill: parent
+            keys: ["enyxma-window"]
+            onDropped: (drop) => {
+                if (drop.source && drop.source.windowAddress) {
+                    OverviewState.moveClientToNewWorkspace(drop.source.windowAddress)
+                    drop.accept()
+                }
+            }
         }
 
         RowLayout {
@@ -103,7 +137,7 @@ Row {
 
             Text {
                 text: "+"
-                color: addMa.containsMouse ? Theme.accent : Theme.textSecondary
+                color: (addCard.isDropHover || addMa.containsMouse) ? Theme.accent : Theme.textSecondary
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeNormal
                 font.bold: true
@@ -111,7 +145,7 @@ Row {
 
             Text {
                 text: I18n.t("YENİ", "NEW")
-                color: addMa.containsMouse ? Theme.accent : Theme.textSecondary
+                color: (addCard.isDropHover || addMa.containsMouse) ? Theme.accent : Theme.textSecondary
                 font.family: Theme.fontMono
                 font.pixelSize: 10
                 font.bold: true
