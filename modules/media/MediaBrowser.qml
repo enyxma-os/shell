@@ -26,7 +26,7 @@ PanelWindow {
         ? WlrKeyboardFocus.Exclusive
         : WlrKeyboardFocus.None
 
-    visible: MediaBrowserState.isOpen
+    visible: MediaBrowserState.isOpen || root.reveal > 0.0
 
     property real reveal: MediaBrowserState.isOpen ? 1.0 : 0.0
     Behavior on reveal {
@@ -95,8 +95,8 @@ PanelWindow {
     // Karartma katmanı (Scrim)
     Rectangle {
         anchors.fill: parent
-        color: Qt.rgba(0.04, 0.05, 0.08, 0.85)
-        opacity: root.reveal
+        color: Theme.scrim
+        opacity: root.reveal * 0.85
 
         MouseArea {
             anchors.fill: parent
@@ -260,7 +260,7 @@ PanelWindow {
             height: stage.focusedH
 
             Repeater {
-                model: root.filteredItems.length
+                model: (MediaBrowserState.isOpen || root.reveal > 0.0) ? root.filteredItems.length : 0
 
                 delegate: Item {
                     id: cardItem
@@ -337,7 +337,8 @@ PanelWindow {
                                 width: 36
                                 height: 36
                                 radius: 18
-                                color: Qt.rgba(0.04, 0.05, 0.08, 0.75)
+                                color: Theme.bgDark
+                                opacity: 0.82
                                 anchors.centerIn: parent
 
                                 Text {
@@ -421,7 +422,7 @@ PanelWindow {
                 implicitWidth: toastLabel.implicitWidth + 24
                 implicitHeight: 28
                 radius: 14
-                color: Qt.rgba(0.04, 0.05, 0.08, 0.90)
+                color: Theme.bgPanel
                 border.color: Theme.accent
                 border.width: 1
 

@@ -28,7 +28,7 @@ PanelWindow {
     }
 
     color: "transparent"
-    visible: contentHost.opacity > 0.0
+    visible: LauncherState.isOpen || contentHost.opacity > 0.0
 
     Item {
         id: contentHost
@@ -51,6 +51,7 @@ PanelWindow {
         Loader {
             id: launcherLoader
             anchors.fill: parent
+            active: LauncherState.isOpen || contentHost.opacity > 0.0
             sourceComponent: Theme.isGotham ? gothamLauncherComponent : dynamicLauncherComponent
         }
 
