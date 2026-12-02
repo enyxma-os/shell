@@ -242,7 +242,7 @@ Singleton {
     Process {
         id: heavyProc
         running: false
-        command: ["ps", "-eo", "pid=,comm=,%cpu=,rss="]
+        command: ["ps", "-eo", "pid=,comm=,%cpu=,rss=,args="]
         stdout: StdioCollector { id: heavyOut }
         onExited: (code) => {
             root._lastPsText = heavyOut.text
@@ -250,12 +250,17 @@ Singleton {
         }
     }
 
-    function humanAppName(comm) {
+    function humanAppName(comm, args) {
         var c = String(comm || "").trim()
         var low = c.toLowerCase()
+        var a = String(args || "").toLowerCase()
         if (low === "chromium" || low === "chrome" || low.indexOf("chromium-") === 0) return "Chromium"
         if (low === "antigravity-ide" || low.indexOf("antigravity") === 0) return "Antigravity IDE"
-        if (low === ".quickshell-wra" || low === "quickshell") return "Enyxma Shell"
+        if (low === ".quickshell-wra" || low === "quickshell") {
+            if (a.indexOf("enyxma-record") >= 0) return "Enyxma Record"
+            if (a.indexOf("screenshot") >= 0) return "Enyxma Shot"
+            return "Enyxma Shell"
+        }
         if (low === "firefox" || low === ".firefox-wrappe") return "Firefox"
         if (low === "kitty") return "Kitty"
         if (low === "foot") return "Foot"
@@ -284,8 +289,9 @@ Singleton {
             var rawCpu = parseFloat(parts[2]) || 0
             var rssKiB = parseFloat(parts[3]) || 0
             if (rawCpu <= 0 && rssKiB < 10240) continue
+            var args = parts.length > 4 ? parts.slice(4).join(" ") : ""
 
-            var appName = root.humanAppName(comm)
+            var appName = root.humanAppName(comm, args)
             var low = comm.toLowerCase()
             var protectedApp = (low === "hyprland" || low.indexOf(".hyprland-wrap") === 0 || low === ".quickshell-wra" || low === "quickshell" || low === "systemd" || low === "dbus-daemon")
 
