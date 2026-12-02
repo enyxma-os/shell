@@ -5,25 +5,19 @@ import QtQuick
 import "."
 
 /**
- * MediaBrowserState — ekran görüntüsü / video tarayıcısı.
+ * MediaBrowserState — Enyxma Ekran Görüntüsü & Kayıt Stüdyosu Merkezi.
  *
- * P0 DÜZELTMELERİ:
- *  1. `scanMedia()`: `bash -c` + dizi döngüsü yerine doğrudan `find`
- *     (çoklu başlangıç dizini destekler; kabuk yok).
- *  2. `deleteItem()`: `rm -f` fallback'i KALDIRILDI. Önce `gio trash`,
- *     başarısızsa `trash-put`; ikisi de başarısızsa kullanıcıya hata.
- *     Eski kod çıkış kodunu yok sayıp her durumda "Dosya silindi 🗑️"
- *     diyordu (silinemeyen dosya için sahte başarı).
- *  3. `copyItem()`: dosya yolu stdin ile `wl-copy`'ye yazılır (kabuk yok).
- *     Görsel *piksel* kopyası bu repoda desteklenmiyor — .jpg'yi
- *     `--type image/png` ile kopyalamak bozuk panoya yol açıyordu.
- *  4. `openInMockupStudio()`: `sh -c` kaldırıldı, env objesiyle execDetached.
+ * - Dosyaları değiştirilme tarihine (%T@) göre en yeniden en eskiye sıralar
+ * - Dosya boyutunu (%s) okunabilir biçimde sunar
+ * - Görselleri `enyxma-clip` ile gerçek piksel olarak panoya kopyalar
+ * - `enyxma-shot` ve `enyxma-record` ile doğrudan entegre çalışır
+ * - Güvenli çöp kutusu silme (`gio trash` / `trash-put`)
  */
 Singleton {
     id: root
 
     property bool isOpen: false
-    property string mode: "screenshots"
+    property string mode: "screenshots" // screenshots | videos
     property var items: []
     property bool isScanning: false
     property string toastText: ""
@@ -56,16 +50,32 @@ Singleton {
         scanMedia()
     }
 
+    function setMode(targetMode) {
+        var m = (targetMode === "videos") ? "videos" : "screenshots"
+        if (mode === m && items.length > 0) return
+        mode = m
+        items = []
+        scanMedia()
+    }
+
     function close() { isOpen = false }
 
     function formatLabel(path) {
         if (!path) return ""
         var name = String(path).split("/").pop().replace(/\.[^.]+$/, "")
-        var m1 = name.match(/(\d{4})_(\d{2})_(\d{2})_(\d{2})_(\d{2})_(\d{2})/)
+        var m1 = name.match(/(\d{4})[-_](\d{2})[-_](\d{2})[-_](\d{2})[-_](\d{2})[-_](\d{2})/)
         if (m1) return m1[1] + "-" + m1[2] + "-" + m1[3] + "  " + m1[4] + ":" + m1[5] + ":" + m1[6]
-        var m2 = name.match(/(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})/)
+        var m2 = name.match(/(\d{4})(\d{2})(\d{2})[-_](\d{2})(\d{2})(\d{2})/)
         if (m2) return m2[1] + "-" + m2[2] + "-" + m2[3] + "  " + m2[4] + ":" + m2[5] + ":" + m2[6]
         return name
+    }
+
+    function formatBytes(bytes) {
+        var b = Number(bytes) || 0
+        if (b < 1024) return b + " B"
+        if (b < 1024 * 1024) return (b / 1024).toFixed(0) + " KB"
+        if (b < 1024 * 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + " MB"
+        return (b / (1024 * 1024 * 1024)).toFixed(2) + " GB"
     }
 
     Process {
@@ -75,7 +85,6 @@ Singleton {
         stdout: StdioCollector { id: scanOut }
         onExited: (code) => {
             root.isScanning = false
-            // `find` eksik dizinde 1 döner ama stdout yine geçerlidir.
             root.consumeScan(scanOut.text)
         }
     }
@@ -84,13 +93,15 @@ Singleton {
         var lines = String(text || "").split("\n")
         var res = []
         var seen = {}
-        for (var i = 0; i < lines.length && res.length < 100; i++) {
+        for (var i = 0; i < lines.length; i++) {
             var line = lines[i]
             if (!line) continue
-            var tab = line.indexOf("\t")
-            var p = tab >= 0 ? line.substring(tab + 1) : line
-            if (!p) continue
-            if (seen[p]) continue
+            var parts = line.split("\t")
+            if (parts.length < 3) continue
+            var mtime = parseFloat(parts[0]) || 0
+            var sizeBytes = parseFloat(parts[1]) || 0
+            var p = parts.slice(2).join("\t")
+            if (!p || seen[p]) continue
             seen[p] = true
             var fn = p.substring(p.lastIndexOf("/") + 1)
             res.push({
@@ -98,9 +109,14 @@ Singleton {
                 rawPath: p,
                 fileName: fn,
                 label: root.formatLabel(p),
+                mtime: mtime,
+                sizeText: root.formatBytes(sizeBytes),
                 isVideo: root.mode === "videos"
             })
         }
+        // En yeni dosyalar her zaman en başta
+        res.sort((a, b) => b.mtime - a.mtime)
+        if (res.length > 100) res = res.slice(0, 100)
         root.items = res
     }
 
@@ -115,14 +131,14 @@ Singleton {
                 .concat(["-maxdepth", "1", "-type", "f", "(",
                          "-iname", "*.mp4", "-o", "-iname", "*.mkv", "-o",
                          "-iname", "*.webm", "-o", "-iname", "*.mov", ")",
-                         "-printf", "%T@\t%p\n"])
+                         "-printf", "%T@\t%s\t%p\n"])
         } else {
             dirs = [root.home + "/Pictures/Screenshots", root.home + "/Pictures"]
             args = ["find"].concat(dirs)
                 .concat(["-maxdepth", "1", "-type", "f", "(",
                          "-iname", "*.png", "-o", "-iname", "*.jpg", "-o",
                          "-iname", "*.jpeg", "-o", "-iname", "*.webp", ")",
-                         "-printf", "%T@\t%p\n"])
+                         "-printf", "%T@\t%s\t%p\n"])
         }
         scanProc.exec(args)
     }
@@ -131,6 +147,7 @@ Singleton {
         id: openProc
         command: []
     }
+
     function openItem(path) {
         if (!path) return
         var p = String(path).replace(/^file:\/\//, "")
@@ -138,27 +155,50 @@ Singleton {
         root.close()
     }
 
-    function openInMockupStudio(path) {
-        if (!path) return
-        var p = String(path).replace(/^file:\/\//, "")
-        var shellDir = Quickshell.env("ENYXMA_SHELL_DIR")
-        var base = (shellDir && shellDir.length > 0)
-            ? shellDir
-            : (Quickshell.env("HOME") + "/.config/quickshell")
-        Quickshell.execDetached({
-            command: ["quickshell", "-p", base + "/modules/screenshot/shell.qml"],
-            environment: ({ ENYXMA_SHOT_OPEN: p })
-        })
+    function openFolder() {
+        var dir = root.mode === "videos"
+            ? (root.home + "/Videos/Recordings")
+            : (root.home + "/Pictures/Screenshots")
+        openProc.exec(["xdg-open", dir])
         root.close()
     }
 
-    // ── Panoya kopyalama (kabuk yok) ─────────────────────────────────
+    function newScreenshot() {
+        root.close()
+        Quickshell.execDetached(["env", "-u", "QS_CONFIG_PATH", "enyxma-shot"])
+    }
+
+    function openRecordStudio() {
+        root.close()
+        Quickshell.execDetached(["enyxma-record", "panel", "toggle"])
+    }
+
+    function openInMockupStudio(path) {
+        if (!path) return
+        var p = String(path).replace(/^file:\/\//, "")
+        root.close()
+        Quickshell.execDetached({
+            command: ["env", "-u", "QS_CONFIG_PATH", "enyxma-shot"],
+            environment: ({ ENYXMA_SHOT_OPEN: p })
+        })
+    }
+
+    // ── Görsel Piksel veya Video Yolu Kopyalama ──────────────────────
     Process {
-        id: copyProc
+        id: clipImageProc
+        running: false
+        onExited: (code) => {
+            if (code === 0) root.showToast(I18n.t("Görsel panoya kopyalandı", "Image copied to clipboard"))
+            else root.showToast(I18n.t("Görsel kopyalanamadı", "Image copy failed"))
+        }
+    }
+
+    Process {
+        id: copyPathProc
         running: false
         stdinEnabled: true
         onExited: (code) => {
-            if (code === 0) root.showToast(I18n.t("Dosya yolu panoya kopyalandı 📋", "File path copied to clipboard 📋"))
+            if (code === 0) root.showToast(I18n.t("Dosya yolu panoya kopyalandı", "File path copied to clipboard"))
             else root.showToast(I18n.t("Kopyalanamadı — wl-copy gerekli", "Copy failed — wl-copy required"))
         }
     }
@@ -166,22 +206,26 @@ Singleton {
     function copyItem(path, isVideo) {
         if (!path) return
         var p = String(path).replace(/^file:\/\//, "")
-        copyProc.exec(["wl-copy"])
-        copyProc.write(p + "\n")
-        copyProc.stdinEnabled = false
+        if (!isVideo) {
+            clipImageProc.exec(["enyxma-clip", p])
+            return
+        }
+        copyPathProc.stdinEnabled = true
+        copyPathProc.exec(["wl-copy"])
+        copyPathProc.write(p + "\n")
+        copyPathProc.stdinEnabled = false
     }
 
-    // ── Çöp kutusu (P0: sessiz rm YOK) ───────────────────────────────
+    // ── Çöp kutusu (sessiz rm YOK) ───────────────────────────────────
     Process {
         id: trashProc
         running: false
         stderr: StdioCollector { id: trashErr }
         onExited: (code) => {
             if (code === 0) {
-                root.showToast(I18n.t("Çöp kutusuna taşındı 🗑️", "Moved to trash 🗑️"))
+                root.showToast(I18n.t("Çöp kutusuna taşındı", "Moved to trash"))
                 root.scanMedia()
             } else {
-                // gio yok/başarısız → trash-put dene
                 trashFallback.exec(["trash-put", "--", root.pendingPath])
             }
         }
@@ -193,10 +237,9 @@ Singleton {
         stderr: StdioCollector { id: fallbackErr }
         onExited: (code) => {
             if (code === 0) {
-                root.showToast(I18n.t("Çöp kutusuna taşındı 🗑️", "Moved to trash 🗑️"))
+                root.showToast(I18n.t("Çöp kutusuna taşındı", "Moved to trash"))
                 root.scanMedia()
             } else {
-                // Niyetli olarak `rm -f` YOK: geri alınamaz silme yapılmaz.
                 var msg = (fallbackErr.text || "").trim().split("\n")[0]
                 root.showToast(I18n.t("Silinemedi: ", "Delete failed: ") + (msg !== "" ? msg : I18n.t("çöp kutusu aracı bulunamadı", "trash utility not found")))
             }
@@ -227,8 +270,4 @@ Singleton {
         function toggle(): void { root.toggle("screenshots") }
         function refresh(): void { root.scanMedia() }
     }
-
-    // NOT: eski kod Component.onCompleted'de kapalı panel için de ~/Pictures
-    // taraması yapıyordu (her shell açılışında fazladan `find`). Artık tarama
-    // yalnızca panel gerçekten açıldığında çalışır (open() içinde).
 }
