@@ -77,15 +77,28 @@ Singleton {
     property var disabledPlugins: []
     property var _pendingDefaultPlugins: []
 
-    // ── Geri Al / Undo ───────────────────────────────────────────────
+    // ── Geri Al / Undo ve Otomatik Kayit Göstergesi ──────────────────
     property string undoLabel: ""
     property var _undoSnapshot: null
+    property bool justSaved: false
 
     Timer {
         id: undoTimer
-        interval: 5500
+        interval: 2500
         repeat: false
         onTriggered: root.undoLabel = ""
+    }
+
+    Timer {
+        id: savedTimer
+        interval: 1800
+        repeat: false
+        onTriggered: root.justSaved = false
+    }
+
+    function dismissUndo() {
+        root.undoLabel = ""
+        undoTimer.stop()
     }
 
     // ── Global Ayar Arama Dizini ─────────────────────────────────────
@@ -791,6 +804,10 @@ Singleton {
     function save() {
         try {
             settingsFile.setText(JSON.stringify(snapshotPayload(), null, 2))
+            if (root._loaded) {
+                root.justSaved = true
+                savedTimer.restart()
+            }
         } catch (e) {
             console.warn("SettingsState: JSON yazilamadi:", e)
         }

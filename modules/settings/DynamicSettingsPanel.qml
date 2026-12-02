@@ -408,7 +408,7 @@ Item {
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.right: closeBtn.left
+                    anchors.right: headerActions.left
                     anchors.leftMargin: 22
                     anchors.rightMargin: 12
                     spacing: 3
@@ -433,20 +433,138 @@ Item {
                     }
                 }
 
-                Rectangle {
-                    id: closeBtn
+                RowLayout {
+                    id: headerActions
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.right: parent.right
                     anchors.rightMargin: 20
-                    width: 28
-                    height: 28
-                    radius: Theme.radiusButton
-                    color: closeMa.containsMouse ? Theme.surfaceHover : Theme.surface1
-                    border.color: closeMa.containsMouse ? Theme.accent : Theme.borderSubtle
-                    border.width: 1
+                    spacing: 8
 
-                    Text { anchors.centerIn: parent; text: "✕"; color: closeMa.containsMouse ? Theme.accent : Theme.textSecondary; font.pixelSize: 12 }
-                    MouseArea { id: closeMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.close() }
+                    Rectangle {
+                        visible: SettingsState.undoLabel !== ""
+                        implicitWidth: undoInlineRow.implicitWidth + 14
+                        implicitHeight: 28
+                        radius: Theme.radiusButton
+                        color: Theme.bgDark
+                        border.color: Theme.accent
+                        border.width: 1
+
+                        RowLayout {
+                            id: undoInlineRow
+                            anchors.centerIn: parent
+                            spacing: 6
+
+                            Text {
+                                text: I18n.t("Geri Al", "Undo")
+                                color: undoMa.containsMouse ? Theme.accent : Theme.textPrimary
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 11
+                                font.bold: true
+
+                                MouseArea {
+                                    id: undoMa
+                                    anchors.fill: parent
+                                    anchors.margins: -4
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: SettingsState.undoLast()
+                                }
+                            }
+
+                            Text {
+                                text: "✕"
+                                color: undoDismissMa.containsMouse ? Theme.accent : Theme.textMuted
+                                font.pixelSize: 10
+
+                                MouseArea {
+                                    id: undoDismissMa
+                                    anchors.fill: parent
+                                    anchors.margins: -3
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: SettingsState.dismissUndo()
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        implicitWidth: saveBadgeText.implicitWidth + 14
+                        implicitHeight: 28
+                        radius: Theme.radiusButton
+                        color: Theme.surface1
+                        border.color: SettingsState.justSaved ? Theme.accent : Theme.borderSubtle
+                        border.width: 1
+
+                        Text {
+                            id: saveBadgeText
+                            anchors.centerIn: parent
+                            text: SettingsState.justSaved
+                                ? I18n.t("Kaydedildi ✓", "Saved ✓")
+                                : I18n.t("Oto Kayıt", "Auto-Save")
+                            color: SettingsState.justSaved ? Theme.accent : Theme.textMuted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 11
+                            font.bold: SettingsState.justSaved
+                        }
+                    }
+
+                    Rectangle {
+                        id: headerResetBtn
+                        property bool armed: false
+                        implicitWidth: headerResetText.implicitWidth + 14
+                        implicitHeight: 28
+                        radius: Theme.radiusButton
+                        color: headerResetBtn.armed ? Theme.danger : (headerResetMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
+                        border.color: (headerResetBtn.armed || headerResetMa.containsMouse) ? Theme.danger : Theme.borderSubtle
+                        border.width: 1
+
+                        Timer {
+                            id: resetArmTimer
+                            interval: 3000
+                            onTriggered: headerResetBtn.armed = false
+                        }
+
+                        Text {
+                            id: headerResetText
+                            anchors.centerIn: parent
+                            text: headerResetBtn.armed ? I18n.t("Emin misin?", "Confirm?") : I18n.t("Sıfırla", "Reset")
+                            color: headerResetBtn.armed ? Theme.textPrimary : (headerResetMa.containsMouse ? Theme.danger : Theme.textSecondary)
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 11
+                            font.bold: headerResetBtn.armed
+                        }
+
+                        MouseArea {
+                            id: headerResetMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (headerResetBtn.armed) {
+                                    headerResetBtn.armed = false
+                                    resetArmTimer.stop()
+                                    SettingsState.resetDefaults()
+                                } else {
+                                    headerResetBtn.armed = true
+                                    resetArmTimer.restart()
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        id: closeBtn
+                        width: 28
+                        height: 28
+                        radius: Theme.radiusButton
+                        color: closeMa.containsMouse ? Theme.surfaceHover : Theme.surface1
+                        border.color: closeMa.containsMouse ? Theme.accent : Theme.borderSubtle
+                        border.width: 1
+
+                        Text { anchors.centerIn: parent; text: "✕"; color: closeMa.containsMouse ? Theme.accent : Theme.textSecondary; font.pixelSize: 12 }
+                        MouseArea { id: closeMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.close() }
+                    }
                 }
 
                 Rectangle {
@@ -1529,62 +1647,6 @@ Item {
                 }
             }
 
-            // ── YUZEN GERI AL / UNDO SERIDI ──────────────────────────────────
-            Rectangle {
-                visible: SettingsState.undoLabel !== ""
-                anchors.bottom: parent.bottom
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.margins: 16
-                height: 40
-                radius: Theme.radiusButton
-                color: Theme.bgDark
-                border.color: Theme.accent
-                border.width: 1
-                z: 20
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 14
-                    anchors.rightMargin: 10
-                    spacing: 10
-
-                    Text {
-                        text: SettingsState.undoLabel
-                        color: Theme.textPrimary
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 12
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
-                    }
-
-                    Rectangle {
-                        implicitWidth: 76
-                        implicitHeight: 26
-                        radius: Theme.radiusSmall
-                        color: undoMa.containsMouse ? Theme.accent : Theme.surfaceActive
-                        border.color: Theme.accent
-                        border.width: 1
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: I18n.t("Geri Al", "Undo")
-                            color: undoMa.containsMouse ? Theme.accentOn : Theme.accent
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 11
-                            font.bold: true
-                        }
-
-                        MouseArea {
-                            id: undoMa
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: SettingsState.undoLast()
-                        }
-                    }
-                }
-            }
         }
     }
 }
