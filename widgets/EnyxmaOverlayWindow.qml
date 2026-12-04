@@ -22,6 +22,7 @@ PanelWindow {
     property string panelNamespace: "enyxma-overlay"
     property bool isOpen: false
     property bool keepLoaded: false
+    property bool exclusiveFocus: false
     property real scrimOpacity: 0.0
     property Component dynamicComponent: null
     property Component gothamComponent: null
@@ -31,7 +32,9 @@ PanelWindow {
 
     WlrLayershell.namespace: root.panelNamespace
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: root.isOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: root.isOpen
+        ? (root.exclusiveFocus ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand)
+        : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
 
     anchors {
@@ -47,6 +50,7 @@ PanelWindow {
     onIsOpenChanged: {
         if (root.isOpen) {
             contentHost.forceActiveFocus()
+            if (panelLoader.item) panelLoader.item.forceActiveFocus()
         }
     }
 
@@ -84,12 +88,14 @@ PanelWindow {
         Loader {
             id: panelLoader
             anchors.fill: parent
+            focus: root.isOpen
             active: root.keepLoaded || root.isOpen || contentHost.opacity > 0.0
             sourceComponent: Theme.isGotham ? root.gothamComponent : root.dynamicComponent
 
             onLoaded: {
                 if (root.isOpen) {
                     contentHost.forceActiveFocus()
+                    if (panelLoader.item) panelLoader.item.forceActiveFocus()
                 }
             }
         }

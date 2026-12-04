@@ -17,7 +17,7 @@ PanelWindow {
 
     WlrLayershell.namespace: "enyxma-launcher"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: LauncherState.isOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: LauncherState.isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
 
     anchors {
@@ -57,8 +57,14 @@ PanelWindow {
         Loader {
             id: launcherLoader
             anchors.fill: parent
+            focus: LauncherState.isOpen
             active: LauncherState.isOpen || contentHost.opacity > 0.0
             sourceComponent: Theme.isGotham ? gothamLauncherComponent : dynamicLauncherComponent
+            onLoaded: {
+                if (LauncherState.isOpen && item) {
+                    item.forceActiveFocus()
+                }
+            }
         }
 
         Component {

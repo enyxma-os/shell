@@ -16,6 +16,7 @@ EnyxmaOverlayWindow {
 
     panelNamespace: "enyxma-session"
     isOpen: SystemState.isSessionMenuOpen
+    exclusiveFocus: true
     scrimOpacity: 0.68
     onCloseRequested: SystemState.closeSessionMenu()
 

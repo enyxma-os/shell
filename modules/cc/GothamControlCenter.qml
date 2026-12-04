@@ -776,30 +776,28 @@ Item {
                 Layout.fillWidth: true
                 spacing: Theme.spacingXS
 
-                // Kilit
+                // Kilitle
                 Rectangle {
                     Layout.fillWidth: true
-                    implicitHeight: 42
+                    implicitHeight: 38
                     radius: Theme.radiusButton
                     color: lockMa.containsMouse ? Theme.surfaceHover : Theme.surface1
                     border.color: lockMa.containsMouse ? Theme.accent : Theme.borderSubtle
                     border.width: Theme.borderWidth
 
-                    ColumnLayout {
+                    RowLayout {
                         anchors.centerIn: parent
-                        spacing: 2
+                        spacing: 6
 
                         Text {
-                            Layout.alignment: Qt.AlignHCenter
                             text: "󰌾"
                             color: lockMa.containsMouse ? Theme.accent : Theme.textPrimary
                             font.family: Theme.fontMono
-                            font.pixelSize: 14
+                            font.pixelSize: 13
                         }
 
                         Text {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: I18n.t("KİLİT", "LOCK")
+                            text: I18n.t("KİLİTLE", "LOCK")
                             color: lockMa.containsMouse ? Theme.accent : Theme.textSecondary
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.fontSizeXS
@@ -819,117 +817,29 @@ Item {
                     }
                 }
 
-                // Uyku
+                // Oturum & Guc Menusu (SessionPanel)
                 Rectangle {
                     Layout.fillWidth: true
-                    implicitHeight: 42
+                    implicitHeight: 38
                     radius: Theme.radiusButton
-                    color: suspMa.containsMouse ? Theme.surfaceHover : Theme.surface1
-                    border.color: suspMa.containsMouse ? Theme.accent : Theme.borderSubtle
+                    color: sessionMa.containsMouse ? Theme.surfaceHover : Theme.surface1
+                    border.color: sessionMa.containsMouse ? Theme.accent : Theme.borderSubtle
                     border.width: Theme.borderWidth
 
-                    ColumnLayout {
+                    RowLayout {
                         anchors.centerIn: parent
-                        spacing: 2
+                        spacing: 6
 
                         Text {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: "󰒲"
-                            color: suspMa.containsMouse ? Theme.accent : Theme.textPrimary
-                            font.family: Theme.fontMono
-                            font.pixelSize: 14
-                        }
-
-                        Text {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: I18n.t("UYKU", "SLEEP")
-                            color: suspMa.containsMouse ? Theme.accent : Theme.textSecondary
-                            font.family: Theme.fontMono
-                            font.pixelSize: Theme.fontSizeXS
-                            font.bold: true
-                        }
-                    }
-
-                    MouseArea {
-                        id: suspMa
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            SystemState.closeControlCenter()
-                            Quickshell.execDetached(["systemctl", "suspend"])
-                        }
-                    }
-                }
-
-                // Yeniden Baslat
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: 42
-                    radius: Theme.radiusButton
-                    color: rebootMa.containsMouse ? Theme.surfaceHover : Theme.surface1
-                    border.color: rebootMa.containsMouse ? Theme.accent : Theme.borderSubtle
-                    border.width: Theme.borderWidth
-
-                    ColumnLayout {
-                        anchors.centerIn: parent
-                        spacing: 2
-
-                        Text {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: "󰑓"
-                            color: rebootMa.containsMouse ? Theme.accent : Theme.textPrimary
-                            font.family: Theme.fontMono
-                            font.pixelSize: 14
-                        }
-
-                        Text {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: I18n.t("YENİDEN", "REBOOT")
-                            color: rebootMa.containsMouse ? Theme.accent : Theme.textSecondary
-                            font.family: Theme.fontMono
-                            font.pixelSize: Theme.fontSizeXS
-                            font.bold: true
-                        }
-                    }
-
-                    MouseArea {
-                        id: rebootMa
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            SystemState.closeControlCenter()
-                            Quickshell.execDetached(["systemctl", "reboot"])
-                        }
-                    }
-                }
-
-                // Kapat — Yalnizca uzerine gelindiginde danger vurgusu
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: 42
-                    radius: Theme.radiusButton
-                    color: powerMa.containsMouse ? Qt.rgba(Theme.danger.r, Theme.danger.g, Theme.danger.b, 0.16) : Theme.surface1
-                    border.color: powerMa.containsMouse ? Theme.danger : Theme.borderSubtle
-                    border.width: Theme.borderWidth
-
-                    ColumnLayout {
-                        anchors.centerIn: parent
-                        spacing: 2
-
-                        Text {
-                            Layout.alignment: Qt.AlignHCenter
                             text: "⏻"
-                            color: powerMa.containsMouse ? Theme.danger : Theme.textPrimary
+                            color: sessionMa.containsMouse ? Theme.accent : Theme.textPrimary
                             font.family: Theme.fontMono
-                            font.pixelSize: 14
+                            font.pixelSize: 13
                         }
 
                         Text {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: I18n.t("KAPAT", "POWER OFF")
-                            color: powerMa.containsMouse ? Theme.danger : Theme.textSecondary
+                            text: I18n.t("OTURUM & GÜÇ →", "SESSION & POWER →")
+                            color: sessionMa.containsMouse ? Theme.accent : Theme.textSecondary
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.fontSizeXS
                             font.bold: true
@@ -937,13 +847,13 @@ Item {
                     }
 
                     MouseArea {
-                        id: powerMa
+                        id: sessionMa
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             SystemState.closeControlCenter()
-                            Quickshell.execDetached(["systemctl", "poweroff"])
+                            SystemState.openSessionMenu()
                         }
                     }
                 }
