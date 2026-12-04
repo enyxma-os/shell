@@ -18,6 +18,7 @@ import "./modules/settings"
 import "./modules/audio"
 import "./modules/bluetooth"
 import "./modules/containers"
+import "./modules/session"
 
 /**
  * Enyxma Shell — kök katman.
@@ -222,6 +223,15 @@ ShellRoot {
     Variants {
         model: ScreenState.overlayScreens
         ContainerPanel {
+            property var modelData
+            screen: modelData
+        }
+    }
+
+    // ── 22. Oturum & Güç Menüsü (odaklı ekran) ─────────────────────────
+    Variants {
+        model: ScreenState.overlayScreens
+        SessionPanel {
             property var modelData
             screen: modelData
         }

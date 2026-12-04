@@ -20,6 +20,7 @@ Singleton {
     id: root
 
     property bool isControlCenterOpen: false
+    property bool isSessionMenuOpen: false
     property bool isBarVisible: true
 
     function toggleBar() { isBarVisible = !isBarVisible }
@@ -27,6 +28,10 @@ Singleton {
     function toggleControlCenter() { isControlCenterOpen = !isControlCenterOpen }
     function openControlCenter() { isControlCenterOpen = true }
     function closeControlCenter() { isControlCenterOpen = false }
+
+    function toggleSessionMenu() { isSessionMenuOpen = !isSessionMenuOpen }
+    function openSessionMenu() { isSessionMenuOpen = true }
+    function closeSessionMenu() { isSessionMenuOpen = false }
 
     // ── Pil / güç ───────────────────────────────────────────────────
     readonly property bool isBatteryPresent: UPower.displayDevice?.isPresent ?? false
@@ -115,5 +120,19 @@ Singleton {
         function toggle(): void { root.toggleBar() }
         function show(): void { root.isBarVisible = true }
         function hide(): void { root.isBarVisible = false }
+    }
+
+    IpcHandler {
+        target: "session"
+        function toggle(): void { root.toggleSessionMenu() }
+        function open(): void { root.openSessionMenu() }
+        function close(): void { root.closeSessionMenu() }
+    }
+
+    IpcHandler {
+        target: "power"
+        function toggle(): void { root.toggleSessionMenu() }
+        function open(): void { root.openSessionMenu() }
+        function close(): void { root.closeSessionMenu() }
     }
 }

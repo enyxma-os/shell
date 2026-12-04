@@ -300,6 +300,7 @@ input-field {
     monitor =
     size = 280, 56
     outline_thickness = 2
+    rounding = 0
     dots_size = 0.25
     dots_spacing = 0.2
     dots_center = true
@@ -308,7 +309,7 @@ input-field {
     font_color = rgba(e2e8f0ff)
     fade_on_empty = false
     font_family = Orbitron
-    placeholder_text = <i><span foreground="##94a3b8">Parola...</span></i>
+    placeholder_text = <i><span foreground="#94a3b8">Parola...</span></i>
     hide_input = false
     check_color = rgba(f0b429ff)
     fail_color = rgba(e11d48ff)

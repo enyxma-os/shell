@@ -60,6 +60,7 @@ Singleton {
         LauncherState?.close()
         AIState?.close()
         SystemState?.closeControlCenter()
+        SystemState?.closeSessionMenu()
         NetworkState?.close()
         StorageState?.close()
         PerformanceState?.close()

@@ -25,6 +25,7 @@ input-field {
     monitor =
     size = 280, 56
     outline_thickness = 2
+    rounding = 16
     dots_size = 0.25
     dots_spacing = 0.2
     dots_center = true
@@ -33,7 +34,7 @@ input-field {
     font_color = rgba({{colors.on_surface.default.hex_stripped}}ff)
     fade_on_empty = false
     font_family = JetBrainsMono Nerd Font
-    placeholder_text = <i><span foreground="##{{colors.on_surface_variant.default.hex_stripped}}">Parola...</span></i>
+    placeholder_text = <i><span foreground="#{{colors.on_surface_variant.default.hex_stripped}}">Parola...</span></i>
     hide_input = false
     check_color = rgba({{colors.tertiary.default.hex_stripped}}ff)
     fail_color = rgba({{colors.error.default.hex_stripped}}ff)
