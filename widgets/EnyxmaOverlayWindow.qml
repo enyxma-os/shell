@@ -32,7 +32,7 @@ PanelWindow {
 
     WlrLayershell.namespace: root.panelNamespace
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: root.isOpen
+    WlrLayershell.keyboardFocus: (root.isOpen && root.visible)
         ? (root.exclusiveFocus ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand)
         : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
@@ -47,14 +47,20 @@ PanelWindow {
     color: "transparent"
     visible: root.isOpen || contentHost.opacity > 0.0
 
+    function grabPanelFocus() {
+        if (!root.isOpen) return
+        contentHost.forceActiveFocus()
+        if (panelLoader.item) panelLoader.item.forceActiveFocus()
+    }
+
     onIsOpenChanged: {
         if (root.isOpen) {
-            contentHost.forceActiveFocus()
-            if (panelLoader.item) panelLoader.item.forceActiveFocus()
+            grabPanelFocus()
+            Qt.callLater(root.grabPanelFocus)
         }
     }
 
-    Item {
+    FocusScope {
         id: contentHost
         anchors.fill: parent
         focus: root.isOpen
@@ -94,8 +100,8 @@ PanelWindow {
 
             onLoaded: {
                 if (root.isOpen) {
-                    contentHost.forceActiveFocus()
-                    if (panelLoader.item) panelLoader.item.forceActiveFocus()
+                    root.grabPanelFocus()
+                    Qt.callLater(root.grabPanelFocus)
                 }
             }
         }

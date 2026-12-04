@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import "../../services"
 
-Item {
+FocusScope {
     id: root
 
     function launchCurrent() {

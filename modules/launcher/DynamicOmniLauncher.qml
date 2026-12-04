@@ -5,7 +5,7 @@ import QtQuick.Controls
 import "../../services"
 import "../../widgets"
 
-Item {
+FocusScope {
     id: root
 
     function launchCurrent() {

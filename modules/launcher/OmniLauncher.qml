@@ -17,7 +17,7 @@ PanelWindow {
 
     WlrLayershell.namespace: "enyxma-launcher"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: LauncherState.isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: (LauncherState.isOpen && visible) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
 
     anchors {
@@ -30,7 +30,25 @@ PanelWindow {
     color: "transparent"
     visible: LauncherState.isOpen || contentHost.opacity > 0.0
 
-    Item {
+    function grabLauncherFocus() {
+        if (!LauncherState.isOpen) return
+        contentHost.forceActiveFocus()
+        if (launcherLoader.item && launcherLoader.item.syncFocus) {
+            launcherLoader.item.syncFocus()
+        }
+    }
+
+    Connections {
+        target: LauncherState
+        function onIsOpenChanged() {
+            if (LauncherState.isOpen) {
+                root.grabLauncherFocus()
+                Qt.callLater(root.grabLauncherFocus)
+            }
+        }
+    }
+
+    FocusScope {
         id: contentHost
         anchors.fill: parent
         focus: LauncherState.isOpen
@@ -61,8 +79,9 @@ PanelWindow {
             active: LauncherState.isOpen || contentHost.opacity > 0.0
             sourceComponent: Theme.isGotham ? gothamLauncherComponent : dynamicLauncherComponent
             onLoaded: {
-                if (LauncherState.isOpen && item) {
-                    item.forceActiveFocus()
+                if (LauncherState.isOpen) {
+                    root.grabLauncherFocus()
+                    Qt.callLater(root.grabLauncherFocus)
                 }
             }
         }
