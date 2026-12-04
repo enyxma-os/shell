@@ -66,6 +66,38 @@ Singleton {
     property bool showAi: true
     property bool showNotifications: true
     property bool showTray: true
+    readonly property var defaultBarRightOrder: ["systemStats", "network", "volume", "power", "focus", "containers", "plugins", "ai", "notifications", "tray"]
+    property var barRightOrder: defaultBarRightOrder.slice()
+
+    function barOrderIndex(key) {
+        var list = root.barRightOrder || root.defaultBarRightOrder
+        var idx = list.indexOf(String(key))
+        if (idx >= 0) return idx
+        var fb = root.defaultBarRightOrder.indexOf(String(key))
+        return fb >= 0 ? fb : 99
+    }
+
+    function moveBarModule(key, delta) {
+        var k = String(key || "")
+        if (!k) return
+        var list = (root.barRightOrder || root.defaultBarRightOrder).slice()
+        for (var i = 0; i < root.defaultBarRightOrder.length; i++) {
+            if (list.indexOf(root.defaultBarRightOrder[i]) < 0) list.push(root.defaultBarRightOrder[i])
+        }
+        var idx = list.indexOf(k)
+        if (idx < 0) return
+        var target = idx + (delta < 0 ? -1 : 1)
+        while (target >= 0 && target < list.length && ["focus", "containers", "plugins"].indexOf(list[target]) >= 0) {
+            target += (delta < 0 ? -1 : 1)
+        }
+        if (target < 0 || target >= list.length) return
+        recordUndo(I18n.t("Üst çubuk sırası güncellendi", "Top bar order updated"))
+        var tmp = list[idx]
+        list[idx] = list[target]
+        list[target] = tmp
+        root.barRightOrder = list
+        save()
+    }
 
     // ── Yerlesik Eklenti Anahtarlari ─────────────────────────────────
     property bool enableAudioMixer: true
@@ -228,6 +260,7 @@ Singleton {
             showAi: root.showAi,
             showNotifications: root.showNotifications,
             showTray: root.showTray,
+            barRightOrder: root.barRightOrder,
             enableAudioMixer: root.enableAudioMixer,
             enableBluetoothPanel: root.enableBluetoothPanel,
             enableWifiQr: root.enableWifiQr,
@@ -695,6 +728,7 @@ Singleton {
         showAi = true
         showNotifications = true
         showTray = true
+        barRightOrder = defaultBarRightOrder.slice()
         enableAudioMixer = true
         enableBluetoothPanel = true
         enableWifiQr = true
@@ -782,6 +816,21 @@ Singleton {
             if (typeof d.showAi === "boolean") root.showAi = d.showAi
             if (typeof d.showNotifications === "boolean") root.showNotifications = d.showNotifications
             if (typeof d.showTray === "boolean") root.showTray = d.showTray
+            if (Array.isArray(d.barRightOrder) && d.barRightOrder.length > 0) {
+                var cleanOrder = []
+                for (var oi = 0; oi < d.barRightOrder.length; oi++) {
+                    var okKey = String(d.barRightOrder[oi])
+                    if (root.defaultBarRightOrder.indexOf(okKey) >= 0 && cleanOrder.indexOf(okKey) < 0) {
+                        cleanOrder.push(okKey)
+                    }
+                }
+                for (var oj = 0; oj < root.defaultBarRightOrder.length; oj++) {
+                    if (cleanOrder.indexOf(root.defaultBarRightOrder[oj]) < 0) {
+                        cleanOrder.push(root.defaultBarRightOrder[oj])
+                    }
+                }
+                root.barRightOrder = cleanOrder
+            }
             if (typeof d.enableAudioMixer === "boolean") root.enableAudioMixer = d.enableAudioMixer
             if (typeof d.enableBluetoothPanel === "boolean") root.enableBluetoothPanel = d.enableBluetoothPanel
             if (typeof d.enableWifiQr === "boolean") root.enableWifiQr = d.enableWifiQr

@@ -1,0 +1,29 @@
+#!/bin/sh
+# enyxma-cliphist — cliphist görsel önizleme ve ikili kopyalama yardımcısı.
+set -eu
+
+cmd=${1:-}
+id=${2:-}
+
+case "$cmd" in
+    copy)
+        [ -n "$id" ] || exit 2
+        cliphist decode "$id" | wl-copy
+        ;;
+    thumb)
+        out=${3:-}
+        [ -n "$id" ] && [ -n "$out" ] || exit 2
+        mkdir -p "$(dirname "$out")"
+        tmp="${out}.tmp.$$"
+        if cliphist decode "$id" >"$tmp" 2>/dev/null && [ -s "$tmp" ]; then
+            mv -f "$tmp" "$out"
+        else
+            rm -f "$tmp"
+            exit 1
+        fi
+        ;;
+    *)
+        echo "kullanım: enyxma-cliphist {copy <id>|thumb <id> <out>}" >&2
+        exit 2
+        ;;
+esac

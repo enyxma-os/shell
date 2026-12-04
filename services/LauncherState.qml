@@ -131,20 +131,55 @@ Singleton {
 
     function refreshClipboard() {
         clipboardLoading = true
+        _clipThumbQueue = []
         clipListProc.exec(["cliphist", "list"])
     }
 
     function selectClipboardItem(item) {
         if (!item || !item.id) return
-        root.pendingClipId = String(item.id)
+        const clipId = String(item.id)
         close()
-        clipDecodeProc.exec(["cliphist", "decode", root.pendingClipId])
+        Quickshell.execDetached(["enyxma-cliphist", "copy", clipId])
+        Quickshell.execDetached(["notify-send", "-a", "Enyxma", "-t", "1800", I18n.t("Pano", "Clipboard"), I18n.t("Seçilen öğe panoya kopyalandı", "Selected item copied to clipboard")])
     }
 
     function wipeClipboard() {
         close()
         clipboardItems = []
+        _clipThumbQueue = []
+        _clipThumbReady = ({})
+        clipThumbRev++
         clipWipeProc.exec(["cliphist", "wipe"])
+    }
+
+    property int clipThumbRev: 0
+    property var _clipThumbQueue: []
+    property var _clipThumbReady: ({})
+    property string _activeThumbId: ""
+    readonly property string clipThumbDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/enyxma/clip-thumbs"
+
+    function pumpThumbQueue() {
+        if (clipThumbProc.running || _clipThumbQueue.length === 0) return
+        const next = _clipThumbQueue.shift()
+        if (!next || !next.id || !next.path) {
+            pumpThumbQueue()
+            return
+        }
+        _activeThumbId = next.id
+        clipThumbProc.exec(["enyxma-cliphist", "thumb", next.id, next.path])
+    }
+
+    Process {
+        id: clipThumbProc
+        running: false
+        onExited: (code) => {
+            if (code === 0 && root._activeThumbId.length > 0) {
+                root._clipThumbReady[root._activeThumbId] = true
+                root.clipThumbRev++
+            }
+            root._activeThumbId = ""
+            root.pumpThumbQueue()
+        }
     }
 
     function runSystemAction(actionId) {
@@ -185,6 +220,9 @@ Singleton {
             break
         case "clipboard-wipe":
             clipboardItems = []
+            _clipThumbQueue = []
+            _clipThumbReady = ({})
+            clipThumbRev++
             clipWipeProc.exec(["cliphist", "wipe"])
             break
         case "lock-screen":
@@ -220,6 +258,7 @@ Singleton {
             onStreamFinished: {
                 const lines = this.text.split("\n")
                 const items = []
+                const q = []
                 for (let i = 0; i < lines.length && items.length < 60; i++) {
                     const line = lines[i]
                     if (!line) continue
@@ -228,13 +267,23 @@ Singleton {
                     const id = line.substring(0, tab).trim()
                     const preview = line.substring(tab + 1).trim()
                     if (id.length === 0) continue
+                    const isImg = /^\[\[\s*binary data.*\b(png|jpe?g|webp|bmp)\b/i.test(preview)
+                    const cleanPreview = isImg
+                        ? preview.replace(/^\[\[\s*binary data\s*/i, "").replace(/\s*\]\]$/, "").trim()
+                        : preview
                     items.push({
                         id: id,
-                        preview: preview.length > 0 ? preview : I18n.t("İkili veya boş içerik", "Binary or empty content")
+                        isImage: isImg,
+                        preview: cleanPreview.length > 0 ? cleanPreview : I18n.t("İkili veya boş içerik", "Binary or empty content")
                     })
+                    if (isImg && !root._clipThumbReady[id]) {
+                        q.push({ id: id, path: root.clipThumbDir + "/" + id + ".png" })
+                    }
                 }
                 root.clipboardItems = items
                 root.clipboardLoading = false
+                root._clipThumbQueue = q
+                root.pumpThumbQueue()
             }
         }
         onExited: (code) => {
@@ -333,16 +382,22 @@ Singleton {
             }))
         }
         if (activeMode === "clipboard") {
-            return filteredClipboard.map(clip => ({
-                kind: "clipboard",
-                id: clip.id,
-                title: clip.preview,
-                subtitle: I18n.t("Pano kaydı #", "Clipboard entry #") + clip.id,
-                iconName: "",
-                iconGlyph: "󰅍",
-                badge: I18n.t("KOPYALA", "COPY"),
-                entry: null
-            }))
+            const _rev = root.clipThumbRev
+            return filteredClipboard.map(clip => {
+                const hasThumb = !!(clip.isImage && root._clipThumbReady[clip.id])
+                return {
+                    kind: "clipboard",
+                    id: clip.id,
+                    isImage: !!clip.isImage,
+                    thumbPath: hasThumb ? ("file://" + root.clipThumbDir + "/" + clip.id + ".png") : "",
+                    title: clip.isImage ? (I18n.t("Görsel · ", "Image · ") + clip.preview) : clip.preview,
+                    subtitle: I18n.t("Pano kaydı #", "Clipboard entry #") + clip.id,
+                    iconName: "",
+                    iconGlyph: clip.isImage ? "󰋩" : "󰅍",
+                    badge: I18n.t("KOPYALA", "COPY"),
+                    entry: null
+                }
+            })
         }
         return filteredApps.map(entry => ({
             kind: "app",

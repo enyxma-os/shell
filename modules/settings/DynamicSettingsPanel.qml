@@ -31,17 +31,21 @@ Item {
 
     readonly property var barModules: {
         var _l = I18n.lang
-        return [
-            { prop: "showWorkspaces",    icon: "󰍹", label: I18n.t("Çalışma Alanları", "Workspaces"),         desc: I18n.t("Aktif ve dolu masaüstü numaraları", "Active and occupied workspace indicators") },
-            { prop: "showClock",         icon: "󰥔", label: I18n.t("Saat ve Hava Durumu", "Clock & Weather"),   desc: I18n.t("Tarih, saat ve canlı sıcaklık bilgisi", "Date, time, and live weather status") },
-            { prop: "showSystemStats",   icon: "󰍛", label: I18n.t("Sistem Telemetri", "System Telemetry"),    desc: I18n.t("CPU, bellek ve disk kullanım özeti", "CPU, memory, and disk usage summary") },
-            { prop: "showNetwork",       icon: "󰖩", label: I18n.t("Ağ ve Wi-Fi", "Network & Wi-Fi"),          desc: I18n.t("Bağlantı durumu, VPN ve hız göstergesi", "Connection status, VPN, and speed indicator") },
-            { prop: "showVolume",        icon: "󰕾", label: I18n.t("Ses Düzeyi", "Volume"),                    desc: I18n.t("Ses karıştırıcı ve hızlı susturma", "Audio mixer and quick mute") },
-            { prop: "showPower",         icon: "󰐥", label: I18n.t("Güç ve Kontrol", "Power & Control"),       desc: I18n.t("Kontrol merkezi ve oturum eylemleri", "Control center and session actions") },
-            { prop: "showAi",            icon: "󰧑", label: I18n.t("Enyxma AI Asistan", "Enyxma AI Assistant"),desc: I18n.t("Yapay zeka kenar çubuğu kısayolu", "AI assistant sidebar shortcut") },
-            { prop: "showNotifications", icon: "󰂚", label: I18n.t("Bildirim Merkezi", "Notifications"),       desc: I18n.t("Okunmamış uyarı sayacı ve geçmişi", "Unread alert counter and history") },
-            { prop: "showTray",          icon: "󰀻", label: I18n.t("Sistem Tepsisi", "System Tray"),           desc: I18n.t("Arka plan uygulama simgeleri", "Background application icons") }
+        var fixed = [
+            { prop: "showWorkspaces", orderKey: "", icon: "󰍹", label: I18n.t("Çalışma Alanları", "Workspaces"), desc: I18n.t("Aktif ve dolu masaüstü numaraları", "Active and occupied workspace indicators") },
+            { prop: "showClock",      orderKey: "", icon: "󰥔", label: I18n.t("Saat ve Hava Durumu", "Clock & Weather"), desc: I18n.t("Tarih, saat ve canlı sıcaklık bilgisi", "Date, time, and live weather status") }
         ]
+        var right = [
+            { prop: "showSystemStats",   orderKey: "systemStats",   icon: "󰍛", label: I18n.t("Sistem Telemetri", "System Telemetry"), desc: I18n.t("CPU, bellek ve disk kullanım özeti", "CPU, memory, and disk usage summary") },
+            { prop: "showNetwork",       orderKey: "network",       icon: "󰖩", label: I18n.t("Ağ ve Wi-Fi", "Network & Wi-Fi"),       desc: I18n.t("Bağlantı durumu, VPN ve hız göstergesi", "Connection status, VPN, and speed indicator") },
+            { prop: "showVolume",        orderKey: "volume",        icon: "󰕾", label: I18n.t("Ses Düzeyi", "Volume"),                 desc: I18n.t("Ses karıştırıcı ve hızlı susturma", "Audio mixer and quick mute") },
+            { prop: "showPower",         orderKey: "power",         icon: "󰐥", label: I18n.t("Güç ve Kontrol", "Power & Control"),    desc: I18n.t("Kontrol merkezi ve oturum eylemleri", "Control center and session actions") },
+            { prop: "showAi",            orderKey: "ai",            icon: "󰧑", label: I18n.t("Enyxma AI Asistan", "Enyxma AI Assistant"), desc: I18n.t("Yapay zeka kenar çubuğu kısayolu", "AI assistant sidebar shortcut") },
+            { prop: "showNotifications", orderKey: "notifications", icon: "󰂚", label: I18n.t("Bildirim Merkezi", "Notifications"),    desc: I18n.t("Okunmamış uyarı sayacı ve geçmişi", "Unread alert counter and history") },
+            { prop: "showTray",          orderKey: "tray",          icon: "󰀻", label: I18n.t("Sistem Tepsisi", "System Tray"),        desc: I18n.t("Arka plan uygulama simgeleri", "Background application icons") }
+        ]
+        right.sort((a, b) => SettingsState.barOrderIndex(a.orderKey) - SettingsState.barOrderIndex(b.orderKey))
+        return fixed.concat(right)
     }
 
     readonly property var pluginModules: {
@@ -1030,23 +1034,44 @@ Item {
                         delegate: Rectangle {
                             id: barRow
                             required property var modelData
+                            required property int index
                             readonly property bool isOn: !!SettingsState[modelData.prop]
+                            readonly property bool canReorder: modelData.orderKey !== ""
                             width: ListView.view.width; height: 48; radius: Theme.radiusButton
                             color: barRowMa.containsMouse ? Theme.surfaceHover : Theme.surface1; border.color: Theme.borderSubtle; border.width: 1
 
+                            MouseArea {
+                                id: barRowMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: SettingsState.toggleBoolSetting(barRow.modelData.prop, barRow.modelData.label + I18n.t(" güncellendi", " updated"))
+                            }
+
                             RowLayout {
-                                anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; spacing: 12
+                                anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; spacing: 10
                                 Text { text: barRow.modelData.icon; color: barRow.isOn ? Theme.accent : Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 15 }
                                 Column {
                                     Layout.fillWidth: true; spacing: 2
                                     Text { width: parent.width; text: barRow.modelData.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true; elide: Text.ElideRight }
                                     Text { width: parent.width; text: barRow.modelData.desc; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; elide: Text.ElideRight }
                                 }
+                                Row {
+                                    visible: barRow.canReorder
+                                    spacing: 4
+                                    Rectangle {
+                                        width: 24; height: 24; radius: Theme.radiusSmall
+                                        color: upMa.containsMouse ? Theme.surfaceHover : Theme.bgDark
+                                        border.color: upMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
+                                        Text { anchors.centerIn: parent; text: "↑"; color: upMa.containsMouse ? Theme.accent : Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 11 }
+                                        MouseArea { id: upMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.moveBarModule(barRow.modelData.orderKey, -1) }
+                                    }
+                                    Rectangle {
+                                        width: 24; height: 24; radius: Theme.radiusSmall
+                                        color: dnMa.containsMouse ? Theme.surfaceHover : Theme.bgDark
+                                        border.color: dnMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
+                                        Text { anchors.centerIn: parent; text: "↓"; color: dnMa.containsMouse ? Theme.accent : Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 11 }
+                                        MouseArea { id: dnMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.moveBarModule(barRow.modelData.orderKey, 1) }
+                                    }
+                                }
                                 DynamicSwitch { checked: barRow.isOn }
-                            }
-                            MouseArea {
-                                id: barRowMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                onClicked: SettingsState.toggleBoolSetting(barRow.modelData.prop, barRow.modelData.label + I18n.t(" güncellendi", " updated"))
                             }
                         }
                     }

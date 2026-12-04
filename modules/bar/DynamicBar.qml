@@ -82,8 +82,11 @@ Rectangle {
     }
 
     // ── SAG KUME: Donanim Telemetrisi, AI, Sistem Kontrolu ve Bildirimler ──
-    RowLayout {
+    GridLayout {
         id: rightLayout
+        rows: 1
+        rowSpacing: 0
+        columnSpacing: Theme.spacingXS
         anchors {
             left: clockWidget.right
             leftMargin: Theme.spacingMedium
@@ -91,28 +94,31 @@ Rectangle {
             rightMargin: Theme.spacingMedium
             verticalCenter: parent.verticalCenter
         }
-        spacing: Theme.spacingXS
 
         // Sol tarafi bos birakip bilesenleri saga yasla
         Item {
+            Layout.column: 0
             Layout.fillWidth: true
         }
 
         // Performans ve Depolama: CPU, RAM ve Disk
         PerformanceWidget {
             id: performanceWidget
+            Layout.column: SettingsState.barOrderIndex("systemStats") + 1
             visible: SettingsState.showSystemStats
         }
 
         // Ag Durumu ve RX/TX
         NetworkWidget {
             id: networkWidget
+            Layout.column: SettingsState.barOrderIndex("network") + 1
             visible: SettingsState.showNetwork
         }
 
         // Ses Duzeyi ve Karistirici
         EnyxmaPill {
             id: volumePill
+            Layout.column: SettingsState.barOrderIndex("volume") + 1
             visible: SettingsState.showVolume
             implicitHeight: 24
             isActive: AudioState.isOpen || AudioState.muted
@@ -136,12 +142,14 @@ Rectangle {
         // Pil ve Guc Durumu / Kontrol Merkezi
         SystemMetrics {
             id: systemMetrics
+            Layout.column: SettingsState.barOrderIndex("power") + 1
             visible: SettingsState.showPower
         }
 
         // Odak Zamanlayici
         EnyxmaPill {
             id: focusPill
+            Layout.column: SettingsState.barOrderIndex("focus") + 1
             visible: SettingsState.enableFocusTimer
             implicitHeight: 24
             isActive: FocusState.running
@@ -160,6 +168,7 @@ Rectangle {
         // Konteyner Izleyici
         EnyxmaPill {
             id: containerPill
+            Layout.column: SettingsState.barOrderIndex("containers") + 1
             visible: SettingsState.enableContainerMonitor
             implicitHeight: 24
             isActive: ContainerState.isOpen
@@ -175,19 +184,26 @@ Rectangle {
         }
 
         // Yerel Bar Eklentileri (~/.config/enyxma/plugins)
-        Repeater {
-            model: PluginState.activeBarPlugins
-            delegate: Loader {
-                required property var modelData
-                source: "file://" + modelData.entryPath
-                asynchronous: true
-                Layout.alignment: Qt.AlignVCenter
+        RowLayout {
+            Layout.column: SettingsState.barOrderIndex("plugins") + 1
+            visible: PluginState.activeBarPlugins.length > 0
+            spacing: Theme.spacingXS
+
+            Repeater {
+                model: PluginState.activeBarPlugins
+                delegate: Loader {
+                    required property var modelData
+                    source: "file://" + modelData.entryPath
+                    asynchronous: true
+                    Layout.alignment: Qt.AlignVCenter
+                }
             }
         }
 
         // Enyxma AI Asistani
         EnyxmaPill {
             id: aiTogglePill
+            Layout.column: SettingsState.barOrderIndex("ai") + 1
             visible: SettingsState.showAi
             implicitHeight: 24
             isActive: AIState.isOpen
@@ -205,12 +221,14 @@ Rectangle {
         // Bildirim Merkezi
         NotificationWidget {
             id: notificationWidget
+            Layout.column: SettingsState.barOrderIndex("notifications") + 1
             visible: SettingsState.showNotifications
         }
 
         // Sistem Tepsisi
         Tray {
             id: tray
+            Layout.column: SettingsState.barOrderIndex("tray") + 1
             visible: SettingsState.showTray && tray.hasItems
             Layout.alignment: Qt.AlignVCenter
         }

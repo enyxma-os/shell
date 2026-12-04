@@ -167,6 +167,8 @@
               chmod +x $out/bin/enyxma-theme-apply
               cp bin/enyxma-clip $out/bin/enyxma-clip
               chmod +x $out/bin/enyxma-clip
+              cp bin/enyxma-cliphist $out/bin/enyxma-cliphist
+              chmod +x $out/bin/enyxma-cliphist
               cp bin/enyxma-shell-ipc $out/bin/enyxma-shell-ipc
               chmod +x $out/bin/enyxma-shell-ipc
               cp ${launchWrapper} $out/bin/enyxma-launch
@@ -178,6 +180,7 @@
               wrapProgram $out/bin/enyxma-shot --prefix PATH : "$out/bin:${binPath}"
               wrapProgram $out/bin/enyxma-theme-apply --prefix PATH : ${binPath}
               wrapProgram $out/bin/enyxma-clip --prefix PATH : ${binPath}
+              wrapProgram $out/bin/enyxma-cliphist --prefix PATH : ${binPath}
               wrapProgram $out/bin/enyxma-shell-ipc --prefix PATH : "${qsPkg}/bin:${binPath}"
             '';
 

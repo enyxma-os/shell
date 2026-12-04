@@ -213,8 +213,11 @@ Rectangle {
     }
 
     // Sag Kume: Kapsulsuz Kokpit Telemetri ve Sistem Bloklari
-    RowLayout {
+    GridLayout {
         id: rightLayout
+        rows: 1
+        rowSpacing: 0
+        columnSpacing: 0
         anchors {
             left: clockWidget.right
             leftMargin: Theme.spacingSmall
@@ -222,14 +225,15 @@ Rectangle {
             top: parent.top
             bottom: bottomLine.top
         }
-        spacing: 0
 
         Item {
+            Layout.column: 0
             Layout.fillWidth: true
         }
 
         // Dikey Izgara Ayirici
         Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("systemStats") + 1) * 2
             visible: SettingsState.showSystemStats
             Layout.fillHeight: true
             Layout.preferredWidth: 1
@@ -238,6 +242,7 @@ Rectangle {
 
         // 1. CPU + RAM + DISK Tek Birlesik Sistem Telemetri Hucresi
         Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("systemStats") + 1) * 2 + 1
             visible: SettingsState.showSystemStats
             readonly property bool sysActive: PerformanceState.isOpen
             Layout.fillHeight: true
@@ -319,6 +324,7 @@ Rectangle {
 
         // Dikey Izgara Ayirici
         Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("network") + 1) * 2
             visible: SettingsState.showNetwork
             Layout.fillHeight: true
             Layout.preferredWidth: 1
@@ -327,6 +333,7 @@ Rectangle {
 
         // 3. Ag Hucresi
         Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("network") + 1) * 2 + 1
             visible: SettingsState.showNetwork
             Layout.fillHeight: true
             implicitWidth: netRow.implicitWidth + 16
@@ -390,6 +397,7 @@ Rectangle {
 
         // Dikey Izgara Ayirici
         Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("volume") + 1) * 2
             visible: SettingsState.showVolume
             Layout.fillHeight: true
             Layout.preferredWidth: 1
@@ -398,6 +406,7 @@ Rectangle {
 
         // 4. Ses Hucresi
         Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("volume") + 1) * 2 + 1
             visible: SettingsState.showVolume
             Layout.fillHeight: true
             implicitWidth: volRow.implicitWidth + 16
@@ -449,6 +458,7 @@ Rectangle {
 
         // Dikey Izgara Ayirici
         Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("power") + 1) * 2
             visible: SettingsState.showPower
             Layout.fillHeight: true
             Layout.preferredWidth: 1
@@ -457,6 +467,7 @@ Rectangle {
 
         // 5. SYS // PWR Kontrol Merkezi Hucresi
         Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("power") + 1) * 2 + 1
             visible: SettingsState.showPower
             Layout.fillHeight: true
             implicitWidth: sysRow.implicitWidth + 16
@@ -504,6 +515,7 @@ Rectangle {
 
         // Odak Zamanlayici Hucresi
         Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("focus") + 1) * 2
             visible: SettingsState.enableFocusTimer
             Layout.fillHeight: true
             Layout.preferredWidth: 1
@@ -511,6 +523,7 @@ Rectangle {
         }
 
         Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("focus") + 1) * 2 + 1
             visible: SettingsState.enableFocusTimer
             Layout.fillHeight: true
             implicitWidth: focusRow.implicitWidth + 14
@@ -548,6 +561,7 @@ Rectangle {
 
         // Konteyner Izleyici Hucresi
         Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("containers") + 1) * 2
             visible: SettingsState.enableContainerMonitor
             Layout.fillHeight: true
             Layout.preferredWidth: 1
@@ -555,6 +569,7 @@ Rectangle {
         }
 
         Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("containers") + 1) * 2 + 1
             visible: SettingsState.enableContainerMonitor
             Layout.fillHeight: true
             implicitWidth: contRow.implicitWidth + 14
@@ -586,29 +601,37 @@ Rectangle {
         }
 
         // Yerel Bar Eklentileri (~/.config/enyxma/plugins)
-        Repeater {
-            model: PluginState.activeBarPlugins
-            delegate: RowLayout {
-                required property var modelData
-                Layout.fillHeight: true
-                spacing: 0
+        RowLayout {
+            Layout.column: (SettingsState.barOrderIndex("plugins") + 1) * 2
+            Layout.fillHeight: true
+            visible: PluginState.activeBarPlugins.length > 0
+            spacing: 0
 
-                Rectangle {
+            Repeater {
+                model: PluginState.activeBarPlugins
+                delegate: RowLayout {
+                    required property var modelData
                     Layout.fillHeight: true
-                    Layout.preferredWidth: 1
-                    color: Theme.borderSubtle
-                }
+                    spacing: 0
 
-                Loader {
-                    source: "file://" + modelData.entryPath
-                    asynchronous: true
-                    Layout.fillHeight: true
+                    Rectangle {
+                        Layout.fillHeight: true
+                        Layout.preferredWidth: 1
+                        color: Theme.borderSubtle
+                    }
+
+                    Loader {
+                        source: "file://" + modelData.entryPath
+                        asynchronous: true
+                        Layout.fillHeight: true
+                    }
                 }
             }
         }
 
         // Dikey Izgara Ayirici
         Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("ai") + 1) * 2
             visible: SettingsState.showAi
             Layout.fillHeight: true
             Layout.preferredWidth: 1
@@ -617,6 +640,7 @@ Rectangle {
 
         // 6. ORACLE // AI Hucresi
         Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("ai") + 1) * 2 + 1
             visible: SettingsState.showAi
             Layout.fillHeight: true
             implicitWidth: aiRow.implicitWidth + 16
@@ -663,6 +687,7 @@ Rectangle {
 
         // Dikey Izgara Ayirici
         Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("notifications") + 1) * 2
             visible: SettingsState.showNotifications
             Layout.fillHeight: true
             Layout.preferredWidth: 1
@@ -671,6 +696,7 @@ Rectangle {
 
         // 7. Bildirim Hucresi
         Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("notifications") + 1) * 2 + 1
             visible: SettingsState.showNotifications
             Layout.fillHeight: true
             implicitWidth: notifRow.implicitWidth + 16
@@ -727,6 +753,7 @@ Rectangle {
 
         // Sistem Tepsisi (tam boy kokpit hücresi + 1px ayrım çizgisi)
         Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("tray") + 1) * 2
             visible: SettingsState.showTray && tray.hasItems
             Layout.fillHeight: true
             Layout.preferredWidth: 1
@@ -735,6 +762,7 @@ Rectangle {
 
         Tray {
             id: tray
+            Layout.column: (SettingsState.barOrderIndex("tray") + 1) * 2 + 1
             visible: SettingsState.showTray && tray.hasItems
             Layout.fillWidth: false
             Layout.fillHeight: true

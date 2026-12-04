@@ -328,7 +328,7 @@ Item {
                     required property int index
 
                     width: appList.width
-                    implicitHeight: 46
+                    implicitHeight: (modelData.kind === "clipboard" && modelData.isImage) ? 58 : 46
                     radius: 0
                     color: (appList.currentIndex === index || delegateArea.containsMouse) ? Theme.surfaceHover : "transparent"
                     border.color: (appList.currentIndex === index) ? Theme.borderFocus : "transparent"
@@ -354,8 +354,8 @@ Item {
                         spacing: 10
 
                         Item {
-                            Layout.preferredWidth: 28
-                            Layout.preferredHeight: 28
+                            Layout.preferredWidth: (modelData.kind === "clipboard" && modelData.isImage) ? 48 : 28
+                            Layout.preferredHeight: (modelData.kind === "clipboard" && modelData.isImage) ? 36 : 28
 
                             Image {
                                 id: appIconImg
@@ -371,7 +371,29 @@ Item {
 
                             Rectangle {
                                 anchors.fill: parent
+                                visible: modelData.kind === "clipboard" && !!modelData.isImage && clipThumbImg.status === Image.Ready
+                                radius: 0
+                                color: Theme.bgDark
+                                border.color: (appList.currentIndex === index) ? Theme.accent : Theme.borderSubtle
+                                border.width: 1
+                                clip: true
+
+                                Image {
+                                    id: clipThumbImg
+                                    anchors.fill: parent
+                                    anchors.margins: 1
+                                    source: (modelData.kind === "clipboard" && modelData.thumbPath) ? modelData.thumbPath : ""
+                                    fillMode: Image.PreserveAspectCrop
+                                    asynchronous: true
+                                    sourceSize.width: 96
+                                    sourceSize.height: 72
+                                }
+                            }
+
+                            Rectangle {
+                                anchors.fill: parent
                                 visible: !(modelData.kind === "app" && appIconImg.status === Image.Ready)
+                                      && !(modelData.kind === "clipboard" && !!modelData.isImage && clipThumbImg.status === Image.Ready)
                                 radius: 0
                                 color: (appList.currentIndex === index) ? Theme.surfaceActive : Theme.bgDark
                                 border.color: (appList.currentIndex === index) ? Theme.accent : Theme.borderSubtle
