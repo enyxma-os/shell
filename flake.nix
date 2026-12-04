@@ -24,9 +24,9 @@
         matugen
         imagemagick
         networkmanager networkmanagerapplet iw iproute2
-        brightnessctl hyprsunset hypridle ddcutil
+        brightnessctl hyprsunset hypridle hyprlock ddcutil
         hyprland
-        util-linux pciutils udisks2
+        util-linux pciutils udisks2 which
         curl wget yt-dlp ffmpeg
         glib
         zenity kitty foot
@@ -36,6 +36,8 @@
         orbitron
         bibata-cursors
         papirus-icon-theme
+        hicolor-icon-theme
+        adwaita-icon-theme
       ];
 
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f {
@@ -113,6 +115,7 @@
               pkill -f "$RUNTIME/modules/screenshot/shell.qml" 2>/dev/null || true
               exit 0
             fi
+            unset QS_CONFIG_PATH
             exec flock --close -n "$lock" ${qsPkg}/bin/quickshell \
               -p "$RUNTIME/modules/screenshot/shell.qml" "$@"
           '');
@@ -169,7 +172,9 @@
               cp ${launchWrapper} $out/bin/enyxma-launch
               chmod +x $out/bin/enyxma-launch
 
-              wrapProgram $out/bin/enyxma-shell --prefix PATH : "$out/bin:${binPath}"
+              wrapProgram $out/bin/enyxma-shell \
+                --prefix PATH : "$out/bin:${binPath}" \
+                --prefix XDG_DATA_DIRS : "${pkgs.papirus-icon-theme}/share:${pkgs.hicolor-icon-theme}/share:${pkgs.adwaita-icon-theme}/share"
               wrapProgram $out/bin/enyxma-shot --prefix PATH : "$out/bin:${binPath}"
               wrapProgram $out/bin/enyxma-theme-apply --prefix PATH : ${binPath}
               wrapProgram $out/bin/enyxma-clip --prefix PATH : ${binPath}

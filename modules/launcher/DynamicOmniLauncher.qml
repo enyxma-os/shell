@@ -298,7 +298,7 @@ Item {
                                 sourceSize.height: 32
                                 fillMode: Image.PreserveAspectFit
                                 source: (modelData.kind === "app" && modelData.iconName.length > 0)
-                                    ? (Quickshell.iconPath(modelData.iconName) || "")
+                                    ? (Quickshell.iconPath(modelData.iconName, true) || "")
                                     : ""
                                 visible: modelData.kind === "app" && status === Image.Ready
                             }

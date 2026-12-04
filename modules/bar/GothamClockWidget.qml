@@ -30,7 +30,7 @@ Rectangle {
             Text {
                 text: TimeState.hours + ":" + TimeState.minutes
                 color: root.isActive ? Theme.accent : Theme.textPrimary
-                font.family: "Orbitron"
+                font.family: Theme.fontDisplay
                 font.pixelSize: 12
                 font.bold: true
                 Layout.alignment: Qt.AlignVCenter

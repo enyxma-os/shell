@@ -269,7 +269,7 @@ Item {
                             }
 
                             Text {
-                                text: root.nightLightActive ? "4500K" : I18n.t("Kapalı", "Off")
+                                text: root.nightLightActive ? (SettingsState.nightLightTemp + "K") : I18n.t("Kapalı", "Off")
                                 color: root.nightLightActive ? Theme.accent : Theme.textSecondary
                                 font.family: Theme.fontMono
                                 font.pixelSize: Theme.fontSizeXS
@@ -636,7 +636,7 @@ Item {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: MediaState.togglePlay()
+                            onClicked: MediaState.togglePlayPause()
                         }
                     }
 

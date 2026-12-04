@@ -28,7 +28,7 @@ PanelWindow {
     implicitWidth: Theme.isGotham ? 320 : 260
     implicitHeight: Theme.isGotham ? 58 : 52
     color: "transparent"
-    visible: root.osdOpacity > 0.0
+    visible: root.shown || root.osdOpacity > 0.0
 
     property bool isReady: false
     property bool shown: false
@@ -85,6 +85,7 @@ PanelWindow {
     Loader {
         id: osdLoader
         anchors.fill: parent
+        active: root.shown || root.osdOpacity > 0.0
         opacity: root.osdOpacity
         sourceComponent: Theme.isGotham ? gothamOsdComponent : dynamicOsdComponent
     }

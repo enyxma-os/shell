@@ -71,6 +71,7 @@ Singleton {
     readonly property string trackTitle: activePlayer?.trackTitle ?? activePlayer?.metadata?.title ?? ""
     readonly property string artist: activePlayer?.trackArtist ?? activePlayer?.metadata?.artist ?? ""
     readonly property string album: activePlayer?.trackAlbum ?? activePlayer?.metadata?.album ?? ""
+    readonly property string identity: activePlayer?.identity ?? activePlayer?.desktopEntry ?? ""
 
     readonly property string artUrl: {
         if (!activePlayer) return ""

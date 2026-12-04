@@ -330,7 +330,7 @@ Item {
                             }
 
                             Text {
-                                text: root.nightLightActive ? I18n.t("4500K AKTİF", "4500K ACTIVE") : I18n.t("KAPALI", "OFF")
+                                text: root.nightLightActive ? (SettingsState.nightLightTemp + I18n.t("K AKTİF", "K ACTIVE")) : I18n.t("KAPALI", "OFF")
                                 color: root.nightLightActive ? Theme.accent : Theme.textSecondary
                                 font.family: Theme.fontMono
                                 font.pixelSize: Theme.fontSizeXS
@@ -734,7 +734,7 @@ Item {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: MediaState.togglePlay()
+                            onClicked: MediaState.togglePlayPause()
                         }
                     }
 

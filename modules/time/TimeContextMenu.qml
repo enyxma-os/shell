@@ -14,6 +14,7 @@ PanelWindow {
 
     WlrLayershell.namespace: "enyxma-time-menu"
     WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: TimeState.isMenuOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
 
     anchors {
@@ -24,7 +25,14 @@ PanelWindow {
     }
 
     color: "transparent"
-    visible: menuCard.opacity > 0.0
+    visible: TimeState.isMenuOpen || menuCard.opacity > 0.0
+
+    Connections {
+        target: TimeState
+        function onIsMenuOpenChanged() {
+            if (TimeState.isMenuOpen) menuCard.forceActiveFocus()
+        }
+    }
 
     // Dışarı tıklandığında kapat (Scrim)
     MouseArea {
@@ -36,23 +44,40 @@ PanelWindow {
         id: menuCard
         width: 250
         implicitHeight: contentColumn.implicitHeight + 24
+        focus: TimeState.isMenuOpen
+
+        Keys.onEscapePressed: (event) => {
+            TimeState.isMenuOpen = false
+            event.accepted = true
+        }
 
         anchors.top: parent.top
-        anchors.topMargin: 44
+        anchors.topMargin: Theme.panelTopMargin
         anchors.horizontalCenter: parent.horizontalCenter
 
-        color: Theme.bgGlass
+        color: Theme.bgPanel
         radius: Theme.radiusPanel
-        border.color: Theme.borderSubtle
+        border.color: Theme.isGotham ? Theme.borderFocus : Theme.borderSubtle
         border.width: Theme.borderWidth
+
+        Rectangle {
+            visible: Theme.isGotham
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: 2
+            color: Theme.accent
+        }
 
         opacity: TimeState.isMenuOpen ? 1.0 : 0.0
         scale: TimeState.isMenuOpen ? 1.0 : 0.94
 
         Behavior on opacity {
+            enabled: !Theme.reduceMotion
             NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutQuint }
         }
         Behavior on scale {
+            enabled: !Theme.reduceMotion
             NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutQuint }
         }
 
@@ -246,8 +271,8 @@ PanelWindow {
                     }
 
                     Text {
-                        text: TimeState.pomodoroDisplay
-                        color: TimeState.pomodoroActive ? Theme.accent : Theme.textPrimary
+                        text: FocusState.displayText
+                        color: FocusState.running ? Theme.accent : Theme.textPrimary
                         font.family: Theme.fontMono
                         font.pixelSize: Theme.fontSizeSmall
                         font.bold: true
@@ -257,13 +282,13 @@ PanelWindow {
                     Rectangle {
                         width: 50
                         height: 22
-                        radius: 4
-                        color: TimeState.pomodoroActive ? Theme.danger : Theme.accent
+                        radius: Theme.isGotham ? 0 : 4
+                        color: FocusState.running ? Theme.danger : Theme.accent
 
                         Text {
                             anchors.centerIn: parent
-                            text: TimeState.pomodoroActive ? I18n.t("Durdur", "Stop") : I18n.t("Başlat", "Start")
-                            color: Theme.bgGlass
+                            text: FocusState.running ? I18n.t("Durdur", "Stop") : I18n.t("Başlat", "Start")
+                            color: Theme.accentOn
                             font.family: Theme.fontFamily
                             font.pixelSize: 10
                             font.bold: true
@@ -272,7 +297,7 @@ PanelWindow {
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: TimeState.togglePomodoro()
+                            onClicked: FocusState.toggle()
                         }
                     }
                 }

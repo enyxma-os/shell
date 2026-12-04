@@ -82,9 +82,9 @@ Singleton {
 
     // ── Geometry & Spacing ────────────────────────────────────────────
     readonly property int radiusPanel: root.isGotham ? 0 : 14
-    readonly property int radiusWidget: root.isGotham ? 2 : 10
-    readonly property int radiusButton: root.isGotham ? 2 : 8
-    readonly property int radiusSmall: root.isGotham ? 1 : 6
+    readonly property int radiusWidget: root.isGotham ? 0 : 10
+    readonly property int radiusButton: root.isGotham ? 0 : 8
+    readonly property int radiusSmall: root.isGotham ? 0 : 6
     readonly property int barMarginTop: root.isGotham ? 0 : 4
     readonly property int barMarginSide: root.isGotham ? 0 : 8
     readonly property int barHeight: (root.isGotham ? 34 : 36) + SettingsState.barHeightOffset

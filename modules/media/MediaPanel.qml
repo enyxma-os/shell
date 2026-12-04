@@ -14,6 +14,7 @@ PanelWindow {
 
     WlrLayershell.namespace: "enyxma-media-panel"
     WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: MediaState.isPanelOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
 
     anchors {
@@ -22,8 +23,8 @@ PanelWindow {
     }
 
     margins {
-        top: MediaState.isPanelOpen ? 42 : 20
-        right: 12
+        top: MediaState.isPanelOpen ? Theme.panelTopMargin : (Theme.panelTopMargin - 20)
+        right: Theme.panelRightMargin
     }
 
     implicitWidth: 380
@@ -46,8 +47,23 @@ PanelWindow {
         implicitHeight: contentCol.implicitHeight + Theme.spacingMedium * 2
         color: Theme.bgPanel
         radius: Theme.radiusPanel
-        border.color: Theme.borderSubtle
+        border.color: Theme.isGotham ? Theme.borderFocus : Theme.borderSubtle
         border.width: Theme.borderWidth
+        focus: MediaState.isPanelOpen
+
+        Keys.onEscapePressed: (event) => {
+            MediaState.close()
+            event.accepted = true
+        }
+
+        Rectangle {
+            visible: Theme.isGotham
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: 2
+            color: Theme.accent
+        }
 
         opacity: MediaState.isPanelOpen ? 1.0 : 0.0
 
@@ -394,9 +410,9 @@ PanelWindow {
                         anchors.margins: -4
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onPressed: (mouse) => MediaState.seekToFraction(mouse.x / width)
+                        onPressed: (mouse) => MediaState.seekToFraction(Math.max(0.0, Math.min(1.0, (mouse.x - 4) / parent.width)))
                         onPositionChanged: (mouse) => {
-                            if (pressed) MediaState.seekToFraction(mouse.x / width)
+                            if (pressed) MediaState.seekToFraction(Math.max(0.0, Math.min(1.0, (mouse.x - 4) / parent.width)))
                         }
                     }
                 }
@@ -490,7 +506,7 @@ PanelWindow {
                     Text {
                         anchors.centerIn: parent
                         text: MediaState.isPlaying ? "󰏤" : "󰐊"
-                        color: Theme.bgDark
+                        color: Theme.accentOn
                         font.family: Theme.fontMono
                         font.pixelSize: 22
                         font.bold: true
@@ -580,9 +596,9 @@ PanelWindow {
                         anchors.margins: -4
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onPressed: (mouse) => MediaState.setPlayerVolume(mouse.x / width)
+                        onPressed: (mouse) => MediaState.setPlayerVolume(Math.max(0.0, Math.min(1.0, (mouse.x - 4) / parent.width)))
                         onPositionChanged: (mouse) => {
-                            if (pressed) MediaState.setPlayerVolume(mouse.x / width)
+                            if (pressed) MediaState.setPlayerVolume(Math.max(0.0, Math.min(1.0, (mouse.x - 4) / parent.width)))
                         }
                     }
                 }

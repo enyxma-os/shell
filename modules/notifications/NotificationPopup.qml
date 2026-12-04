@@ -45,14 +45,20 @@ PanelWindow {
         NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutQuint }
     }
 
-    visible: root.popupOpacity > 0.0
+    visible: NotificationState.hasActivePopup || root.popupOpacity > 0.0
 
     readonly property var popup: NotificationState.activePopup
-    readonly property bool isCritical: !!popup && popup.urgency === NotificationUrgency.Critical
+    property var _lastPopup: null
+    onPopupChanged: {
+        if (popup) _lastPopup = popup
+    }
+    readonly property var displayPopup: popup || _lastPopup
+    readonly property bool isCritical: !!displayPopup && displayPopup.urgency === NotificationUrgency.Critical
 
     Loader {
         id: popupLoader
         width: parent.width
+        active: NotificationState.hasActivePopup || root.popupOpacity > 0.0
         opacity: root.popupOpacity
         sourceComponent: Theme.isGotham ? gothamPopupComponent : dynamicPopupComponent
     }
@@ -61,7 +67,7 @@ PanelWindow {
         id: dynamicPopupComponent
         DynamicNotificationPopup {
             width: popupLoader.width
-            popup: root.popup
+            popup: root.displayPopup
             isCritical: root.isCritical
         }
     }
@@ -70,7 +76,7 @@ PanelWindow {
         id: gothamPopupComponent
         GothamNotificationPopup {
             width: popupLoader.width
-            popup: root.popup
+            popup: root.displayPopup
             isCritical: root.isCritical
         }
     }

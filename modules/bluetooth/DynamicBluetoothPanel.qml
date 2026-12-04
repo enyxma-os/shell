@@ -310,7 +310,7 @@ Item {
                             Text {
                                 id: actTxt
                                 anchors.centerIn: parent
-                                text: devRow.isBusy ? "…" : (devRow.modelData.connected ? I18n.t("Ayır", "Unmount") : (devRow.modelData.paired ? I18n.t("Bağlan", "Connect") : I18n.t("Eşle", "Pair")))
+                                text: devRow.isBusy ? "…" : (devRow.modelData.connected ? I18n.t("Ayır", "Disconnect") : (devRow.modelData.paired ? I18n.t("Bağlan", "Connect") : I18n.t("Eşle", "Pair")))
                                 color: devRow.modelData.connected ? Theme.textPrimary : Theme.accent
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 11

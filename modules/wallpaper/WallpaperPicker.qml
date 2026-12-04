@@ -31,13 +31,14 @@ PanelWindow {
         ? WlrKeyboardFocus.Exclusive
         : WlrKeyboardFocus.None
 
-    visible: WallpaperState.pickerVisible
+    visible: WallpaperState.pickerVisible || root.reveal > 0.0
 
     property real reveal: WallpaperState.pickerVisible ? 1.0 : 0.0
     Behavior on reveal {
+        enabled: !Theme.reduceMotion
         NumberAnimation {
             duration: Theme.animNormal
-            easing.type: Easing.OutCubic
+            easing.type: Easing.OutQuint
         }
     }
 

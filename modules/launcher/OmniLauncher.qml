@@ -33,7 +33,13 @@ PanelWindow {
     Item {
         id: contentHost
         anchors.fill: parent
+        focus: LauncherState.isOpen
         opacity: LauncherState.isOpen ? 1.0 : 0.0
+
+        Keys.onEscapePressed: (event) => {
+            LauncherState.close()
+            event.accepted = true
+        }
 
         Behavior on opacity {
             enabled: !Theme.reduceMotion

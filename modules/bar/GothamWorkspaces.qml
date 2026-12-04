@@ -30,7 +30,7 @@ RowLayout {
             // Cerceve: Odakliysa kehribar, doluysa belirgin grafit, bossa soluk grafit
             border.color: isFocused
                 ? Theme.accent
-                : (isOccupied ? Theme.borderSubtle : Qt.rgba(0.20, 0.24, 0.30, 0.40))
+                : (isOccupied ? Theme.borderSubtle : Theme.borderMuted)
             border.width: 1
 
             // Sayisal hucre metni: 01, 02 ve benzeri

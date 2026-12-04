@@ -393,7 +393,7 @@ ShellRoot {
                 Quickshell.execDetached(["enyxma-clip", target]);
                 Quickshell.execDetached(["notify-send", "-a", "Enyxma Shot", "-i", target,
                                          Theme.t("✦ Ekran Görüntüsü Kaydedildi", "✦ Screenshot Saved"), target]);
-                Quickshell.execDetached(["quickshell", "ipc", "call", "media-browser", "refresh"]);
+                Quickshell.execDetached(["enyxma-shell-ipc", "media-browser", "refresh"]);
             } else {
                 Quickshell.execDetached(["notify-send", "-a", "Enyxma Shot", "-u", "critical",
                                          Theme.t("Ekran Görüntüsü Kaydedilemedi", "Failed to Save Screenshot"),
@@ -541,6 +541,7 @@ ShellRoot {
                 Overlay {
                     id: ov
                     anchors.fill: parent
+                    visible: !root.fromFile && root.phase !== "beautify"
                     screenData: win.modelData
                     globalSel: root.globalSel
                     capturing: root.capturing
