@@ -484,7 +484,7 @@ Singleton {
             "general {",
             "    lock_cmd = pidof hyprlock || hyprlock",
             "    before_sleep_cmd = loginctl lock-session",
-            "    after_sleep_cmd = hyprctl dispatch dpms on",
+            "    after_sleep_cmd = hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'",
             "    ignore_dbus_inhibit = false",
             "}",
             ""
@@ -499,8 +499,8 @@ Singleton {
         if (root.idleScreenOffMin > 0) {
             lines.push("listener {")
             lines.push("    timeout = " + (root.idleScreenOffMin * 60))
-            lines.push("    on-timeout = hyprctl dispatch dpms off")
-            lines.push("    on-resume = hyprctl dispatch dpms on")
+            lines.push("    on-timeout = hyprctl dispatch 'hl.dsp.dpms({ action = \"off\" })'")
+            lines.push("    on-resume = hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'")
             lines.push("}")
             lines.push("")
         }

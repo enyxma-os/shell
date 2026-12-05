@@ -51,7 +51,7 @@ EnyxmaOverlayWindow {
                     Quickshell.execDetached(["systemctl", "suspend"])
                     break
                 case "logout":
-                    Quickshell.execDetached(["hyprctl", "dispatch", "exit"])
+                    Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.exit()"])
                     break
                 case "reboot":
                     Quickshell.execDetached(["systemctl", "reboot"])
