@@ -12,7 +12,9 @@ Singleton {
     id: root
 
     property string preset: "dynamic"
+    property string gothamTone: "amber"
     readonly property bool _g: root.preset === "gotham"
+    readonly property string _gt: (root.gothamTone === "crimson" || root.gothamTone === "arkham") ? root.gothamTone : "amber"
 
     // Dinamik M3 arka plan renkleri (colors.json yüklendikçe güncellenir)
     property color _dynPrimary: "#38bdf8"
@@ -36,10 +38,15 @@ Singleton {
     property color _dynDangerFg: "#3d0011"
 
     // Dışa açık reaktif renk token'ları (Gotham <-> Dinamik anlık geçiş)
-    readonly property color primary: root._g ? "#f0b429" : root._dynPrimary
-    readonly property color primaryFg: root._g ? "#07080b" : root._dynPrimaryFg
-    readonly property color primaryContainer: root._g ? "#241e0a" : root._dynPrimaryContainer
-    readonly property color primaryContainerFg: root._g ? "#fcd34d" : root._dynPrimaryContainerFg
+    readonly property color _gPrimary: root._gt === "crimson" ? "#dc2626" : (root._gt === "arkham" ? "#5aa9e6" : "#f0b429")
+    readonly property color _gPrimaryFg: root._gt === "crimson" ? "#f8fafc" : "#07080b"
+    readonly property color _gPrimaryContainer: root._gt === "crimson" ? "#2b090d" : (root._gt === "arkham" ? "#0f2233" : "#241e0a")
+    readonly property color _gPrimaryContainerFg: root._gt === "crimson" ? "#fca5a5" : (root._gt === "arkham" ? "#b9e8fd" : "#fcd34d")
+
+    readonly property color primary: root._g ? root._gPrimary : root._dynPrimary
+    readonly property color primaryFg: root._g ? root._gPrimaryFg : root._dynPrimaryFg
+    readonly property color primaryContainer: root._g ? root._gPrimaryContainer : root._dynPrimaryContainer
+    readonly property color primaryContainerFg: root._g ? root._gPrimaryContainerFg : root._dynPrimaryContainerFg
 
     readonly property color secondary: root._g ? "#64748b" : root._dynSecondary
     readonly property color secondaryFg: root._g ? "#07080b" : root._dynSecondaryFg
@@ -101,6 +108,18 @@ Singleton {
 
     function setPreset(name) {
         root.preset = (name === "gotham") ? "gotham" : "dynamic"
+    }
+
+    function setGothamTone(tone) {
+        var t = String(tone || "").trim().toLowerCase()
+        if (t !== "crimson" && t !== "arkham") t = "amber"
+        root.gothamTone = t
+    }
+
+    function gothamToneColor(tone) {
+        if (tone === "crimson") return "#dc2626"
+        if (tone === "arkham") return "#5aa9e6"
+        return "#f0b429"
     }
 
     function reload() {

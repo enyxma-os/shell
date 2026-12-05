@@ -23,6 +23,7 @@ Singleton {
 
     property string currentWallpaper: ""
     property string currentTheme: "dynamic"
+    property string gothamTone: "amber"
     property var themeWallpapers: ({})
     property real dimLevel: 0.0
     property bool pickerVisible: false
@@ -106,9 +107,20 @@ Singleton {
         root.scanWallpapers()
 
         if (name === "gotham") {
-            runThemeApply([root.themeApplyBin, "preset", "gotham"])
+            runThemeApply([root.themeApplyBin, "preset", "gotham", root.gothamTone])
         } else {
             root.generateThemeFromImage(String(nextWp).replace(/^file:\/\//, ""))
+        }
+    }
+
+    function setGothamTone(tone) {
+        var t = String(tone || "").trim().toLowerCase()
+        if (t !== "crimson" && t !== "arkham") t = "amber"
+        root.gothamTone = t
+        GeneratedColors.setGothamTone(t)
+        root.saveState()
+        if (root.currentTheme === "gotham") {
+            runThemeApply([root.themeApplyBin, "preset", "gotham", t])
         }
     }
 
@@ -219,6 +231,11 @@ Singleton {
                     root.currentTheme = (loadedTheme === "gotham") ? "gotham" : "dynamic"
                 }
                 if (data && typeof data === "object" &&
+                    typeof data.gothamTone === "string" && data.gothamTone.trim().length > 0) {
+                    var loadedTone = data.gothamTone.trim().toLowerCase()
+                    root.gothamTone = (loadedTone === "crimson" || loadedTone === "arkham") ? loadedTone : "amber"
+                }
+                if (data && typeof data === "object" &&
                     data.themeWallpapers && typeof data.themeWallpapers === "object") {
                     var normMap = {}
                     var keys = Object.keys(data.themeWallpapers)
@@ -246,6 +263,7 @@ Singleton {
         }
         // dimLevel bilinçli olarak yüklenmez, kara ekran korumasıdır.
         root.dimLevel = 0.0
+        GeneratedColors.setGothamTone(root.gothamTone)
         GeneratedColors.setPreset(root.currentTheme)
         if (root.scannedTheme !== root.currentTheme && !root.isScanning) {
             root.scanWallpapers()
@@ -257,6 +275,7 @@ Singleton {
             stateFile.setText(JSON.stringify({
                 wallpaper: root.currentWallpaper,
                 theme: root.currentTheme,
+                gothamTone: root.gothamTone,
                 themeWallpapers: root.themeWallpapers
             }, null, 2))
         } catch (e) {

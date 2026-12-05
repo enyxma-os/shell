@@ -461,6 +461,75 @@ Item {
                 }
             }
 
+            // 2d. Gotham Alt Palet Secici (Kehribar / Crimson Noir / Arkham)
+            RowLayout {
+                visible: Theme.isGotham
+                Layout.fillWidth: true
+                spacing: 4
+
+                Repeater {
+                    model: [
+                        { id: "amber",   label: I18n.t("KEHRİBAR", "AMBER") },
+                        { id: "crimson", label: I18n.t("NOİR", "NOIR") },
+                        { id: "arkham",  label: "ARKHAM" }
+                    ]
+
+                    delegate: Rectangle {
+                        required property var modelData
+                        readonly property bool isSelected: WallpaperState.gothamTone === modelData.id
+
+                        Layout.fillWidth: true
+                        implicitHeight: 26
+                        radius: 0
+                        color: isSelected
+                            ? Theme.surfaceActive
+                            : (toneMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
+                        border.color: Theme.borderSubtle
+                        border.width: Theme.borderWidth
+
+                        Rectangle {
+                            visible: isSelected
+                            anchors {
+                                left: parent.left
+                                top: parent.top
+                                bottom: parent.bottom
+                            }
+                            width: 2
+                            color: GeneratedColors.gothamToneColor(modelData.id)
+                        }
+
+                        RowLayout {
+                            anchors.centerIn: parent
+                            spacing: 5
+
+                            Rectangle {
+                                width: 6
+                                height: 6
+                                radius: 0
+                                color: GeneratedColors.gothamToneColor(modelData.id)
+                            }
+
+                            Text {
+                                text: modelData.label
+                                color: isSelected ? Theme.textPrimary : Theme.textSecondary
+                                font.family: Theme.fontMono
+                                font.pixelSize: 9
+                                font.bold: true
+                                font.letterSpacing: 0.8
+                            }
+                        }
+
+                        MouseArea {
+                            id: toneMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: WallpaperState.setGothamTone(modelData.id)
+                        }
+                    }
+                }
+            }
+
             // 3. Endustriyel Ses Kanali
             ColumnLayout {
                 Layout.fillWidth: true

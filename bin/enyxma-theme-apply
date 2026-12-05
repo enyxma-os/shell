@@ -12,6 +12,7 @@ EOF
 fi
 MODE="${1:-image}"
 TARGET="${2:-}"
+TONE="${3:-amber}"
 if [ -z "$TARGET" ]; then
   exit 1
 fi
@@ -453,6 +454,38 @@ border_style = { fg = "#222834" }
 active = { fg = "#07080b", bg = "#f0b429", bold = true }
 inactive = { fg = "#94a3b8", bg = "#11141c" }
 EOF
+
+  if [ "$TONE" = "crimson" ] || [ "$TONE" = "arkham" ]; then
+    local g_hex="dc2626" g_cont="2b090d" g_cont_fg="fca5a5" g_date="fca5a5" g_fg="f8fafc"
+    if [ "$TONE" = "arkham" ]; then
+      g_hex="5aa9e6"; g_cont="0f2233"; g_cont_fg="b9e8fd"; g_date="b9e8fd"; g_fg="07080b"
+    fi
+    for f in \
+      "$HOME/.config/hypr/colors.lua" \
+      "$HOME/.config/kitty/kitty.conf" \
+      "$HOME/.config/foot/foot.ini" \
+      "$HOME/.config/gtk-3.0/gtk.css" \
+      "$HOME/.config/gtk-4.0/gtk.css" \
+      "$HOME/.config/hypr/hyprlock.conf" \
+      "$HOME/.config/starship.toml" \
+      "$HOME/.config/btop/themes/enyxma.theme" \
+      "$HOME/.config/yazi/theme.toml"; do
+      if [ -f "$f" ] && [ -w "$f" ]; then
+        sed -i \
+          -e "s/f0b429/${g_hex}/g" \
+          -e "s/241e0a/${g_cont}/g" \
+          -e "s/fcd34d/${g_cont_fg}/g" \
+          -e "s/f5c518/${g_date}/g" \
+          "$f" 2>/dev/null || true
+      fi
+    done
+    if [ "$TONE" = "crimson" ]; then
+      sed -i -e "s/accent_fg_color #07080b/accent_fg_color #${g_fg}/g" "$HOME/.config/gtk-3.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css" 2>/dev/null || true
+      sed -i -e "s/active_tab_foreground   #07080b/active_tab_foreground   #${g_fg}/g" "$HOME/.config/kitty/kitty.conf" 2>/dev/null || true
+      sed -i -e "s/fg = \"#07080b\", bg = \"#${g_hex}\"/fg = \"#${g_fg}\", bg = \"#${g_hex}\"/g" "$HOME/.config/yazi/theme.toml" 2>/dev/null || true
+    fi
+    sync_hyprland
+  fi
 }
 
 RUNTIME_HYPR="$XDG_RUNTIME_DIR/hypr"
