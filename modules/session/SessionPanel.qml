@@ -161,9 +161,20 @@ EnyxmaOverlayWindow {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 112
                                 radius: Theme.isGotham ? 0 : Theme.radiusWidget
-                                color: actionCard.active ? Theme.surfaceHover : Theme.surface1
-                                border.width: actionCard.active ? 2 : 1
-                                border.color: actionCard.active ? actionCard.accentTone : Theme.borderSubtle
+                                color: actionCard.active ? Theme.surfaceActive : Theme.surface1
+                                border.width: 1
+                                border.color: (actionCard.active && !Theme.isGotham) ? actionCard.accentTone : Theme.borderSubtle
+
+                                Rectangle {
+                                    visible: actionCard.active && Theme.isGotham
+                                    anchors {
+                                        left: parent.left
+                                        right: parent.right
+                                        top: parent.top
+                                    }
+                                    height: 2
+                                    color: actionCard.accentTone
+                                }
 
                                 scale: (actionCard.active && !Theme.isGotham) ? 1.03 : 1.0
 

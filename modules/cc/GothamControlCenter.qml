@@ -136,7 +136,7 @@ Item {
                     implicitHeight: 48
                     radius: Theme.radiusButton
                     color: netMa.containsMouse ? Theme.surfaceHover : (SystemState.isConnected ? Theme.surfaceActive : Theme.surface1)
-                    border.color: SystemState.isConnected ? Theme.borderFocus : Theme.borderSubtle
+                    border.color: Theme.borderSubtle
                     border.width: Theme.borderWidth
 
                     Rectangle {
@@ -205,7 +205,7 @@ Item {
                     implicitHeight: 48
                     radius: Theme.radiusButton
                     color: btMa.containsMouse ? Theme.surfaceHover : (BluetoothState.enabled ? Theme.surfaceActive : Theme.surface1)
-                    border.color: BluetoothState.enabled ? Theme.borderFocus : Theme.borderSubtle
+                    border.color: Theme.borderSubtle
                     border.width: Theme.borderWidth
 
                     Rectangle {
@@ -281,7 +281,7 @@ Item {
                     implicitHeight: 48
                     radius: Theme.radiusButton
                     color: nightMa.containsMouse ? Theme.surfaceHover : (root.nightLightActive ? Theme.surfaceActive : Theme.surface1)
-                    border.color: root.nightLightActive ? Theme.borderFocus : Theme.borderSubtle
+                    border.color: Theme.borderSubtle
                     border.width: Theme.borderWidth
 
                     Rectangle {
@@ -345,7 +345,7 @@ Item {
                     implicitHeight: 48
                     radius: Theme.radiusButton
                     color: dndMa.containsMouse ? Theme.surfaceHover : (root.dndActive ? Theme.surfaceActive : Theme.surface1)
-                    border.color: root.dndActive ? Theme.borderFocus : Theme.borderSubtle
+                    border.color: Theme.borderSubtle
                     border.width: Theme.borderWidth
 
                     Rectangle {

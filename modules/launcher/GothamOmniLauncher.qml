@@ -177,7 +177,7 @@ FocusScope {
                 implicitHeight: 42
                 radius: 0
                 color: Theme.bgDark
-                border.color: searchField.activeFocus ? Theme.accent : Theme.borderSubtle
+                border.color: Theme.borderSubtle
                 border.width: 1
 
                 RowLayout {
@@ -330,8 +330,8 @@ FocusScope {
                     width: appList.width
                     implicitHeight: (modelData.kind === "clipboard" && modelData.isImage) ? 58 : 46
                     radius: 0
-                    color: (appList.currentIndex === index || delegateArea.containsMouse) ? Theme.surfaceHover : "transparent"
-                    border.color: (appList.currentIndex === index) ? Theme.borderFocus : "transparent"
+                    color: (appList.currentIndex === index) ? Theme.surfaceActive : (delegateArea.containsMouse ? Theme.surfaceHover : "transparent")
+                    border.color: (appList.currentIndex === index) ? Theme.borderSubtle : "transparent"
                     border.width: 1
 
                     Rectangle {
@@ -374,7 +374,7 @@ FocusScope {
                                 visible: modelData.kind === "clipboard" && !!modelData.isImage && clipThumbImg.status === Image.Ready
                                 radius: 0
                                 color: Theme.bgDark
-                                border.color: (appList.currentIndex === index) ? Theme.accent : Theme.borderSubtle
+                                border.color: Theme.borderSubtle
                                 border.width: 1
                                 clip: true
 
@@ -396,7 +396,7 @@ FocusScope {
                                       && !(modelData.kind === "clipboard" && !!modelData.isImage && clipThumbImg.status === Image.Ready)
                                 radius: 0
                                 color: (appList.currentIndex === index) ? Theme.surfaceActive : Theme.bgDark
-                                border.color: (appList.currentIndex === index) ? Theme.accent : Theme.borderSubtle
+                                border.color: Theme.borderSubtle
                                 border.width: 1
 
                                 Text {
@@ -448,7 +448,7 @@ FocusScope {
                             implicitHeight: 18
                             radius: 0
                             color: (appList.currentIndex === index) ? Theme.surfaceActive : Theme.bgDark
-                            border.color: (appList.currentIndex === index) ? Theme.accent : Theme.borderSubtle
+                            border.color: Theme.borderSubtle
                             border.width: 1
 
                             Text {
