@@ -43,6 +43,6 @@ Singleton {
 
     function switchWorkspace(id) {
         if (!(id > 0)) return
-        Hyprland.dispatch("workspace " + id)
+        Hyprland.dispatch("hl.dsp.focus({ workspace = " + id + " })")
     }
 }
