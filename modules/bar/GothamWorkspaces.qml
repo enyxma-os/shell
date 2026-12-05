@@ -8,17 +8,18 @@ RowLayout {
     spacing: 3
 
     Repeater {
-        model: HyprlandState.workspaces
+        model: HyprlandState.workspaceSlots
 
         Rectangle {
             id: wsCell
-            property int wsId: modelData?.id ?? 0
+            required property var modelData
+            readonly property int wsId: modelData ? modelData.id : 0
             readonly property bool isFocused: wsId === HyprlandState.focusedWorkspaceId
             readonly property bool isOccupied: HyprlandState.isOccupied(wsId)
 
             implicitWidth: 26
             implicitHeight: 20
-            radius: 2
+            radius: 0
 
             // Zemin: Odakliysa kehribar dolgu, doluysa grafit zemin, bossa seffaf
             color: isFocused
@@ -55,7 +56,7 @@ RowLayout {
                 }
                 width: 3
                 height: 3
-                radius: 1
+                radius: 0
                 color: Theme.accent
             }
 

@@ -8,11 +8,12 @@ RowLayout {
     spacing: Theme.spacingXS
 
     Repeater {
-        model: HyprlandState.workspaces
+        model: HyprlandState.workspaceSlots
 
         Rectangle {
             id: wsItem
-            property int wsId: modelData?.id ?? 0
+            required property var modelData
+            readonly property int wsId: modelData ? modelData.id : 0
             readonly property bool isFocused: wsId === HyprlandState.focusedWorkspaceId
 
             implicitWidth: isFocused ? 28 : 10
