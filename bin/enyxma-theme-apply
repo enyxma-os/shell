@@ -29,7 +29,7 @@ CFG="$SHELL_DIR/matugen.toml"
 
 safe_write() {
   local target="$1"
-  if [ -L "$target" ] && [ ! -w "$target" ]; then
+  if [ -L "$target" ]; then
     cat >/dev/null
     return 0
   fi
@@ -204,7 +204,7 @@ return {
 }
 EOF
 
-  safe_write "$HOME/.config/kitty/kitty.conf" << 'EOF'
+  safe_write "$HOME/.config/kitty/enyxma-theme.conf" << 'EOF'
 # Enyxma OS — Gotham 2.0 Kitty Yapilandirmasi
 font_family      JetBrainsMono Nerd Font
 bold_font        auto
@@ -362,7 +362,7 @@ input-field {
     font_color = rgba(e2e8f0ff)
     fade_on_empty = false
     font_family = Orbitron
-    placeholder_text = <i><span foreground="#94a3b8">Parola...</span></i>
+    placeholder_text = <i><span foreground="##94a3b8">Parola...</span></i>
     hide_input = false
     check_color = rgba(f0b429ff)
     fail_color = rgba(e11d48ff)
@@ -510,7 +510,7 @@ EOF
   if [ "$g_tone" = "crimson" ] || [ "$g_tone" = "arkham" ]; then
     for f in \
       "$HOME/.config/hypr/colors.lua" \
-      "$HOME/.config/kitty/kitty.conf" \
+      "$HOME/.config/kitty/enyxma-theme.conf" \
       "$HOME/.config/foot/foot.ini" \
       "$HOME/.config/gtk-3.0/gtk.css" \
       "$HOME/.config/gtk-4.0/gtk.css" \
@@ -518,7 +518,7 @@ EOF
       "$HOME/.config/starship.toml" \
       "$HOME/.config/btop/themes/enyxma.theme" \
       "$HOME/.config/yazi/theme.toml"; do
-      if [ -f "$f" ] && [ -w "$f" ]; then
+      if [ -f "$f" ] && [ ! -L "$f" ] && [ -w "$f" ]; then
         sed -i \
           -e "s/f0b429/${g_hex}/g" \
           -e "s/241e0a/${g_cont}/g" \
@@ -529,7 +529,7 @@ EOF
     done
     if [ "$g_tone" = "crimson" ]; then
       sed -i -e "s/accent_fg_color #07080b/accent_fg_color #${g_fg}/g" "$HOME/.config/gtk-3.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css" 2>/dev/null || true
-      sed -i -e "s/active_tab_foreground   #07080b/active_tab_foreground   #${g_fg}/g" "$HOME/.config/kitty/kitty.conf" 2>/dev/null || true
+      sed -i -e "s/active_tab_foreground   #07080b/active_tab_foreground   #${g_fg}/g" "$HOME/.config/kitty/enyxma-theme.conf" 2>/dev/null || true
       sed -i -e "s/fg = \"#07080b\", bg = \"#${g_hex}\"/fg = \"#${g_fg}\", bg = \"#${g_hex}\"/g" "$HOME/.config/yazi/theme.toml" 2>/dev/null || true
     fi
   fi

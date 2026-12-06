@@ -11,7 +11,7 @@ output_path = "~/.config/hypr/colors.lua"
 
 [templates.kitty]
 input_path = "templates/kitty.conf.in"
-output_path = "~/.config/kitty/kitty.conf"
+output_path = "~/.config/kitty/enyxma-theme.conf"
 post_hook = "pkill -USR1 -x kitty || true"
 
 [templates.foot]
