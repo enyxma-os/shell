@@ -245,7 +245,13 @@ bright6=f0b429
 bright7=e2e8f0
 EOF
 
-  for gtk_dir in "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"; do
+  if systemd-detect-virt -q 2>/dev/null; then
+  if [ -f "$HOME/.config/hypr/hyprlock.conf" ] && [ -w "$HOME/.config/hypr/hyprlock.conf" ]; then
+    sed -i '/^[[:space:]]*path[[:space:]]*=[[:space:]]*screenshot[[:space:]]*$/d' "$HOME/.config/hypr/hyprlock.conf" 2>/dev/null || true
+  fi
+fi
+
+for gtk_dir in "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"; do
     safe_write "$gtk_dir/gtk.css" << 'EOF'
 /* Enyxma OS — Gotham 2.0 GTK 3 ve GTK 4 Renkleri */
 @define-color accent_color #f0b429;
@@ -278,10 +284,7 @@ EOF
   safe_write "$HOME/.config/hypr/hyprlock.conf" << 'EOF'
 # Enyxma OS — Gotham 2.0 Hyprlock Yapilandirmasi
 general {
-    disable_loading_bar = true
     hide_cursor = true
-    grace = 0
-    no_fade_in = false
 }
 
 background {
@@ -510,6 +513,12 @@ elif [ "$MODE" = "image" ]; then
 else
   matugen -c "$CFG" -t scheme-vibrant color hex "$TARGET" || true
   sync_hyprland
+fi
+
+if systemd-detect-virt -q 2>/dev/null; then
+  if [ -f "$HOME/.config/hypr/hyprlock.conf" ] && [ -w "$HOME/.config/hypr/hyprlock.conf" ]; then
+    sed -i '/^[[:space:]]*path[[:space:]]*=[[:space:]]*screenshot[[:space:]]*$/d' "$HOME/.config/hypr/hyprlock.conf" 2>/dev/null || true
+  fi
 fi
 
 for gtk_dir in "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"; do
