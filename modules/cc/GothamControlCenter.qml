@@ -530,6 +530,75 @@ Item {
                 }
             }
 
+            // 2e. Guc Profili Secici (Tasarruf / Dengeli / Performans)
+            RowLayout {
+                visible: SystemState.powerProfileAvailable
+                Layout.fillWidth: true
+                spacing: 4
+
+                Repeater {
+                    model: [
+                        { id: "power-saver", icon: "󰌪", label: I18n.t("TASARRUF", "SAVER") },
+                        { id: "balanced",    icon: "󰾅", label: I18n.t("DENGELİ", "BALANCED") },
+                        { id: "performance", icon: "󱐋", label: I18n.t("PERF", "PERF") }
+                    ]
+
+                    delegate: Rectangle {
+                        required property var modelData
+                        readonly property bool isSelected: SystemState.powerProfile === modelData.id
+
+                        Layout.fillWidth: true
+                        implicitHeight: 26
+                        radius: 0
+                        color: isSelected
+                            ? Theme.surfaceActive
+                            : (pwrMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
+                        border.color: Theme.borderSubtle
+                        border.width: Theme.borderWidth
+
+                        Rectangle {
+                            visible: isSelected
+                            anchors {
+                                left: parent.left
+                                top: parent.top
+                                bottom: parent.bottom
+                            }
+                            width: 2
+                            color: Theme.accent
+                        }
+
+                        RowLayout {
+                            anchors.centerIn: parent
+                            spacing: 4
+
+                            Text {
+                                text: modelData.icon
+                                color: isSelected ? Theme.accent : Theme.textSecondary
+                                font.family: Theme.fontMono
+                                font.pixelSize: 11
+                            }
+
+                            Text {
+                                text: modelData.label
+                                color: isSelected ? Theme.textPrimary : Theme.textSecondary
+                                font.family: Theme.fontMono
+                                font.pixelSize: 9
+                                font.bold: true
+                                font.letterSpacing: 0.6
+                            }
+                        }
+
+                        MouseArea {
+                            id: pwrMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: SystemState.setPowerProfile(modelData.id)
+                        }
+                    }
+                }
+            }
+
             // 3. Endustriyel Ses Kanali
             ColumnLayout {
                 Layout.fillWidth: true

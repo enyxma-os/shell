@@ -28,6 +28,9 @@ Singleton {
     function toggleControlCenter() { isControlCenterOpen = !isControlCenterOpen }
     function openControlCenter() { isControlCenterOpen = true }
     function closeControlCenter() { isControlCenterOpen = false }
+    onIsControlCenterOpenChanged: {
+        if (isControlCenterOpen) refreshPowerProfile()
+    }
 
     function toggleSessionMenu() { isSessionMenuOpen = !isSessionMenuOpen }
     function openSessionMenu() { isSessionMenuOpen = true }
@@ -127,6 +130,46 @@ Singleton {
         function toggle(): void { root.toggleSessionMenu() }
         function open(): void { root.openSessionMenu() }
         function close(): void { root.closeSessionMenu() }
+    }
+
+    // ── Güç Profili (power-profiles-daemon) ────────────────────────
+    property string powerProfile: "balanced"
+    property bool powerProfileAvailable: false
+
+    function refreshPowerProfile() {
+        if (!powerReadProc.running) powerReadProc.running = true
+    }
+
+    function setPowerProfile(profile) {
+        var p = String(profile || "").trim()
+        if (p !== "power-saver" && p !== "balanced" && p !== "performance") return
+        root.powerProfile = p
+        powerSetProc.command = ["powerprofilesctl", "set", p]
+        powerSetProc.running = true
+    }
+
+    Process {
+        id: powerReadProc
+        running: true
+        command: ["powerprofilesctl", "get"]
+        stdout: SplitParser {
+            onRead: (data) => {
+                var val = String(data || "").trim()
+                if (val === "power-saver" || val === "balanced" || val === "performance") {
+                    root.powerProfile = val
+                    root.powerProfileAvailable = true
+                }
+            }
+        }
+        onExited: (code) => {
+            if (code !== 0) root.powerProfileAvailable = false
+        }
+    }
+
+    Process {
+        id: powerSetProc
+        running: false
+        onExited: root.refreshPowerProfile()
     }
 
     IpcHandler {

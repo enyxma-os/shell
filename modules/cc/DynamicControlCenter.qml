@@ -389,6 +389,63 @@ Item {
                 }
             }
 
+            // 2b. Guc Profili Secici (Tasarruf / Dengeli / Performans)
+            RowLayout {
+                visible: SystemState.powerProfileAvailable
+                Layout.fillWidth: true
+                spacing: Theme.spacingXS
+
+                Repeater {
+                    model: [
+                        { id: "power-saver", icon: "󰌪", label: I18n.t("Tasarruf", "Saver") },
+                        { id: "balanced",    icon: "󰾅", label: I18n.t("Dengeli", "Balanced") },
+                        { id: "performance", icon: "󱐋", label: I18n.t("Performans", "Perf") }
+                    ]
+
+                    delegate: Rectangle {
+                        required property var modelData
+                        readonly property bool isSelected: SystemState.powerProfile === modelData.id
+
+                        Layout.fillWidth: true
+                        implicitHeight: 28
+                        radius: Theme.radiusSmall
+                        color: isSelected
+                            ? Theme.surfaceActive
+                            : (dynPwrMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
+                        border.color: isSelected ? Theme.accent : Theme.borderSubtle
+                        border.width: Theme.borderWidth
+
+                        RowLayout {
+                            anchors.centerIn: parent
+                            spacing: 4
+
+                            Text {
+                                text: modelData.icon
+                                color: isSelected ? Theme.accent : Theme.textSecondary
+                                font.family: Theme.fontMono
+                                font.pixelSize: 11
+                            }
+
+                            Text {
+                                text: modelData.label
+                                color: isSelected ? Theme.textPrimary : Theme.textSecondary
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 10
+                                font.bold: isSelected
+                            }
+                        }
+
+                        MouseArea {
+                            id: dynPwrMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: SystemState.setPowerProfile(modelData.id)
+                        }
+                    }
+                }
+            }
+
             // 3. Ses Kontrolu
             ColumnLayout {
                 Layout.fillWidth: true

@@ -16,8 +16,12 @@ Singleton {
     property bool isOpen: false
     property string activeTab: "overview" // overview | appearance | bar | display | input | shortcuts | system
 
+    readonly property string _sysLocale: String(Quickshell.env("LC_ALL") || Quickshell.env("LANG") || "en_US.UTF-8").toLowerCase()
+    readonly property string defaultLanguage: _sysLocale.indexOf("tr") === 0 ? "tr" : "en"
+    readonly property string defaultKbLayout: String(Quickshell.env("ENYXMA_KB_LAYOUT") || (_sysLocale.indexOf("tr") === 0 ? "tr" : "us"))
+
     // ── Gorunum ve Bar ───────────────────────────────────────────────
-    property string language: "tr" // tr | en
+    property string language: root.defaultLanguage // tr | en
     property bool reduceMotion: false
     property bool barVisible: true
     property int barHeightOffset: 0
@@ -50,7 +54,7 @@ Singleton {
     property int idleSuspendMin: 0
 
     // ── Klavye ve Fare ───────────────────────────────────────────────
-    property string kbLayout: "tr"
+    property string kbLayout: root.defaultKbLayout
     property int kbRepeatRate: 35
     property int kbRepeatDelay: 250
     property real mouseSensitivity: 0.0
@@ -690,7 +694,7 @@ Singleton {
 
     function resetDefaults() {
         recordUndo(root.language === "en" ? "Reset to defaults" : "Varsayılan ayarlara dönüldü")
-        language = "tr"
+        language = root.defaultLanguage
         reduceMotion = false
         barVisible = true
         barHeightOffset = 0
@@ -714,7 +718,7 @@ Singleton {
         idleLockMin = 5
         idleScreenOffMin = 10
         idleSuspendMin = 0
-        kbLayout = "tr"
+        kbLayout = root.defaultKbLayout
         kbRepeatRate = 35
         kbRepeatDelay = 250
         mouseSensitivity = 0.0
