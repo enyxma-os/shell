@@ -540,7 +540,7 @@ Item {
                     model: [
                         { id: "power-saver", icon: "󰌪", label: I18n.t("TASARRUF", "SAVER") },
                         { id: "balanced",    icon: "󰾅", label: I18n.t("DENGELİ", "BALANCED") },
-                        { id: "performance", icon: "󱐋", label: I18n.t("PERF", "PERF") }
+                        { id: "performance", icon: "󱐋", label: I18n.t("PERFORMANS", "PERFORMANCE") }
                     ]
 
                     delegate: Rectangle {
