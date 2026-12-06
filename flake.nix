@@ -320,5 +320,17 @@
             };
           };
         };
+
+      checks = forAllSystems ({ pkgs, ... }: {
+        theme-apply-syntax = pkgs.runCommand "enyxma-shell-theme-apply-syntax" {
+          nativeBuildInputs = [ pkgs.bash ];
+        } ''
+          bash -n ${./bin/enyxma-theme-apply}
+          grep -q 'foreground="##' ${./bin/enyxma-theme-apply}
+          grep -q 'foreground="##' ${./templates/hyprlock.conf.in}
+          grep -q 'enyxma-theme.conf' ${./matugen.toml}
+          touch $out
+        '';
+      });
     };
 }
