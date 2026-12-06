@@ -25,7 +25,6 @@
         imagemagick
         networkmanager networkmanagerapplet iw iproute2
         brightnessctl hyprsunset hypridle hyprlock ddcutil
-        hyprland
         util-linux pciutils udisks2 which
         curl wget yt-dlp ffmpeg
         glib
@@ -179,7 +178,10 @@
                 --suffix PATH : "/run/wrappers/bin:/run/current-system/sw/bin" \
                 --prefix XDG_DATA_DIRS : "${pkgs.papirus-icon-theme}/share:${pkgs.hicolor-icon-theme}/share:${pkgs.adwaita-icon-theme}/share"
               wrapProgram $out/bin/enyxma-shot --prefix PATH : "$out/bin:${binPath}"
-              wrapProgram $out/bin/enyxma-theme-apply --prefix PATH : ${binPath}
+              wrapProgram $out/bin/enyxma-theme-apply \
+                --prefix PATH : ${binPath} \
+                --suffix PATH : "/run/wrappers/bin:/run/current-system/sw/bin" \
+                --set-default ENYXMA_SHELL_DIR "$out/share/enyxma-shell"
               wrapProgram $out/bin/enyxma-clip --prefix PATH : ${binPath}
               wrapProgram $out/bin/enyxma-cliphist --prefix PATH : ${binPath}
               wrapProgram $out/bin/enyxma-shell-ipc --prefix PATH : "${qsPkg}/bin:${binPath}"
@@ -240,11 +242,16 @@
 
             systemd.user.services.enyxma-shell = {
               description = "Enyxma OS Desktop Shell";
-              after = [ "graphical-session.target" ];
+              after = [ "graphical-session.target" "wayland-wm.service" ];
               wants = [ "graphical-session.target" ];
               partOf = [ "graphical-session.target" ];
+              path = [ "/run/wrappers" "/run/current-system/sw" ];
               environment = lib.mkIf (cfg.settings != {}) {
                 ENYXMA_DEFAULT_SETTINGS_JSON = builtins.toJSON cfg.settings;
+              };
+              unitConfig = {
+                StartLimitIntervalSec = 30;
+                StartLimitBurst = 5;
               };
               serviceConfig = {
                 ExecStart = "${cfg.package}/bin/enyxma-shell";

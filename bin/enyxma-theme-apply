@@ -17,7 +17,14 @@ if [ -z "$TARGET" ]; then
   exit 1
 fi
 
-SHELL_DIR="${ENYXMA_SHELL_DIR:-$HOME/.local/share/enyxma-shell/runtime}"
+RUNTIME_DIR="$HOME/.local/share/enyxma-shell/runtime"
+if [ -d "$RUNTIME_DIR" ]; then
+  SHELL_DIR="$RUNTIME_DIR"
+elif [ -n "${ENYXMA_SHELL_DIR:-}" ] && [ -d "$ENYXMA_SHELL_DIR" ]; then
+  SHELL_DIR="$ENYXMA_SHELL_DIR"
+else
+  SHELL_DIR="$(cd "$(dirname "$0")/../share/enyxma-shell" 2>/dev/null && pwd || echo "$RUNTIME_DIR")"
+fi
 CFG="$SHELL_DIR/matugen.toml"
 
 safe_write() {
@@ -508,10 +515,14 @@ if [ "$MODE" = "preset" ] && [ "$TARGET" = "gotham" ]; then
   apply_gotham_preset
 elif [ "$MODE" = "image" ]; then
   HEX=$(extract_vibrant_hex "$TARGET")
-  matugen -c "$CFG" -t scheme-vibrant color hex "$HEX" || true
+  if ! matugen -c "$CFG" -t scheme-vibrant color hex "$HEX"; then
+    echo "enyxma-theme-apply: matugen failed for $TARGET" >&2
+  fi
   sync_hyprland
 else
-  matugen -c "$CFG" -t scheme-vibrant color hex "$TARGET" || true
+  if ! matugen -c "$CFG" -t scheme-vibrant color hex "$TARGET"; then
+    echo "enyxma-theme-apply: matugen failed for $TARGET" >&2
+  fi
   sync_hyprland
 fi
 
