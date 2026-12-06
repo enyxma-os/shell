@@ -30,6 +30,8 @@ Item {
         implicitHeight: contentCol.implicitHeight + Theme.spacingMedium * 2
         radius: 0
         color: Theme.bgPanel
+        border.color: Theme.borderFocus
+        border.width: 1
 
         Behavior on anchors.topMargin {
             enabled: !Theme.reduceMotion
@@ -37,27 +39,6 @@ Item {
                 duration: Theme.animNormal
                 easing.type: Easing.OutQuint
             }
-        }
-
-        // Sol ve alt kenar icin 1px keskin sinir hatlari
-        Rectangle {
-            anchors {
-                left: parent.left
-                top: parent.top
-                bottom: parent.bottom
-            }
-            width: 1
-            color: Theme.borderFocus
-        }
-
-        Rectangle {
-            anchors {
-                left: parent.left
-                right: parent.right
-                bottom: parent.bottom
-            }
-            height: 1
-            color: Theme.borderFocus
         }
 
         // Ust 2px kontrollu kehribar vurgu hatti

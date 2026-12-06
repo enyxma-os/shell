@@ -88,8 +88,8 @@ Singleton {
     readonly property int barMarginTop: root.isGotham ? 0 : 4
     readonly property int barMarginSide: root.isGotham ? 0 : 8
     readonly property int barHeight: (root.isGotham ? 34 : 36) + SettingsState.barHeightOffset
-    readonly property int panelTopMargin: root.isGotham ? root.barHeight : (root.barHeight + root.barMarginTop + 8)
-    readonly property int panelRightMargin: root.isGotham ? 0 : 12
+    readonly property int panelTopMargin: root.isGotham ? (root.barHeight + 8) : (root.barHeight + root.barMarginTop + 8)
+    readonly property int panelRightMargin: root.isGotham ? 8 : 12
     readonly property int spacingXS: 4
     readonly property int spacingSmall: 8
     readonly property int spacingMedium: 12
