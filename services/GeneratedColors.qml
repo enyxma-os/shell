@@ -72,6 +72,8 @@ Singleton {
         path: (Quickshell.env("HOME") || "") + "/.config/enyxma/colors.json"
         printErrors: false
         blockLoading: false
+        watchChanges: true
+        onFileChanged: paletteFile.reload()
         onLoaded: root._applyJson(paletteFile.text())
     }
 
@@ -81,6 +83,10 @@ Singleton {
             if (!s) return
             var d = JSON.parse(s)
             if (!d || typeof d !== "object") return
+            if (d.preset === "gotham") {
+                if (typeof d.gothamTone === "string") root.setGothamTone(d.gothamTone)
+                return
+            }
             var re = /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/
             if (typeof d.primary === "string" && re.test(d.primary)) root._dynPrimary = d.primary
             if (typeof d.primaryFg === "string" && re.test(d.primaryFg)) root._dynPrimaryFg = d.primaryFg

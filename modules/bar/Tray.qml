@@ -21,7 +21,7 @@ Item {
     readonly property bool hasItems: itemCount > 0
 
     implicitWidth: hasItems ? trayContainer.implicitWidth : 0
-    implicitHeight: Theme.isGotham ? Theme.barHeight : Math.max(24, Theme.barHeight - 8)
+    implicitHeight: Theme.isGotham ? (parent ? parent.height : (Theme.barHeight - 1)) : Math.max(24, Theme.barHeight - 8)
 
     Rectangle {
         id: trayContainer
@@ -48,7 +48,8 @@ Item {
                     readonly property bool hovered: cellMa.containsMouse
 
                     Layout.preferredWidth: Theme.isGotham ? 28 : 22
-                    Layout.preferredHeight: Theme.isGotham ? (Theme.barHeight - 4) : 22
+                    Layout.fillHeight: Theme.isGotham
+                    Layout.preferredHeight: Theme.isGotham ? -1 : 22
                     radius: Theme.isGotham ? 0 : 11
                     color: trayCell.hovered ? Theme.surfaceHover : "transparent"
                     visible: !!trayCell.modelData

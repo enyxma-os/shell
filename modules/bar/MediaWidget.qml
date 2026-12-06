@@ -53,7 +53,7 @@ EnyxmaPill {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 4
+                radius: Theme.isGotham ? 0 : 4
                 color: Theme.surface2
                 clip: true
 

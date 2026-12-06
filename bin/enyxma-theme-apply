@@ -33,9 +33,19 @@ safe_write() {
     cat >/dev/null
     return 0
   fi
-  mkdir -p "$(dirname "$target")"
-  if ! cat > "$target" 2>/dev/null; then
+  local dir
+  dir="$(dirname "$target")"
+  mkdir -p "$dir"
+  local tmp
+  tmp="$(mktemp "$dir/.enyxma-tmp.XXXXXX" 2>/dev/null)" || {
+    cat >/dev/null
     return 0
+  }
+  if cat > "$tmp" 2>/dev/null; then
+    chmod 0644 "$tmp" 2>/dev/null || true
+    mv -f "$tmp" "$target" 2>/dev/null || rm -f "$tmp"
+  else
+    rm -f "$tmp"
   fi
 }
 
@@ -140,7 +150,40 @@ sync_hyprland() {
 }
 
 apply_gotham_preset() {
-  mkdir -p "$HOME/.cache" "$HOME/.config/hypr" "$HOME/.config/kitty" "$HOME/.config/foot" "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0" "$HOME/.config/btop/themes" "$HOME/.config/yazi"
+  mkdir -p "$HOME/.cache" "$HOME/.config/enyxma" "$HOME/.config/hypr" "$HOME/.config/kitty" "$HOME/.config/foot" "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0" "$HOME/.config/btop/themes" "$HOME/.config/yazi"
+
+  local g_tone="amber" g_hex="f0b429" g_cont="241e0a" g_cont_fg="fcd34d" g_date="f5c518" g_fg="07080b"
+  if [ "$TONE" = "crimson" ]; then
+    g_tone="crimson"; g_hex="dc2626"; g_cont="2b090d"; g_cont_fg="fca5a5"; g_date="fca5a5"; g_fg="f8fafc"
+  elif [ "$TONE" = "arkham" ]; then
+    g_tone="arkham"; g_hex="5aa9e6"; g_cont="0f2233"; g_cont_fg="b9e8fd"; g_date="b9e8fd"; g_fg="07080b"
+  fi
+
+  safe_write "$HOME/.config/enyxma/colors.json" << EOF
+{
+  "preset": "gotham",
+  "gothamTone": "${g_tone}",
+  "primary": "#${g_hex}",
+  "primaryFg": "#${g_fg}",
+  "primaryContainer": "#${g_cont}",
+  "primaryContainerFg": "#${g_cont_fg}",
+  "secondary": "#64748b",
+  "secondaryFg": "#07080b",
+  "tertiary": "#94a3b8",
+  "tertiaryFg": "#07080b",
+  "background": "#07080b",
+  "backgroundFg": "#e2e8f0",
+  "surface": "#0b0d12",
+  "surfaceFg": "#e2e8f0",
+  "surfaceContainer": "#11141c",
+  "surfaceContainerHigh": "#171b26",
+  "surfaceVariantFg": "#94a3b8",
+  "outline": "#333c4d",
+  "outlineVariant": "#222834",
+  "danger": "#e11d48",
+  "dangerFg": "#07080b"
+}
+EOF
 
   safe_write "$HOME/.config/hypr/colors.lua" << 'EOF'
 -- Enyxma OS Gotham 2.0 Hyprland Paleti
@@ -160,7 +203,6 @@ return {
     outline = "rgba(222834cc)",
 }
 EOF
-  sync_hyprland
 
   safe_write "$HOME/.config/kitty/kitty.conf" << 'EOF'
 # Enyxma OS — Gotham 2.0 Kitty Yapilandirmasi
@@ -465,11 +507,7 @@ active = { fg = "#07080b", bg = "#f0b429", bold = true }
 inactive = { fg = "#94a3b8", bg = "#11141c" }
 EOF
 
-  if [ "$TONE" = "crimson" ] || [ "$TONE" = "arkham" ]; then
-    local g_hex="dc2626" g_cont="2b090d" g_cont_fg="fca5a5" g_date="fca5a5" g_fg="f8fafc"
-    if [ "$TONE" = "arkham" ]; then
-      g_hex="5aa9e6"; g_cont="0f2233"; g_cont_fg="b9e8fd"; g_date="b9e8fd"; g_fg="07080b"
-    fi
+  if [ "$g_tone" = "crimson" ] || [ "$g_tone" = "arkham" ]; then
     for f in \
       "$HOME/.config/hypr/colors.lua" \
       "$HOME/.config/kitty/kitty.conf" \
@@ -489,13 +527,13 @@ EOF
           "$f" 2>/dev/null || true
       fi
     done
-    if [ "$TONE" = "crimson" ]; then
+    if [ "$g_tone" = "crimson" ]; then
       sed -i -e "s/accent_fg_color #07080b/accent_fg_color #${g_fg}/g" "$HOME/.config/gtk-3.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css" 2>/dev/null || true
       sed -i -e "s/active_tab_foreground   #07080b/active_tab_foreground   #${g_fg}/g" "$HOME/.config/kitty/kitty.conf" 2>/dev/null || true
       sed -i -e "s/fg = \"#07080b\", bg = \"#${g_hex}\"/fg = \"#${g_fg}\", bg = \"#${g_hex}\"/g" "$HOME/.config/yazi/theme.toml" 2>/dev/null || true
     fi
-    sync_hyprland
   fi
+  sync_hyprland
 }
 
 RUNTIME_HYPR="$XDG_RUNTIME_DIR/hypr"

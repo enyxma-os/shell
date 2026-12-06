@@ -96,6 +96,7 @@ Singleton {
 
         root.currentTheme = name
         GeneratedColors.setPreset(name)
+        SettingsState.onThemePresetChanged(name)
         var nextWp = map[name]
         if (!nextWp || String(nextWp).trim().length === 0) {
             nextWp = (name === "gotham") ? root.defaultGothamWallpaper : root.defaultWallpaper

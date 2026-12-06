@@ -7,15 +7,33 @@ Rectangle {
 
     readonly property bool isActive: TimeState.isPanelOpen || TimeState.isMenuOpen
 
-    implicitHeight: 28
-    implicitWidth: contentCol.implicitWidth + 16
-    radius: 2
+    implicitHeight: Theme.barHeight - 1
+    implicitWidth: contentCol.implicitWidth + 18
+    radius: 0
 
     color: isActive
         ? Theme.surfaceActive
-        : (clockMouse.containsMouse ? Theme.surfaceHover : Theme.surface1)
-    border.color: isActive ? Theme.accent : Theme.borderSubtle
-    border.width: 1
+        : (clockMouse.containsMouse ? Theme.surfaceHover : "transparent")
+    border.width: 0
+
+    Rectangle {
+        anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+        width: 1
+        color: Theme.borderSubtle
+    }
+
+    Rectangle {
+        anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
+        width: 1
+        color: Theme.borderSubtle
+    }
+
+    Rectangle {
+        visible: root.isActive
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        height: 2
+        color: Theme.accent
+    }
 
     ColumnLayout {
         id: contentCol

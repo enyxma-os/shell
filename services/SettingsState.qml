@@ -28,6 +28,7 @@ Singleton {
 
     // ── Hyprland Pencere Geometrisi ──────────────────────────────────
     property bool customHyprStyle: false
+    property bool customHyprRounding: false
     property int hyprRounding: 8
     property int hyprGapsIn: 4
     property int hyprGapsOut: 8
@@ -229,6 +230,7 @@ Singleton {
             barVisible: root.barVisible,
             barHeightOffset: root.barHeightOffset,
             customHyprStyle: root.customHyprStyle,
+            customHyprRounding: root.customHyprRounding,
             hyprRounding: root.hyprRounding,
             hyprGapsIn: root.hyprGapsIn,
             hyprGapsOut: root.hyprGapsOut,
@@ -311,9 +313,17 @@ Singleton {
     function setHyprSetting(prop, value, label) {
         recordUndo(label)
         root.customHyprStyle = true
+        if (prop === "hyprRounding") root.customHyprRounding = true
         root[prop] = value
         applyHyprStyle()
         save()
+    }
+
+    function onThemePresetChanged(presetName) {
+        var isGotham = (presetName === "gotham")
+        root.customHyprRounding = false
+        root.hyprRounding = isGotham ? 0 : 8
+        if (root._loaded) save()
     }
 
     function escapeLuaStr(s) {
@@ -337,10 +347,11 @@ Singleton {
         if (!root.customHyprStyle) return
         var actOp = Number(root.hyprActiveOpacity).toFixed(2)
         var inactOp = Number(root.hyprInactiveOpacity).toFixed(2)
+        var effRounding = (WallpaperState.currentTheme === "gotham" && !root.customHyprRounding) ? 0 : root.hyprRounding
         var luaExpr = "hl.config({ general = { gaps_in = " + root.hyprGapsIn
             + ", gaps_out = " + root.hyprGapsOut
             + ", border_size = " + root.hyprBorderSize
-            + " }, decoration = { rounding = " + root.hyprRounding
+            + " }, decoration = { rounding = " + effRounding
             + ", active_opacity = " + actOp
             + ", inactive_opacity = " + inactOp
             + ", shadow = { enabled = " + (root.hyprShadow ? "true" : "false")
@@ -348,7 +359,7 @@ Singleton {
             + " } }, animations = { enabled = " + (root.hyprAnimations ? "true" : "false")
             + " }, misc = { vrr = " + root.hyprVrr + " } })"
         var cmds = [
-            "keyword decoration:rounding " + root.hyprRounding,
+            "keyword decoration:rounding " + effRounding,
             "keyword general:gaps_in " + root.hyprGapsIn,
             "keyword general:gaps_out " + root.hyprGapsOut,
             "keyword general:border_size " + root.hyprBorderSize,
@@ -787,6 +798,7 @@ Singleton {
             if (typeof d.barVisible === "boolean") root.barVisible = d.barVisible
             if (typeof d.barHeightOffset === "number") root.barHeightOffset = Math.max(-4, Math.min(8, Math.round(d.barHeightOffset)))
             if (typeof d.customHyprStyle === "boolean") root.customHyprStyle = d.customHyprStyle
+            if (typeof d.customHyprRounding === "boolean") root.customHyprRounding = d.customHyprRounding
             if (typeof d.hyprRounding === "number") root.hyprRounding = Math.max(0, Math.min(24, Math.round(d.hyprRounding)))
             if (typeof d.hyprGapsIn === "number") root.hyprGapsIn = Math.max(0, Math.min(24, Math.round(d.hyprGapsIn)))
             if (typeof d.hyprGapsOut === "number") root.hyprGapsOut = Math.max(0, Math.min(32, Math.round(d.hyprGapsOut)))

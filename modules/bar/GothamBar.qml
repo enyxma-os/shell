@@ -14,22 +14,28 @@ Rectangle {
     color: Theme.bgDark
     radius: 0
 
+    readonly property bool compactMode: root.width > 0 && root.width < 1420
+    readonly property int cellPad: root.compactMode ? 10 : 16
+
     function pad2(n) {
         var v = Math.max(0, Math.round(n))
         return v < 10 ? ("0" + v) : String(v)
     }
 
-    // Merkez: Iki Katmanli Taktiksel Kronometre
+    // Merkez: Iki Katmanli Taktiksel Kronometre (ust bar izgarasiyla tam hizali)
     GothamClockWidget {
         id: clockWidget
         visible: SettingsState.showClock
-        anchors.centerIn: parent
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.bottom: bottomLine.top
         z: 2
     }
 
     // Sol Kume: Komuta, Sektorler ve Gorsel Araclar
     RowLayout {
         id: leftLayout
+        clip: true
         anchors {
             left: parent.left
             right: clockWidget.left
@@ -111,12 +117,11 @@ Rectangle {
 
         // Dikey Izgara Ayirici
         Rectangle {
+            visible: SettingsState.showWorkspaces
             Layout.fillHeight: true
             Layout.preferredWidth: 1
             color: Theme.borderSubtle
         }
-
-        // 3. Duvar Kagidi ve Tema Hucresi
         Rectangle {
             Layout.fillHeight: true
             implicitWidth: 34
@@ -195,6 +200,7 @@ Rectangle {
 
         // Dikey Izgara Ayirici
         Rectangle {
+            visible: MediaState.hasMedia
             Layout.fillHeight: true
             Layout.preferredWidth: 1
             color: Theme.borderSubtle
@@ -215,6 +221,7 @@ Rectangle {
     // Sag Kume: Kapsulsuz Kokpit Telemetri ve Sistem Bloklari
     GridLayout {
         id: rightLayout
+        clip: true
         rows: 1
         rowSpacing: 0
         columnSpacing: 0
@@ -246,7 +253,7 @@ Rectangle {
             visible: SettingsState.showSystemStats
             readonly property bool sysActive: PerformanceState.isOpen
             Layout.fillHeight: true
-            implicitWidth: perfRow.implicitWidth + 16
+            implicitWidth: perfRow.implicitWidth + root.cellPad
             radius: 0
             color: sysActive ? Theme.surfaceActive : (perfMa.containsMouse ? Theme.surfaceHover : "transparent")
 
@@ -260,10 +267,10 @@ Rectangle {
             RowLayout {
                 id: perfRow
                 anchors.centerIn: parent
-                spacing: 6
+                spacing: root.compactMode ? 4 : 6
 
                 Text {
-                    text: "CPU"
+                    text: root.compactMode ? "C" : "CPU"
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeXS
@@ -279,7 +286,7 @@ Rectangle {
                 }
 
                 Text {
-                    text: "RAM"
+                    text: root.compactMode ? "R" : "RAM"
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeXS
@@ -297,6 +304,7 @@ Rectangle {
                 }
 
                 Text {
+                    visible: !root.compactMode
                     text: I18n.t("DİSK", "DISK")
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
@@ -305,6 +313,7 @@ Rectangle {
                 }
 
                 Text {
+                    visible: !root.compactMode
                     text: root.pad2(StorageState.rootPercent) + "%"
                     color: StorageState.rootPercent > 85 ? Theme.danger : (PerformanceState.isOpen ? Theme.accent : Theme.textPrimary)
                     font.family: Theme.fontMono
@@ -409,7 +418,7 @@ Rectangle {
             Layout.column: (SettingsState.barOrderIndex("volume") + 1) * 2 + 1
             visible: SettingsState.showVolume
             Layout.fillHeight: true
-            implicitWidth: volRow.implicitWidth + 16
+            implicitWidth: volRow.implicitWidth + root.cellPad
             radius: 0
             color: (AudioState.isOpen || AudioState.muted) ? Theme.surfaceActive : (volMa.containsMouse ? Theme.surfaceHover : "transparent")
 
@@ -426,7 +435,7 @@ Rectangle {
                 spacing: 4
 
                 Text {
-                    text: "VOL"
+                    text: root.compactMode ? (AudioState.muted ? "󰖁" : "󰕾") : "VOL"
                     color: AudioState.muted ? Theme.danger : (AudioState.isOpen ? Theme.accent : Theme.textSecondary)
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeXS
@@ -470,7 +479,7 @@ Rectangle {
             Layout.column: (SettingsState.barOrderIndex("power") + 1) * 2 + 1
             visible: SettingsState.showPower
             Layout.fillHeight: true
-            implicitWidth: sysRow.implicitWidth + 16
+            implicitWidth: sysRow.implicitWidth + root.cellPad
             radius: 0
             color: SystemState.isControlCenterOpen ? Theme.surfaceActive : (sysMa.containsMouse ? Theme.surfaceHover : "transparent")
 
@@ -487,6 +496,7 @@ Rectangle {
                 spacing: 4
 
                 Text {
+                    visible: !root.compactMode
                     text: "SYS ·"
                     color: SystemState.isControlCenterOpen ? Theme.accent : Theme.textSecondary
                     font.family: Theme.fontMono
@@ -603,6 +613,7 @@ Rectangle {
         // Yerel Bar Eklentileri (~/.config/enyxma/plugins)
         RowLayout {
             Layout.column: (SettingsState.barOrderIndex("plugins") + 1) * 2
+            Layout.columnSpan: 2
             Layout.fillHeight: true
             visible: PluginState.activeBarPlugins.length > 0
             spacing: 0
@@ -643,7 +654,7 @@ Rectangle {
             Layout.column: (SettingsState.barOrderIndex("ai") + 1) * 2 + 1
             visible: SettingsState.showAi
             Layout.fillHeight: true
-            implicitWidth: aiRow.implicitWidth + 16
+            implicitWidth: aiRow.implicitWidth + root.cellPad
             radius: 0
             color: AIState.isOpen ? Theme.surfaceActive : (aiMa.containsMouse ? Theme.surfaceHover : "transparent")
 
@@ -667,6 +678,7 @@ Rectangle {
                 }
 
                 Text {
+                    visible: !root.compactMode
                     text: "ORACLE"
                     color: AIState.isOpen ? Theme.accent : Theme.textPrimary
                     font.family: Theme.fontDisplay

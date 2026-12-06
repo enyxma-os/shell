@@ -74,11 +74,16 @@
               date -u +%FT%TZ > "$RUNTIME/.stamp"
               WP_PATH=""
               ACTIVE_THEME="dynamic"
+              ACTIVE_TONE="amber"
               STATE_FILE=$(find "''${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/by-shell" -maxdepth 2 -name wallpaper.json -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -n 1 | cut -d' ' -f2- || true)
               if [ -n "$STATE_FILE" ] && [ -f "$STATE_FILE" ]; then
-                THEME_CAND=$(sed -n 's/.*"theme"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$STATE_FILE" | head -n 1 || true)
+                THEME_CAND=$(sed -n 's/.*"\(currentTheme\|theme\)"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\2/p' "$STATE_FILE" | head -n 1 || true)
                 if [ "$THEME_CAND" = "gotham" ]; then
                   ACTIVE_THEME="gotham"
+                fi
+                TONE_CAND=$(sed -n 's/.*"gothamTone"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$STATE_FILE" | head -n 1 || true)
+                if [ "$TONE_CAND" = "crimson" ] || [ "$TONE_CAND" = "arkham" ] || [ "$TONE_CAND" = "amber" ]; then
+                  ACTIVE_TONE="$TONE_CAND"
                 fi
                 CANDIDATE=$(sed -n 's/.*"wallpaper"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$STATE_FILE" | head -n 1 | sed 's|^file://||' || true)
                 if [ -n "$CANDIDATE" ] && [ -f "$CANDIDATE" ]; then
@@ -86,7 +91,7 @@
                 fi
               fi
               if [ "$ACTIVE_THEME" = "gotham" ]; then
-                "$RUNTIME/enyxma-theme-apply" preset gotham >/dev/null 2>&1 || true
+                "$RUNTIME/enyxma-theme-apply" preset gotham "$ACTIVE_TONE" >/dev/null 2>&1 || true
               else
                 if [ -z "$WP_PATH" ]; then
                   WP_PATH="$RUNTIME/assets/wallpapers/enyxma-obsidian-monolith.jpg"

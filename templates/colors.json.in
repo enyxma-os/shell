@@ -1,4 +1,6 @@
 {
+  "preset": "dynamic",
+  "gothamTone": "amber",
   "primary": "{{colors.primary.default.hex}}",
   "primaryFg": "{{colors.on_primary.default.hex}}",
   "primaryContainer": "{{colors.primary_container.default.hex}}",
