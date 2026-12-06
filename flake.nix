@@ -176,6 +176,7 @@
 
               wrapProgram $out/bin/enyxma-shell \
                 --prefix PATH : "$out/bin:${binPath}" \
+                --suffix PATH : "/run/wrappers/bin:/run/current-system/sw/bin" \
                 --prefix XDG_DATA_DIRS : "${pkgs.papirus-icon-theme}/share:${pkgs.hicolor-icon-theme}/share:${pkgs.adwaita-icon-theme}/share"
               wrapProgram $out/bin/enyxma-shot --prefix PATH : "$out/bin:${binPath}"
               wrapProgram $out/bin/enyxma-theme-apply --prefix PATH : ${binPath}
