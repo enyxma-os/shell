@@ -1,4 +1,4 @@
-# Enyxma Shell
+# Enyxma Shell (`v0.3.1`)
 
 > **Dil / Language:** [English](./README.md) | **Türkçe**
 
@@ -9,7 +9,7 @@ Enyxma OS için Quickshell ve Qt 6 / QML tabanlı, olay-güdümlü, çift temal�
 ## 🌟 Öne Çıkan Özellikler
 
 - **Çift Tema Mimarisi:**
-  - **Gotham 2.0:** Sıfır yuvarlak köşeli, keskin taktiksel monokrom ve amber paleti.
+  - **Gotham 2.0:** Sıfır yuvarlak köşeli, keskin taktiksel düzen; 3 seçilebilir alt palet (`KEHRİBAR`, `NOİR`, `ARKHAM`) ve üst çubukta 4+ tıklanabilir çalışma alanı.
   - **Dinamik Matugen:** Seçilen duvar kağıdından anlık renk çıkarımı ile canlı Hyprland kenarlık, GTK, Kitty, Foot, Starship, btop, Yazi ve `hyprlock` senkronizasyonu.
 - **Enyxma Ayarlar 2.0 — `SUPER + I`:**
   - **7 Kategori:** Genel Bakış, Görünüm, Üst Çubuk, Ekran, Klavye ve Fare, Kısayollar, Sistem.
@@ -86,14 +86,15 @@ enyxma.shell.enable = true;
 ├── AGENTS.md                       # Ajan çalışma ve mimari kuralları
 ├── Justfile                        # Geliştirici ve CI/CD görev otomasyonu
 ├── LICENSE                         # GPL-3.0-or-later lisans metni
-├── README.md                       # Proje dokümantasyonu
+├── README.md                       # Proje dokümantasyonu (İngilizce)
+├── README.tr.md                    # Proje dokümantasyonu (Türkçe)
 ├── VERSION                         # Sürüm numarası
 ├── flake.lock                      # Bağımlılık kilit dosyası
 ├── flake.nix                       # Nix Flake tanımı, paket ve modül çıktıları
 ├── matugen.toml                    # Matugen renk çıkarımı ve tema şablon hedefleri
 ├── shell.qml                       # Çoklu ekran ve pencere katmanları giriş noktası
 ├── assets/                         # Varsayılan duvar kağıtları ve görsel varlıklar
-├── bin/                            # Yardımcı kabuk betikleri — enyxma-clip, enyxma-shot
+├── bin/                            # Yardımcı kabuk betikleri — enyxma-clip, enyxma-cliphist, enyxma-shot, enyxma-shell-ipc, enyxma-theme-apply
 ├── docs/
 │   ├── design-tokens.md            # Renk, tipografi ve animasyon standartları
 │   └── quickshell-gotchas.md       # Quickshell & QML teknik kısıtları
@@ -105,14 +106,14 @@ enyxma.shell.enable = true;
 │   ├── BrightnessState.qml         # Ekran parlaklığı yönetimi
 │   ├── ContainerState.qml          # Docker ve Podman konteyner izleme servisi
 │   ├── FocusState.qml              # Pomodoro odak sayacı servisi
-│   ├── GeneratedColors.qml         # Matugen tarafından üretilen dinamik palet
-│   ├── HyprlandState.qml           # Çalışma alanları ve aktif pencere durumu
+│   ├── GeneratedColors.qml         # Reaktif M3 / Gotham alt palet köprüsü
+│   ├── HyprlandState.qml           # Çalışma alanları (4+ yuva), hl.dsp.focus ve aktif pencere
+│   ├── I18n.qml                    # Türkçe / İngilizce yerelleştirme yardımcısı
 │   ├── LauncherState.qml           # Uygulama başlatıcı durumu
 │   ├── MediaBrowserState.qml       # Ekran görüntüsü ve ekran kaydı tarayıcısı
 │   ├── MediaState.qml              # MPRIS medya oynatıcı ve çalma durumu
 │   ├── NetworkState.qml            # Wi-Fi, Ethernet, VPN, DNS ve QR paylaşımı
 │   ├── NotificationState.qml       # Masaüstü bildirim havuzu
-│   ├── OverviewState.qml           # Mission Control genel bakış servisi
 │   ├── PerformanceState.qml        # CPU, RAM, DRM GPU, VRAM, sıcaklık ve top süreçler
 │   ├── PluginState.qml             # Yerel eklenti tarayıcı ve durum yönetimi
 │   ├── qmldir                      # Modül ve singleton kayıtları
@@ -124,10 +125,14 @@ enyxma.shell.enable = true;
 │   ├── Theme.qml                   # Renk paleti ve tasarım token'ları
 │   ├── TimeState.qml               # Saat ve takvim biçimlendirme
 │   ├── ToolsState.qml              # yt-dlp ve Cobalt tabanlı medya indirme ve dönüştürme servisi
+│   ├── UpdateState.qml             # Sistem güncelleme durum izleyicisi
 │   ├── WallpaperState.qml          # Duvar kağıdı ve tema yönetimi
 │   └── WeatherState.qml            # Canlı meteoroloji ve saatlik tahmin servisi
 ├── widgets/                        # Atomik görsel bileşenler
-│   └── EnyxmaPill.qml              # Standart durum kapsülü
+│   ├── EnyxmaOverlayWindow.qml     # Ortak kaplama penceresi sarmalayıcısı
+│   ├── EnyxmaPill.qml              # Standart durum kapsülü
+│   ├── EnyxmaStepperRow.qml        # Ayarlar adım satırı
+│   └── EnyxmaSwitch.qml            # Ayarlar geçiş anahtarı
 └── modules/                        # Masaüstü katmanları ve açılır paneller
     ├── ai/                         # 3 sekmeli yan panel — AI sohbeti, medya indirici, ekran süresi
     ├── audio/                      # Ses mikseri panelleri
@@ -141,9 +146,9 @@ enyxma.shell.enable = true;
     ├── network/                    # Ağ ve Wi-Fi QR panelleri
     ├── notifications/              # Bildirim merkezi ve toast'lar
     ├── osd/                        # Ses ve parlaklık OSD katmanı
-    ├── overview/                   # Mission Control genel bakış katmanı
     ├── performance/                # Sistem, performans ve depolama panelleri
     ├── screenshot/                 # Enyxma Shot ekran görüntüsü ve mockup aracı
+    ├── session/                    # Oturum ve güç menüsü (`SUPER + SHIFT + E`)
     ├── settings/                   # Enyxma Ayarlar 2.0 panelleri
     ├── time/                       # Harmonik Bento zaman, takvim ve hava hub'ı
     └── wallpaper/                  # Duvar kağıdı seçici galerisi
