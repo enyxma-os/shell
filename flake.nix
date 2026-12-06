@@ -24,7 +24,7 @@
         matugen
         imagemagick
         networkmanager networkmanagerapplet iw iproute2
-        brightnessctl hyprsunset hypridle hyprlock ddcutil
+        brightnessctl hyprsunset hypridle hyprlock swaylock ddcutil
         util-linux pciutils udisks2 which
         curl wget yt-dlp ffmpeg
         glib
@@ -170,6 +170,8 @@
               chmod +x $out/bin/enyxma-cliphist
               cp bin/enyxma-shell-ipc $out/bin/enyxma-shell-ipc
               chmod +x $out/bin/enyxma-shell-ipc
+              cp bin/enyxma-lock $out/bin/enyxma-lock
+              chmod +x $out/bin/enyxma-lock
               cp ${launchWrapper} $out/bin/enyxma-launch
               chmod +x $out/bin/enyxma-launch
 
@@ -185,6 +187,9 @@
               wrapProgram $out/bin/enyxma-clip --prefix PATH : ${binPath}
               wrapProgram $out/bin/enyxma-cliphist --prefix PATH : ${binPath}
               wrapProgram $out/bin/enyxma-shell-ipc --prefix PATH : "${qsPkg}/bin:${binPath}"
+              wrapProgram $out/bin/enyxma-lock \
+                --prefix PATH : "$out/bin:${binPath}" \
+                --suffix PATH : "/run/wrappers/bin:/run/current-system/sw/bin"
             '';
 
             meta = with pkgs.lib; {

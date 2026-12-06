@@ -486,7 +486,7 @@ Singleton {
         var lines = [
             "# Enyxma OS — Otomatik uretilen hypridle yapilandirmasi",
             "general {",
-            "    lock_cmd = pidof hyprlock || hyprlock",
+            "    lock_cmd = enyxma-lock",
             "    before_sleep_cmd = loginctl lock-session",
             "    after_sleep_cmd = hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'",
             "    ignore_dbus_inhibit = false",

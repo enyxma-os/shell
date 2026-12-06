@@ -45,7 +45,7 @@ EnyxmaOverlayWindow {
                 SystemState.closeSessionMenu()
                 switch (actionId) {
                 case "lock":
-                    Quickshell.execDetached(["hyprlock"])
+                    Quickshell.execDetached(["enyxma-lock"])
                     break
                 case "suspend":
                     Quickshell.execDetached(["systemctl", "suspend"])

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if pidof hyprlock >/dev/null 2>&1 || pidof swaylock >/dev/null 2>&1; then
+  exit 0
+fi
+
+# 2D sanal makinelerde (/dev/dri/renderD* yoksa) hyprlock DRM_IOCTL_MODE_CREATE_DUMB hatasiyla coker;
+# saf Wayland SHM kullanan swaylock otomatik devreye girer.
+if compgen -G "/dev/dri/renderD*" >/dev/null && command -v hyprlock >/dev/null 2>&1; then
+  exec hyprlock "$@"
+fi
+
+if command -v swaylock >/dev/null 2>&1; then
+  exec swaylock -c 07080b --inside-color 0b0d12 --ring-color f0b429 --key-hl-color fcd34d --bs-hl-color e11d48 --text-color e2e8f0 --indicator-radius 80 --indicator-thickness 4
+fi
+
+exec hyprlock "$@"
