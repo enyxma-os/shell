@@ -39,6 +39,16 @@ Singleton {
     property bool hyprShadow: true
     property bool hyprAnimations: true
     property int hyprVrr: 0 // 0=Kapali, 1=Her Zaman, 2=Tam Ekran
+    property bool hyprAutoHdr: false // false=cm_auto_hdr 0 (siyah ekran korumasi)
+    property bool lowPowerMode: false
+
+    // ── Canli NixOS Sistem Kimligi ───────────────────────────────────
+    property string nixosVersion: "—"
+    property string nixosKernel: "—"
+    property string nixosGeneration: "—"
+    property string nixosHost: "—"
+    property string nixosFlakePath: "/persist/nixos-config"
+    property string copyFeedback: ""
 
     // ── Ekran, Gece Isigi ve Monitorler ──────────────────────────────
     property var monitors: []
@@ -235,6 +245,7 @@ Singleton {
         if (tab && String(tab).length > 0) activeTab = String(tab)
         isOpen = true
         refreshMonitors()
+        refreshNixosInfo()
     }
 
     function toggle() {
@@ -266,6 +277,8 @@ Singleton {
             hyprShadow: root.hyprShadow,
             hyprAnimations: root.hyprAnimations,
             hyprVrr: root.hyprVrr,
+            hyprAutoHdr: root.hyprAutoHdr,
+            lowPowerMode: root.lowPowerMode,
             nightLightEnabled: root.nightLightEnabled,
             nightLightTemp: root.nightLightTemp,
             notifTimeoutSec: root.notifTimeoutSec,
@@ -396,7 +409,8 @@ Singleton {
             "keyword decoration:shadow:enabled " + (root.hyprShadow ? "true" : "false"),
             "keyword decoration:blur:enabled " + (root.hyprBlur ? "true" : "false"),
             "keyword animations:enabled " + (root.hyprAnimations ? "true" : "false"),
-            "keyword misc:vrr " + root.hyprVrr
+            "keyword misc:vrr " + root.hyprVrr,
+            "keyword render:cm_auto_hdr " + (root.hyprAutoHdr ? "1" : "0")
         ]
         hyprStyleProc.fallbackBatch = cmds.join(" ; ")
         hyprStyleProc.command = ["hyprctl", "eval", luaExpr]
@@ -757,6 +771,8 @@ Singleton {
         hyprShadow = true
         hyprAnimations = true
         hyprVrr = 0
+        hyprAutoHdr = false
+        lowPowerMode = false
         nightLightEnabled = false
         nightLightTemp = 4500
         notifTimeoutSec = 5
@@ -849,6 +865,8 @@ Singleton {
             if (typeof d.hyprShadow === "boolean") root.hyprShadow = d.hyprShadow
             if (typeof d.hyprAnimations === "boolean") root.hyprAnimations = d.hyprAnimations
             if (typeof d.hyprVrr === "number") root.hyprVrr = Math.max(0, Math.min(2, Math.round(d.hyprVrr)))
+            if (typeof d.hyprAutoHdr === "boolean") root.hyprAutoHdr = d.hyprAutoHdr
+            if (typeof d.lowPowerMode === "boolean") root.lowPowerMode = d.lowPowerMode
             if (typeof d.nightLightEnabled === "boolean") root.nightLightEnabled = d.nightLightEnabled
             if (typeof d.nightLightTemp === "number") root.nightLightTemp = Math.max(3000, Math.min(6000, Math.round(d.nightLightTemp)))
             if (typeof d.notifTimeoutSec === "number") root.notifTimeoutSec = Math.max(2, Math.min(20, Math.round(d.notifTimeoutSec)))
@@ -990,6 +1008,82 @@ Singleton {
         }
         if (parsed.length >= 8) {
             root.shortcuts = parsed
+        }
+    }
+
+    function applyAutoHdr(enabled) {
+        var next = !!enabled
+        recordUndo(I18n.t("Tam ekran HDR geçişi güncellendi", "Fullscreen HDR switch updated"))
+        root.hyprAutoHdr = next
+        Quickshell.execDetached(["hyprctl", "keyword", "render:cm_auto_hdr", next ? "1" : "0"])
+        save()
+    }
+
+    function toggleLowPowerMode() {
+        var next = !root.lowPowerMode
+        recordUndo(next
+            ? I18n.t("Düşük güç modu açıldı", "Low power mode enabled")
+            : I18n.t("Düşük güç modu kapatıldı", "Low power mode disabled"))
+        root.lowPowerMode = next
+        root.customHyprStyle = true
+        if (next) {
+            root.hyprBlur = false
+            root.hyprShadow = false
+            root.hyprAnimations = false
+            root.reduceMotion = true
+        } else {
+            root.hyprBlur = true
+            root.hyprShadow = true
+            root.hyprAnimations = true
+            root.reduceMotion = false
+        }
+        applyHyprStyle()
+        save()
+    }
+
+    function copyCommand(cmd) {
+        var payload = String(cmd || "").trim()
+        if (payload === "") return
+        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | wl-copy", "_", payload])
+        root.copyFeedback = I18n.t("Panoya kopyalandı", "Copied to clipboard")
+        copyFeedbackTimer.restart()
+    }
+
+    function refreshNixosInfo() {
+        if (nixosInfoProc.running) return
+        nixosInfoProc.running = true
+    }
+
+    Timer {
+        id: copyFeedbackTimer
+        interval: 2000
+        onTriggered: root.copyFeedback = ""
+    }
+
+    Process {
+        id: nixosInfoProc
+        running: false
+        command: [
+            "sh", "-c",
+            "ver=$(nixos-version 2>/dev/null | cut -d' ' -f1 || echo '-'); " +
+            "ker=$(uname -r 2>/dev/null || echo '-'); " +
+            "gen=$(readlink /nix/var/nix/profiles/system 2>/dev/null | sed -n 's/.*system-\\([0-9]*\\)-link/\\1/p'); " +
+            "[ -z \"$gen\" ] && gen='-'; " +
+            "hst=$(hostname 2>/dev/null || echo '-'); " +
+            "fp='/etc/nixos'; [ -d /persist/nixos-config ] && fp='/persist/nixos-config'; " +
+            "printf '%s|%s|%s|%s|%s\n' \"$ver\" \"$ker\" \"$gen\" \"$hst\" \"$fp\""
+        ]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var parts = (this.text || "").trim().split("|")
+                if (parts.length >= 5) {
+                    root.nixosVersion = parts[0] || "—"
+                    root.nixosKernel = parts[1] || "—"
+                    root.nixosGeneration = parts[2] || "—"
+                    root.nixosHost = parts[3] || "—"
+                    root.nixosFlakePath = parts[4] || "/etc/nixos"
+                }
+            }
         }
     }
 

@@ -1037,6 +1037,22 @@ Item {
 
                         Rectangle {
                             width: parent.width; height: 52; radius: Theme.radiusButton
+                            color: lpMa.containsMouse ? Theme.surfaceHover : Theme.surface1
+                            border.color: SettingsState.lowPowerMode ? Theme.accent : Theme.borderSubtle; border.width: 1
+                            RowLayout {
+                                anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; spacing: 12
+                                Column {
+                                    Layout.fillWidth: true; spacing: 2
+                                    Text { text: I18n.t("Düşük Güç / Performans Modu", "Low Power / Performance Mode"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
+                                    Text { text: I18n.t("Bulanıklık, gölge ve tüm animasyonları tek tıkla kapatır", "Disables blur, shadows, and animations at once"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                                }
+                                DynamicSwitch { checked: SettingsState.lowPowerMode }
+                            }
+                            MouseArea { id: lpMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.toggleLowPowerMode() }
+                        }
+
+                        Rectangle {
+                            width: parent.width; height: 52; radius: Theme.radiusButton
                             color: rmMa.containsMouse ? Theme.surfaceHover : Theme.surface1; border.color: Theme.borderSubtle; border.width: 1
                             RowLayout {
                                 anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; spacing: 12
@@ -1256,6 +1272,21 @@ Item {
                                     MouseArea { id: vrrMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.applyVrr(vrrChip.modelData.mode) }
                                 }
                             }
+                        }
+
+                        Rectangle {
+                            width: parent.width; height: 54; radius: Theme.radiusButton
+                            color: hdrMa.containsMouse ? Theme.surfaceHover : Theme.surface1; border.color: Theme.borderSubtle; border.width: 1
+                            RowLayout {
+                                anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; spacing: 12
+                                Column {
+                                    Layout.fillWidth: true; spacing: 2
+                                    Text { text: I18n.t("Tam Ekran Otomatik HDR", "Fullscreen Auto HDR"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
+                                    Text { text: I18n.t("Tam ekran videoda 1–2 sn siyah ekran oluyorsa kapalı bırakın", "Keep off if fullscreen video causes a brief black screen"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                                }
+                                DynamicSwitch { checked: SettingsState.hyprAutoHdr }
+                            }
+                            MouseArea { id: hdrMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.applyAutoHdr(!SettingsState.hyprAutoHdr) }
                         }
 
                         Rectangle { width: parent.width; height: 1; color: Theme.borderSubtle }
@@ -1545,6 +1576,89 @@ Item {
                                     Text { anchors.centerIn: parent; text: langChip.modelData.label; color: langChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: langChip.active }
                                     MouseArea { id: langMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.setLanguage(langChip.modelData.code) }
                                 }
+                            }
+                        }
+
+                        Rectangle { width: parent.width; height: 1; color: Theme.borderSubtle }
+
+                        RowLayout {
+                            width: parent.width; spacing: 8
+                            Text {
+                                Layout.fillWidth: true
+                                text: I18n.t("NixOS Sistem Kimliği ve Günlük Komutlar", "NixOS System Identity & Daily Commands")
+                                color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true
+                            }
+                            Text {
+                                visible: SettingsState.copyFeedback !== ""
+                                text: "✓ " + SettingsState.copyFeedback
+                                color: Theme.success; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true
+                            }
+                        }
+
+                        GridLayout {
+                            width: parent.width; columns: 2; columnSpacing: 8; rowSpacing: 8
+                            Repeater {
+                                model: [
+                                    { label: "NixOS", value: SettingsState.nixosVersion },
+                                    { label: I18n.t("Nesil", "Generation"), value: "#" + SettingsState.nixosGeneration },
+                                    { label: "Kernel", value: SettingsState.nixosKernel },
+                                    { label: "Host", value: SettingsState.nixosHost }
+                                ]
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    Layout.fillWidth: true; implicitHeight: 42; radius: Theme.radiusSmall
+                                    color: Theme.surface1; border.color: Theme.borderSubtle; border.width: 1
+                                    Column {
+                                        anchors.verticalCenter: parent.verticalCenter; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 10; spacing: 2
+                                        Text { text: modelData.label; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true }
+                                        Text { text: modelData.value; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true; elide: Text.ElideRight; width: parent.width }
+                                    }
+                                }
+                            }
+                        }
+
+                        Repeater {
+                            model: [
+                                { label: I18n.t("Sistemi Uygula", "Switch System"), cmd: "nh os switch " + SettingsState.nixosFlakePath },
+                                { label: I18n.t("Sonraki Açılış İçin Derle", "Build for Boot"), cmd: "nh os boot " + SettingsState.nixosFlakePath },
+                                { label: I18n.t("Nesilleri Listele", "List Generations"), cmd: "nixos-rebuild list-generations" },
+                                { label: I18n.t("Eski Nesilleri Temizle", "Clean Generations"), cmd: "nh clean all --keep 5" }
+                            ]
+                            delegate: Rectangle {
+                                id: nixCmdRow
+                                required property var modelData
+                                width: parent.width; height: 42; radius: Theme.radiusSmall
+                                color: nixCmdMa.containsMouse ? Theme.surfaceHover : Theme.surface1
+                                border.color: Theme.borderSubtle; border.width: 1
+                                RowLayout {
+                                    anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 10; spacing: 10
+                                    Column {
+                                        Layout.fillWidth: true; spacing: 1
+                                        Text { text: nixCmdRow.modelData.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true }
+                                        Text { text: nixCmdRow.modelData.cmd; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 10; elide: Text.ElideMiddle; width: parent.width }
+                                    }
+                                    Rectangle {
+                                        width: 68; height: 24; radius: Theme.radiusSmall
+                                        color: nixCmdMa.containsMouse ? Theme.accent : Theme.surface2
+                                        border.color: Theme.borderSubtle; border.width: 1
+                                        Text { anchors.centerIn: parent; text: I18n.t("Kopyala", "Copy"); color: nixCmdMa.containsMouse ? Theme.accentOn : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true }
+                                    }
+                                }
+                                MouseArea {
+                                    id: nixCmdMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                    onClicked: SettingsState.copyCommand(nixCmdRow.modelData.cmd)
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            width: parent.width; height: 34; radius: Theme.radiusButton
+                            color: kitBtnMa.containsMouse ? Theme.surfaceHover : Theme.surfaceActive
+                            border.color: Theme.accent; border.width: 1
+                            Text { anchors.centerIn: parent; text: I18n.t("Enyxma Kit Aç — Tüm Komutlar ve Araçlar (SUPER + K)", "Open Enyxma Kit — All Commands & Tools (SUPER + K)"); color: Theme.accent; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true }
+                            MouseArea {
+                                id: kitBtnMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: { SettingsState.close(); KitState.open("commands") }
                             }
                         }
 
