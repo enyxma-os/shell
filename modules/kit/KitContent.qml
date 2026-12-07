@@ -939,24 +939,39 @@ FocusScope {
 
                                     RowLayout {
                                         Text { text: "A-Z"; color: Theme.textPrimary; font.family: Theme.fontMono; Layout.fillWidth: true }
-                                        EnyxmaSwitch { checked: root.pwdUpper; onToggled: { root.pwdUpper = checked; root.generatePassword() } }
+                                        EnyxmaSwitch {
+                                            checked: root.pwdUpper
+                                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.pwdUpper = !root.pwdUpper; root.generatePassword() } }
+                                        }
                                     }
                                     RowLayout {
                                         Text { text: "a-z"; color: Theme.textPrimary; font.family: Theme.fontMono; Layout.fillWidth: true }
-                                        EnyxmaSwitch { checked: root.pwdLower; onToggled: { root.pwdLower = checked; root.generatePassword() } }
+                                        EnyxmaSwitch {
+                                            checked: root.pwdLower
+                                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.pwdLower = !root.pwdLower; root.generatePassword() } }
+                                        }
                                     }
                                     RowLayout {
                                         Text { text: "0-9"; color: Theme.textPrimary; font.family: Theme.fontMono; Layout.fillWidth: true }
-                                        EnyxmaSwitch { checked: root.pwdDigits; onToggled: { root.pwdDigits = checked; root.generatePassword() } }
+                                        EnyxmaSwitch {
+                                            checked: root.pwdDigits
+                                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.pwdDigits = !root.pwdDigits; root.generatePassword() } }
+                                        }
                                     }
                                     RowLayout {
                                         Text { text: "!@#$%&*"; color: Theme.textPrimary; font.family: Theme.fontMono; Layout.fillWidth: true }
-                                        EnyxmaSwitch { checked: root.pwdSymbols; onToggled: { root.pwdSymbols = checked; root.generatePassword() } }
+                                        EnyxmaSwitch {
+                                            checked: root.pwdSymbols
+                                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.pwdSymbols = !root.pwdSymbols; root.generatePassword() } }
+                                        }
                                     }
                                     RowLayout {
                                         Layout.columnSpan: 2
                                         Text { text: I18n.t("Benzer karakterleri hariç tut (0, O, l, I, 1)", "Avoid ambiguous characters (0, O, l, I, 1)"); color: Theme.textSecondary; font.pixelSize: Theme.fontSizeSmall; Layout.fillWidth: true }
-                                        EnyxmaSwitch { checked: root.pwdNoAmbiguous; onToggled: { root.pwdNoAmbiguous = checked; root.generatePassword() } }
+                                        EnyxmaSwitch {
+                                            checked: root.pwdNoAmbiguous
+                                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.pwdNoAmbiguous = !root.pwdNoAmbiguous; root.generatePassword() } }
+                                        }
                                     }
                                 }
 
@@ -1004,12 +1019,18 @@ FocusScope {
                                     RowLayout {
                                         spacing: 8
                                         Text { text: I18n.t("Büyük harf", "Uppercase"); color: Theme.textPrimary; font.pixelSize: Theme.fontSizeSmall }
-                                        EnyxmaSwitch { checked: root.uuidUpper; onToggled: { root.uuidUpper = checked; root.generateUuid() } }
+                                        EnyxmaSwitch {
+                                            checked: root.uuidUpper
+                                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.uuidUpper = !root.uuidUpper; root.generateUuid() } }
+                                        }
                                     }
                                     RowLayout {
                                         spacing: 8
                                         Text { text: I18n.t("Tireli", "Hyphens"); color: Theme.textPrimary; font.pixelSize: Theme.fontSizeSmall }
-                                        EnyxmaSwitch { checked: root.uuidHyphens; onToggled: { root.uuidHyphens = checked; root.generateUuid() } }
+                                        EnyxmaSwitch {
+                                            checked: root.uuidHyphens
+                                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.uuidHyphens = !root.uuidHyphens; root.generateUuid() } }
+                                        }
                                     }
                                 }
 

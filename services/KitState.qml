@@ -330,6 +330,8 @@ Singleton {
     FileView {
         id: kitFile
         path: root.statePath
+        printErrors: false
+        blockLoading: false
         onLoaded: {
             try {
                 var obj = JSON.parse(kitFile.text())
