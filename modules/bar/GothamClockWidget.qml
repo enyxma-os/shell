@@ -5,7 +5,8 @@ import "../../services"
 Rectangle {
     id: root
 
-    readonly property bool isActive: TimeState.isPanelOpen || TimeState.isMenuOpen
+    readonly property bool isActive: TimeState.isPanelOpen
+    readonly property bool hovered: clockMouse.containsMouse
 
     implicitHeight: Theme.barHeight - 1
     implicitWidth: contentCol.implicitWidth + 18
@@ -107,13 +108,7 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: (mouse) => {
-            if (mouse.button === Qt.RightButton) {
-                TimeState.toggleMenu()
-            } else {
-                TimeState.togglePanel()
-            }
-        }
+        acceptedButtons: Qt.LeftButton
+        onClicked: TimeState.togglePanel()
     }
 }

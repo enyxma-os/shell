@@ -32,8 +32,9 @@ Item {
     readonly property var barModules: {
         var _l = I18n.lang
         var fixed = [
-            { prop: "showWorkspaces", orderKey: "", icon: "󰍹", label: I18n.t("ÇALIŞMA ALANLARI", "WORKSPACES"), desc: I18n.t("Aktif ve dolu masaüstü numaraları", "Active and occupied workspace indicators") },
-            { prop: "showClock",      orderKey: "", icon: "󰥔", label: I18n.t("SAAT VE HAVA DURUMU", "CLOCK & WEATHER"), desc: I18n.t("Tarih, saat ve canlı sıcaklık bilgisi", "Date, time, and live weather status") }
+            { prop: "showWorkspaces",   orderKey: "", icon: "󰍹", label: I18n.t("ÇALIŞMA ALANLARI", "WORKSPACES"), desc: I18n.t("Aktif ve dolu masaüstü numaraları", "Active and occupied workspace indicators") },
+            { prop: "showClock",        orderKey: "", icon: "󰥔", label: I18n.t("SAAT VE HAVA DURUMU", "CLOCK & WEATHER"), desc: I18n.t("Tarih, saat ve canlı sıcaklık bilgisi", "Date, time, and live weather status") },
+            { prop: "centerQuickShelf", orderKey: "", icon: "󰏘", label: I18n.t("MERKEZ HIZLI RAF", "CENTER QUICK SHELF"), desc: I18n.t("Saat üzerine gelince duvar kağıdı, galeri ve ayar ikonları açılır", "Reveal wallpaper, gallery, and settings icons on clock hover") }
         ]
         var right = [
             { prop: "showSystemStats",   orderKey: "systemStats",   icon: "󰍛", label: I18n.t("SİSTEM TELEMETRİ", "SYSTEM TELEMETRY"), desc: I18n.t("CPU, bellek ve disk kullanım özeti", "CPU, memory, and disk usage summary") },

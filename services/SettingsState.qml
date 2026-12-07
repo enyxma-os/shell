@@ -64,14 +64,15 @@ Singleton {
     // ── Ust Cubuk Modulleri ──────────────────────────────────────────
     property bool showWorkspaces: true
     property bool showClock: true
+    property bool centerQuickShelf: true
     property bool showSystemStats: true
-    property bool showNetwork: true
+    property bool showNetwork: false
     property bool showVolume: true
     property bool showPower: true
     property bool showAi: true
     property bool showNotifications: true
     property bool showTray: true
-    readonly property var defaultBarRightOrder: ["systemStats", "network", "volume", "power", "focus", "containers", "plugins", "ai", "notifications", "tray"]
+    readonly property var defaultBarRightOrder: ["systemStats", "tray", "volume", "power", "plugins", "ai", "notifications", "network", "focus", "containers"]
     property var barRightOrder: defaultBarRightOrder.slice()
 
     function barOrderIndex(key) {
@@ -259,6 +260,7 @@ Singleton {
             naturalScroll: root.naturalScroll,
             showWorkspaces: root.showWorkspaces,
             showClock: root.showClock,
+            centerQuickShelf: root.centerQuickShelf,
             showSystemStats: root.showSystemStats,
             showNetwork: root.showNetwork,
             showVolume: root.showVolume,
@@ -825,6 +827,7 @@ Singleton {
             if (typeof d.naturalScroll === "boolean") root.naturalScroll = d.naturalScroll
             if (typeof d.showWorkspaces === "boolean") root.showWorkspaces = d.showWorkspaces
             if (typeof d.showClock === "boolean") root.showClock = d.showClock
+            if (typeof d.centerQuickShelf === "boolean") root.centerQuickShelf = d.centerQuickShelf
             if (typeof d.showSystemStats === "boolean") root.showSystemStats = d.showSystemStats
             if (typeof d.showNetwork === "boolean") root.showNetwork = d.showNetwork
             if (typeof d.showVolume === "boolean") root.showVolume = d.showVolume

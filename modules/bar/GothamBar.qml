@@ -22,14 +22,185 @@ Rectangle {
         return v < 10 ? ("0" + v) : String(v)
     }
 
-    // Merkez: Iki Katmanli Taktiksel Kronometre (ust bar izgarasiyla tam hizali)
+    // Merkez: Iki Katmanli Taktiksel Kronometre + Hover Hizli Arac Rafi
     GothamClockWidget {
         id: clockWidget
         visible: SettingsState.showClock
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.bottom: bottomLine.top
-        z: 2
+        z: 3
+    }
+
+    Timer {
+        id: shelfHideTimer
+        interval: 260
+        repeat: false
+        onTriggered: quickShelf.keepOpen = false
+    }
+
+    Rectangle {
+        id: quickShelf
+        property bool keepOpen: false
+        readonly property bool isHovered: clockWidget.hovered || wpMa.containsMouse || mbMa.containsMouse || cfgMa.containsMouse
+        readonly property bool isExpanded: SettingsState.centerQuickShelf && (
+            isHovered || keepOpen || WallpaperState.pickerVisible || MediaBrowserState.isOpen || SettingsState.isOpen
+        )
+
+        onIsHoveredChanged: {
+            if (isHovered) {
+                shelfHideTimer.stop()
+                keepOpen = true
+            } else {
+                shelfHideTimer.restart()
+            }
+        }
+
+        anchors.right: clockWidget.left
+        anchors.top: parent.top
+        anchors.bottom: bottomLine.top
+        width: isExpanded ? shelfRow.implicitWidth : 0
+        opacity: isExpanded ? 1.0 : 0.0
+        visible: SettingsState.centerQuickShelf && (opacity > 0.01 || isExpanded)
+        clip: true
+        color: Theme.bgDark
+        z: 3
+
+        Behavior on width {
+            enabled: !Theme.reduceMotion
+            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+        }
+        Behavior on opacity {
+            enabled: !Theme.reduceMotion
+            NumberAnimation { duration: 150 }
+        }
+
+        RowLayout {
+            id: shelfRow
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            spacing: 0
+
+            Rectangle {
+                Layout.fillHeight: true
+                Layout.preferredWidth: 1
+                color: Theme.borderSubtle
+            }
+
+            // Duvar Kagidi ve Tema
+            Rectangle {
+                Layout.fillHeight: true
+                implicitWidth: 32
+                radius: 0
+                color: WallpaperState.pickerVisible ? Theme.surfaceActive : (wpMa.containsMouse ? Theme.surfaceHover : "transparent")
+
+                Rectangle {
+                    visible: WallpaperState.pickerVisible
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                    height: 2
+                    color: Theme.accent
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "󰏘"
+                    color: WallpaperState.pickerVisible ? Theme.accent : Theme.textPrimary
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.fontSizeNormal
+                }
+
+                MouseArea {
+                    id: wpMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: (mouse) => {
+                        if (mouse.button === Qt.RightButton) WallpaperState.cycleTheme()
+                        else WallpaperState.togglePicker()
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillHeight: true
+                Layout.preferredWidth: 1
+                color: Theme.borderSubtle
+            }
+
+            // Medya ve Ekran Alintisi Galerisi
+            Rectangle {
+                Layout.fillHeight: true
+                implicitWidth: 32
+                radius: 0
+                color: MediaBrowserState.isOpen ? Theme.surfaceActive : (mbMa.containsMouse ? Theme.surfaceHover : "transparent")
+
+                Rectangle {
+                    visible: MediaBrowserState.isOpen
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                    height: 2
+                    color: Theme.accent
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "󰋩"
+                    color: MediaBrowserState.isOpen ? Theme.accent : Theme.textPrimary
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.fontSizeNormal
+                }
+
+                MouseArea {
+                    id: mbMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: (mouse) => {
+                        if (mouse.button === Qt.RightButton) MediaBrowserState.toggle("videos")
+                        else MediaBrowserState.toggle("screenshots")
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillHeight: true
+                Layout.preferredWidth: 1
+                color: Theme.borderSubtle
+            }
+
+            // Enyxma Ayarlar (SUPER+I)
+            Rectangle {
+                Layout.fillHeight: true
+                implicitWidth: 32
+                radius: 0
+                color: SettingsState.isOpen ? Theme.surfaceActive : (cfgMa.containsMouse ? Theme.surfaceHover : "transparent")
+
+                Rectangle {
+                    visible: SettingsState.isOpen
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                    height: 2
+                    color: Theme.accent
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "󰒓"
+                    color: SettingsState.isOpen ? Theme.accent : Theme.textPrimary
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.fontSizeNormal
+                }
+
+                MouseArea {
+                    id: cfgMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: SettingsState.toggle()
+                }
+            }
+        }
     }
 
     // Sol Kume: Komuta, Sektorler ve Gorsel Araclar
@@ -117,90 +288,7 @@ Rectangle {
 
         // Dikey Izgara Ayirici
         Rectangle {
-            visible: SettingsState.showWorkspaces
-            Layout.fillHeight: true
-            Layout.preferredWidth: 1
-            color: Theme.borderSubtle
-        }
-        Rectangle {
-            Layout.fillHeight: true
-            implicitWidth: 34
-            radius: 0
-            color: WallpaperState.pickerVisible ? Theme.surfaceActive : (wpMa.containsMouse ? Theme.surfaceHover : "transparent")
-
-            Rectangle {
-                visible: WallpaperState.pickerVisible
-                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                height: 2
-                color: Theme.accent
-            }
-
-            Text {
-                anchors.centerIn: parent
-                text: "󰏘"
-                color: WallpaperState.pickerVisible ? Theme.accent : Theme.textPrimary
-                font.family: Theme.fontMono
-                font.pixelSize: Theme.fontSizeNormal
-            }
-
-            MouseArea {
-                id: wpMa
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
-                onClicked: (mouse) => {
-                    if (mouse.button === Qt.RightButton) WallpaperState.cycleTheme()
-                    else WallpaperState.togglePicker()
-                }
-            }
-        }
-
-        // Dikey Izgara Ayirici
-        Rectangle {
-            Layout.fillHeight: true
-            Layout.preferredWidth: 1
-            color: Theme.borderSubtle
-        }
-
-        // 4. Medya ve Ekran Alintisi Galerisi Hucresi
-        Rectangle {
-            Layout.fillHeight: true
-            implicitWidth: 34
-            radius: 0
-            color: MediaBrowserState.isOpen ? Theme.surfaceActive : (mbMa.containsMouse ? Theme.surfaceHover : "transparent")
-
-            Rectangle {
-                visible: MediaBrowserState.isOpen
-                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                height: 2
-                color: Theme.accent
-            }
-
-            Text {
-                anchors.centerIn: parent
-                text: "󰋩"
-                color: MediaBrowserState.isOpen ? Theme.accent : Theme.textPrimary
-                font.family: Theme.fontMono
-                font.pixelSize: Theme.fontSizeNormal
-            }
-
-            MouseArea {
-                id: mbMa
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
-                onClicked: (mouse) => {
-                    if (mouse.button === Qt.RightButton) MediaBrowserState.toggle("videos")
-                    else MediaBrowserState.toggle("screenshots")
-                }
-            }
-        }
-
-        // Dikey Izgara Ayirici
-        Rectangle {
-            visible: MediaState.hasMedia
+            visible: SettingsState.showWorkspaces && MediaState.hasMedia
             Layout.fillHeight: true
             Layout.preferredWidth: 1
             color: Theme.borderSubtle
