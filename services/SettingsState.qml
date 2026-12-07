@@ -938,6 +938,7 @@ Singleton {
         if (s.indexOf("\"launcher\", \"menu\"") >= 0) return en ? "Command palette" : "Komut paleti"
         if (s.indexOf("clipboard") >= 0) return en ? "Clipboard history" : "Pano geçmişi"
         if (s.indexOf("\"settings\"") >= 0) return en ? "Enyxma Settings window" : "Enyxma Ayarlar penceresi"
+        if (s.indexOf("\"kit\"") >= 0) return en ? "Enyxma Kit — Shortcuts, Commands, Tools" : "Enyxma Kit — Kısayollar, Komutlar, Araçlar"
         if (s.indexOf("\"wallpaper\", \"cycle\"") >= 0) return en ? "Cycle theme — Dynamic / Gotham" : "Tema değiştir — Dinamik / Gotham"
         if (s.indexOf("\"wallpaper\", \"toggle\"") >= 0) return en ? "Wallpaper gallery" : "Duvar kağıdı galerisi"
         if (s.indexOf("screenshot_studio") >= 0) return en ? "Screenshot & annotation studio" : "Ekran alıntısı ve çizim stüdyosu"

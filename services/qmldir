@@ -26,3 +26,4 @@ singleton ContainerState 1.0 ContainerState.qml
 singleton PluginState 1.0 PluginState.qml
 singleton UpdateState 1.0 UpdateState.qml
 singleton I18n 1.0 I18n.qml
+singleton KitState 1.0 KitState.qml

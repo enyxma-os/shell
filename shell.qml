@@ -19,6 +19,7 @@ import "./modules/audio"
 import "./modules/bluetooth"
 import "./modules/containers"
 import "./modules/session"
+import "./modules/kit"
 
 /**
  * Enyxma Shell — kök katman.
@@ -232,6 +233,15 @@ ShellRoot {
     Variants {
         model: ScreenState.overlayScreens
         SessionPanel {
+            property var modelData
+            screen: modelData
+        }
+    }
+
+    // ── 23. Enyxma Kit — SUPER + K (odaklı ekran, tembel yüklemeli) ───
+    Variants {
+        model: ScreenState.overlayScreens
+        KitPanel {
             property var modelData
             screen: modelData
         }
