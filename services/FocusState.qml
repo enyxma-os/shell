@@ -39,11 +39,6 @@ Singleton {
 
     function toggle() {
         running = !running
-        Quickshell.execDetached([
-            "notify-send", "-a", "Enyxma", "-t", "1800",
-            running ? I18n.t("Odak Sayacı Başladı", "Focus Timer Started") : I18n.t("Odak Sayacı Duraklatıldı", "Focus Timer Paused"),
-            root.modeLabel + " · " + root.displayText
-        ])
     }
 
     function reset() {
@@ -57,11 +52,6 @@ Singleton {
         else if (mode === "short") mode = "long"
         else mode = "work"
         remainingSeconds = durationFor(mode)
-        Quickshell.execDetached([
-            "notify-send", "-a", "Enyxma", "-t", "1800",
-            I18n.t("Odak Modu Değişti", "Focus Mode Changed"),
-            root.modeLabel + " · " + root.displayText
-        ])
     }
 
     Timer {

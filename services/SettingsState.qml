@@ -551,14 +551,8 @@ Singleton {
         root.keepAwake = !root.keepAwake
         if (root.keepAwake) {
             Quickshell.execDetached(["pkill", "-x", "hypridle"])
-            Quickshell.execDetached(["notify-send", "-a", "Enyxma", "-t", "2200",
-                I18n.t("Uyanık Mod Aktif", "Keep Awake Enabled"),
-                I18n.t("Ekran kilidi ve uyku duraklatıldı.", "Screen lock and sleep paused.")])
         } else {
             root.applyIdleSettings()
-            Quickshell.execDetached(["notify-send", "-a", "Enyxma", "-t", "2200",
-                I18n.t("Uyanık Mod Kapalı", "Keep Awake Disabled"),
-                I18n.t("Otomatik kilit ve uyku yeniden etkin.", "Auto lock and sleep resumed.")])
         }
     }
 
