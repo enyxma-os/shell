@@ -225,6 +225,64 @@ Item {
                         clip: true
                         onTextChanged: root.globalFilter = text
 
+                        Component.onCompleted: if (SettingsState.isOpen) focusTimer.restart()
+
+                        Connections {
+                            target: SettingsState
+                            function onIsOpenChanged() {
+                                if (SettingsState.isOpen) focusTimer.restart()
+                            }
+                        }
+
+                        Timer {
+                            id: focusTimer
+                            interval: 60
+                            repeat: false
+                            onTriggered: globalSearchInp.forceActiveFocus()
+                        }
+
+                        Keys.onUpPressed: (event) => {
+                            if (root.globalFilter.trim() === "") {
+                                var idx = 0
+                                for (var i = 0; i < root.navItems.length; i++) {
+                                    if (root.navItems[i].key === SettingsState.activeTab) { idx = i; break }
+                                }
+                                var prev = (idx - 1 + root.navItems.length) % root.navItems.length
+                                SettingsState.setActiveTab(root.navItems[prev].key)
+                                event.accepted = true
+                            }
+                        }
+
+                        Keys.onDownPressed: (event) => {
+                            if (root.globalFilter.trim() === "") {
+                                var idx = 0
+                                for (var i = 0; i < root.navItems.length; i++) {
+                                    if (root.navItems[i].key === SettingsState.activeTab) { idx = i; break }
+                                }
+                                var next = (idx + 1) % root.navItems.length
+                                SettingsState.setActiveTab(root.navItems[next].key)
+                                event.accepted = true
+                            }
+                        }
+
+                        Keys.onReturnPressed: (event) => {
+                            if (root.searchResults.length > 0) {
+                                SettingsState.setActiveTab(root.searchResults[0].tab)
+                                globalSearchInp.text = ""
+                                event.accepted = true
+                            }
+                        }
+
+                        Keys.onEscapePressed: (event) => {
+                            if (globalSearchInp.text.length > 0) {
+                                globalSearchInp.text = ""
+                                event.accepted = true
+                            } else {
+                                SettingsState.close()
+                                event.accepted = true
+                            }
+                        }
+
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: I18n.t("Ayar ara...", "Search settings...")

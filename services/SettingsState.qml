@@ -121,7 +121,11 @@ Singleton {
         if (["overview", "appearance", "bar", "display", "input", "shortcuts", "system"].indexOf(t) < 0) return
         if (root.activeTab === t) return
         root.activeTab = t
-        if (root._loaded) save()
+        if (root._loaded) {
+            try {
+                settingsFile.setText(JSON.stringify(snapshotPayload(), null, 2))
+            } catch (e) {}
+        }
     }
 
     // ── Yerlesik Eklenti Anahtarlari ─────────────────────────────────
@@ -977,6 +981,7 @@ Singleton {
             var m = l.match(/^hl\.bind\((.+?),\s*(.+)\)$/)
             if (!m) continue
             var rawKey = m[1].replace(/MOD\s*\.\.\s*"\s*/g, "SUPER ").replace(/"/g, "").replace(/\s+/g, " ").trim()
+            if (rawKey.indexOf("idotless") >= 0) continue
             var desc = root.describeBindAction(m[2])
             if (desc === "" || seen[rawKey]) continue
             seen[rawKey] = true
