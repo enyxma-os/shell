@@ -108,6 +108,22 @@ Singleton {
         save()
     }
 
+    function resetBarOrder() {
+        recordUndo(I18n.t("Üst çubuk sırası sıfırlandı", "Top bar order reset"))
+        root.barRightOrder = root.defaultBarRightOrder.slice()
+        root.showNetwork = false
+        root.centerQuickShelf = true
+        save()
+    }
+
+    function setActiveTab(tab) {
+        var t = String(tab || "")
+        if (["overview", "appearance", "bar", "display", "input", "shortcuts", "system"].indexOf(t) < 0) return
+        if (root.activeTab === t) return
+        root.activeTab = t
+        if (root._loaded) save()
+    }
+
     // ── Yerlesik Eklenti Anahtarlari ─────────────────────────────────
     property bool enableAudioMixer: true
     property bool enableBluetoothPanel: true
@@ -229,6 +245,7 @@ Singleton {
     // ── Undo Yardimcilari ────────────────────────────────────────────
     function snapshotPayload() {
         return {
+            activeTab: root.activeTab,
             language: root.language,
             reduceMotion: root.reduceMotion,
             barVisible: root.barVisible,
@@ -809,6 +826,9 @@ Singleton {
             if (!s) { root.save(); return }
             var d = JSON.parse(s)
             if (!d || typeof d !== "object") return
+            if (typeof d.activeTab === "string" && ["overview", "appearance", "bar", "display", "input", "shortcuts", "system"].indexOf(d.activeTab) >= 0) {
+                root.activeTab = d.activeTab
+            }
             if (d.language === "en" || d.language === "tr") root.language = d.language
             if (typeof d.reduceMotion === "boolean") root.reduceMotion = d.reduceMotion
             if (typeof d.barVisible === "boolean") root.barVisible = d.barVisible

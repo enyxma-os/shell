@@ -316,7 +316,7 @@ Item {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: SettingsState.activeTab = navBtn.modelData.key
+                            onClicked: SettingsState.setActiveTab(navBtn.modelData.key)
                         }
                     }
                 }
@@ -1233,10 +1233,18 @@ Item {
                     RowLayout {
                         id: barSummaryRow
                         anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
-                        height: 22
+                        height: 26
+                        spacing: 10
 
                         Text { text: I18n.t("AKTİF MODÜLLER", "ACTIVE MODULES"); color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true; Layout.fillWidth: true }
                         Text { text: root.activeBarModuleCount + " / " + root.barModules.length + I18n.t(" aktif", " active"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
+                        Rectangle {
+                            implicitWidth: resetBarTxt.implicitWidth + 16; height: 24; radius: 0
+                            color: resetBarMa.containsMouse ? Theme.surfaceHover : Theme.surface1
+                            border.color: resetBarMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
+                            Text { id: resetBarTxt; anchors.centerIn: parent; text: I18n.t("SIRAYI SIFIRLA", "RESET ORDER"); color: resetBarMa.containsMouse ? Theme.accent : Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true }
+                            MouseArea { id: resetBarMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.resetBarOrder() }
+                        }
                     }
 
                     ListView {

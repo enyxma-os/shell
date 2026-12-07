@@ -46,17 +46,17 @@ Rectangle {
         }
         spacing: Theme.spacingSmall
 
-        // Enyxma Sistem ve Komut Menusu
+        // Enyxma Ayarlar ve Komut Menusu (Sol tik: Ayarlar, Sag tik: Baslatici)
         EnyxmaPill {
             id: menuPill
             implicitHeight: 24
-            isActive: LauncherState.isOpen
-            onClicked: LauncherState.toggle()
-            onRightClicked: LauncherState.openMode("actions")
+            isActive: SettingsState.isOpen || LauncherState.isOpen
+            onClicked: SettingsState.toggle()
+            onRightClicked: LauncherState.toggle()
 
             Text {
                 text: "✦"
-                color: LauncherState.isOpen ? Theme.accent : Theme.textPrimary
+                color: (SettingsState.isOpen || LauncherState.isOpen) ? Theme.accent : Theme.textPrimary
                 font.family: Theme.fontDisplay
                 font.pixelSize: Theme.fontSizeNormal
                 Layout.alignment: Qt.AlignVCenter

@@ -292,7 +292,7 @@ Item {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: SettingsState.activeTab = navBtn.modelData.key
+                            onClicked: SettingsState.setActiveTab(navBtn.modelData.key)
                         }
                     }
                 }
@@ -1024,9 +1024,16 @@ Item {
 
                     RowLayout {
                         id: barSummaryRow
-                        anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; height: 22
+                        anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; height: 26; spacing: 10
                         Text { text: I18n.t("Aktif Modüller", "Active Modules"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true; Layout.fillWidth: true }
                         Text { text: root.activeBarModuleCount + " / " + root.barModules.length + I18n.t(" aktif", " active"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
+                        Rectangle {
+                            implicitWidth: dynResetBarTxt.implicitWidth + 16; height: 24; radius: Theme.radiusSmall
+                            color: dynResetBarMa.containsMouse ? Theme.surfaceHover : Theme.surface1
+                            border.color: dynResetBarMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
+                            Text { id: dynResetBarTxt; anchors.centerIn: parent; text: I18n.t("Sırayı Sıfırla", "Reset Order"); color: dynResetBarMa.containsMouse ? Theme.accent : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true }
+                            MouseArea { id: dynResetBarMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.resetBarOrder() }
+                        }
                     }
 
                     ListView {

@@ -54,15 +54,15 @@ Rectangle {
         }
         spacing: 0
 
-        // 1. ENYXMA Komuta Hucresi
+        // 1. ENYXMA Komuta ve Ayarlar Hucresi (Sol tik: Ayarlar, Sag tik: Baslatici)
         Rectangle {
             Layout.fillHeight: true
             implicitWidth: enyxmaRow.implicitWidth + 20
             radius: 0
-            color: LauncherState.isOpen ? Theme.surfaceActive : (enyxmaMa.containsMouse ? Theme.surfaceHover : "transparent")
+            color: (SettingsState.isOpen || LauncherState.isOpen) ? Theme.surfaceActive : (enyxmaMa.containsMouse ? Theme.surfaceHover : "transparent")
 
             Rectangle {
-                visible: LauncherState.isOpen
+                visible: SettingsState.isOpen || LauncherState.isOpen
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                 height: 2
                 color: Theme.accent
@@ -75,14 +75,14 @@ Rectangle {
 
                 Text {
                     text: "󰈈"
-                    color: LauncherState.isOpen ? Theme.accent : Theme.accent
+                    color: Theme.accent
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeNormal
                 }
 
                 Text {
                     text: "ENYXMA"
-                    color: LauncherState.isOpen ? Theme.accent : Theme.textPrimary
+                    color: (SettingsState.isOpen || LauncherState.isOpen) ? Theme.accent : Theme.textPrimary
                     font.family: Theme.fontDisplay
                     font.pixelSize: Theme.fontSizeSmall
                     font.bold: true
@@ -97,8 +97,8 @@ Rectangle {
                 cursorShape: Qt.PointingHandCursor
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 onClicked: (mouse) => {
-                    if (mouse.button === Qt.RightButton) LauncherState.openMode("actions")
-                    else LauncherState.toggle()
+                    if (mouse.button === Qt.RightButton) LauncherState.toggle()
+                    else SettingsState.toggle()
                 }
             }
         }
