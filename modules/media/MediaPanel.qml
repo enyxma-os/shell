@@ -19,12 +19,12 @@ PanelWindow {
 
     anchors {
         top: true
-        right: true
+        left: true
     }
 
     margins {
         top: MediaState.isPanelOpen ? Theme.panelTopMargin : (Theme.panelTopMargin - 20)
-        right: Theme.panelRightMargin
+        left: Theme.panelRightMargin
     }
 
     implicitWidth: 380

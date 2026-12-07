@@ -218,9 +218,7 @@ Rectangle {
                 }
 
                 Text {
-                    text: perfMa.containsMouse
-                        ? (PerformanceState.memUsedGiB.toFixed(1) + "G")
-                        : (root.pad2(PerformanceState.memPercent) + "%")
+                    text: root.pad2(PerformanceState.memPercent) + "%"
                     color: PerformanceState.memPercent > 85 ? Theme.danger : (PerformanceState.isOpen ? Theme.accent : Theme.textPrimary)
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeSmall

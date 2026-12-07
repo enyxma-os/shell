@@ -20,7 +20,14 @@ Item {
     readonly property bool isExpanded: SettingsState.centerQuickShelf && (
         anyHover || keepOpen || WallpaperState.pickerVisible || MediaBrowserState.isOpen
     )
-    readonly property bool showPinnedAwake: !isExpanded && SettingsState.keepAwake
+    readonly property bool showPinnedBadges: !isExpanded && (SettingsState.keepAwake || FocusState.running)
+    readonly property string hoveredLabel: awakeBtn.hovered ? I18n.t("UYANIK TUT", "AWAKE")
+        : recBtn.hovered ? I18n.t("EKRAN KAYDI", "RECORD")
+        : shotBtn.hovered ? I18n.t("EKRAN ALINTISI", "SCREENSHOT")
+        : focusBtn.hovered ? (FocusState.running ? (I18n.t("ODAK ", "FOCUS ") + FocusState.displayText) : I18n.t("ODAK SAYACI", "FOCUS"))
+        : wpBtn.hovered ? I18n.t("DUVAR KAĞIDI", "WALLPAPER")
+        : galBtn.hovered ? I18n.t("GALERİ", "GALLERY")
+        : ""
 
     onAnyHoverChanged: {
         if (anyHover) {
@@ -39,8 +46,8 @@ Item {
     }
 
     implicitHeight: Theme.isGotham ? (Theme.barHeight - 1) : 24
-    width: isExpanded ? shelfBox.implicitWidth : (showPinnedAwake ? pinnedBadge.implicitWidth : 0)
-    visible: (SettingsState.centerQuickShelf && (width > 1 || isExpanded)) || showPinnedAwake
+    width: isExpanded ? shelfBox.implicitWidth : (showPinnedBadges ? pinnedRow.implicitWidth : 0)
+    visible: (SettingsState.centerQuickShelf && (width > 1 || isExpanded)) || showPinnedBadges
     clip: true
 
     Behavior on width {
@@ -95,45 +102,93 @@ Item {
         }
     }
 
-    // Awake aktifken raf kapali olsa bile saat yaninda sabit kalan tek simge
-    Rectangle {
-        id: pinnedBadge
-        visible: root.showPinnedAwake
+    // Awake veya Odak aktifken raf kapali olsa bile saat yaninda sabit kalan kompakt rozetler
+    RowLayout {
+        id: pinnedRow
+        visible: root.showPinnedBadges
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        implicitWidth: Theme.isGotham ? 30 : 24
-        implicitHeight: Theme.isGotham ? parent.height : 24
-        radius: Theme.isGotham ? 0 : 12
-        color: Theme.isGotham ? Theme.surfaceActive : Theme.surface1
-        border.width: Theme.isGotham ? 0 : 1
-        border.color: Theme.accent
+        height: parent.height
+        spacing: Theme.isGotham ? 0 : 4
 
         Rectangle {
-            visible: Theme.isGotham
-            anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
-            width: 1
-            color: Theme.borderSubtle
+            visible: FocusState.running
+            Layout.fillHeight: Theme.isGotham
+            implicitWidth: focusPinTxt.implicitWidth + (Theme.isGotham ? 12 : 14)
+            implicitHeight: Theme.isGotham ? parent.height : 24
+            radius: Theme.isGotham ? 0 : 12
+            color: Theme.isGotham ? Theme.surfaceActive : Theme.surface1
+            border.width: Theme.isGotham ? 0 : 1
+            border.color: Theme.accent
+
+            Rectangle {
+                visible: Theme.isGotham
+                anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+                width: 1
+                color: Theme.borderSubtle
+            }
+
+            Rectangle {
+                visible: Theme.isGotham
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                height: 2
+                color: Theme.accent
+            }
+
+            Text {
+                id: focusPinTxt
+                anchors.centerIn: parent
+                text: "󰔟 " + FocusState.displayText
+                color: Theme.accent
+                font.family: Theme.fontMono
+                font.pixelSize: Theme.fontSizeXS
+                font.bold: true
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: FocusState.toggle()
+            }
         }
 
         Rectangle {
-            visible: Theme.isGotham
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-            height: 2
-            color: Theme.accent
-        }
+            visible: SettingsState.keepAwake
+            Layout.fillHeight: Theme.isGotham
+            implicitWidth: Theme.isGotham ? 30 : 24
+            implicitHeight: Theme.isGotham ? parent.height : 24
+            radius: Theme.isGotham ? 0 : 12
+            color: Theme.isGotham ? Theme.surfaceActive : Theme.surface1
+            border.width: Theme.isGotham ? 0 : 1
+            border.color: Theme.accent
 
-        Text {
-            anchors.centerIn: parent
-            text: "󰅶"
-            color: Theme.accent
-            font.family: Theme.fontMono
-            font.pixelSize: Theme.isGotham ? Theme.fontSizeNormal : 12
-        }
+            Rectangle {
+                visible: Theme.isGotham
+                anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+                width: 1
+                color: Theme.borderSubtle
+            }
 
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: SettingsState.toggleKeepAwake()
+            Rectangle {
+                visible: Theme.isGotham
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                height: 2
+                color: Theme.accent
+            }
+
+            Text {
+                anchors.centerIn: parent
+                text: "󰅶"
+                color: Theme.accent
+                font.family: Theme.fontMono
+                font.pixelSize: Theme.isGotham ? Theme.fontSizeNormal : 12
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: SettingsState.toggleKeepAwake()
+            }
         }
     }
 
@@ -164,6 +219,26 @@ Item {
 
             Rectangle {
                 visible: Theme.isGotham
+                Layout.fillHeight: true
+                Layout.preferredWidth: 1
+                color: Theme.borderSubtle
+            }
+
+            // Canli ipucu etiketi (hangi ikonun uzerindeysen adini gosterir)
+            Text {
+                visible: root.hoveredLabel.length > 0
+                text: root.hoveredLabel
+                color: Theme.accent
+                font.family: Theme.fontMono
+                font.pixelSize: Theme.fontSizeXS
+                font.bold: true
+                Layout.leftMargin: Theme.isGotham ? 8 : 6
+                Layout.rightMargin: Theme.isGotham ? 8 : 4
+                Layout.alignment: Qt.AlignVCenter
+            }
+
+            Rectangle {
+                visible: Theme.isGotham && root.hoveredLabel.length > 0
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
                 color: Theme.borderSubtle

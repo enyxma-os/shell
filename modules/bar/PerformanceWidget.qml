@@ -69,9 +69,7 @@ EnyxmaPill {
 
         Text {
             Layout.alignment: Qt.AlignVCenter
-            text: root.isHovered
-                ? (PerformanceState.memUsedGiB.toFixed(1) + "/" + PerformanceState.memTotalGiB.toFixed(0) + "G")
-                : (PerformanceState.memPercent + "%")
+            text: PerformanceState.memPercent + "%"
             color: Theme.textPrimary
             font.family: Theme.fontMono
             font.pixelSize: Theme.fontSizeSmall
