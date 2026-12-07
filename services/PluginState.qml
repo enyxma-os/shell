@@ -115,6 +115,7 @@ Singleton {
                                 id: pid,
                                 name: String(d.name || d.id),
                                 description: String(d.description || "Yerel Enyxma eklentisi"),
+                                descriptionEn: String(d.descriptionEn || "Local Enyxma plugin"),
                                 slot: String(d.slot || "bar"),
                                 entryPath: dir + "/" + cleanEntry,
                                 defaultEnabled: defOn

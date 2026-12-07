@@ -1726,7 +1726,7 @@ Item {
                                     Column {
                                         Layout.fillWidth: true; spacing: 2
                                         Text { width: parent.width; text: lpRow.modelData.name; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true; elide: Text.ElideRight }
-                                        Text { width: parent.width; text: lpRow.modelData.description; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; elide: Text.ElideRight }
+                                        Text { width: parent.width; text: (I18n.isEn && lpRow.modelData.descriptionEn) ? lpRow.modelData.descriptionEn : lpRow.modelData.description; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; elide: Text.ElideRight }
                                     }
                                     DynamicSwitch { checked: lpRow.isOn }
                                 }
