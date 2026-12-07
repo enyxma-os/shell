@@ -7,9 +7,9 @@ import "."
 Singleton {
     id: root
 
-    // Ayarlar
-    property bool use24h: true
-    property bool showSeconds: false
+    // Ayarlar (SettingsState ile kalici senkron)
+    property bool use24h: SettingsState.clock24h
+    property bool showSeconds: SettingsState.showClockSeconds
     property bool isPanelOpen: false
     property bool isMenuOpen: false
 

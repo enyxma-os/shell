@@ -64,7 +64,10 @@ Singleton {
     // ── Ust Cubuk Modulleri ──────────────────────────────────────────
     property bool showWorkspaces: true
     property bool showClock: true
+    property bool showClockSeconds: false
+    property bool clock24h: true
     property bool centerQuickShelf: true
+    property bool keepAwake: false
     property bool showSystemStats: true
     property bool showNetwork: false
     property bool showVolume: true
@@ -260,6 +263,8 @@ Singleton {
             naturalScroll: root.naturalScroll,
             showWorkspaces: root.showWorkspaces,
             showClock: root.showClock,
+            showClockSeconds: root.showClockSeconds,
+            clock24h: root.clock24h,
             centerQuickShelf: root.centerQuickShelf,
             showSystemStats: root.showSystemStats,
             showNetwork: root.showNetwork,
@@ -539,6 +544,21 @@ Singleton {
             if (root.idleEnabled) {
                 Quickshell.execDetached(["hypridle", "-c", root.configDir + "/hypridle.conf"])
             }
+        }
+    }
+
+    function toggleKeepAwake() {
+        root.keepAwake = !root.keepAwake
+        if (root.keepAwake) {
+            Quickshell.execDetached(["pkill", "-x", "hypridle"])
+            Quickshell.execDetached(["notify-send", "-a", "Enyxma", "-t", "2200",
+                I18n.t("Uyanık Mod Aktif", "Keep Awake Enabled"),
+                I18n.t("Ekran kilidi ve uyku duraklatıldı.", "Screen lock and sleep paused.")])
+        } else {
+            root.applyIdleSettings()
+            Quickshell.execDetached(["notify-send", "-a", "Enyxma", "-t", "2200",
+                I18n.t("Uyanık Mod Kapalı", "Keep Awake Disabled"),
+                I18n.t("Otomatik kilit ve uyku yeniden etkin.", "Auto lock and sleep resumed.")])
         }
     }
 
@@ -827,6 +847,8 @@ Singleton {
             if (typeof d.naturalScroll === "boolean") root.naturalScroll = d.naturalScroll
             if (typeof d.showWorkspaces === "boolean") root.showWorkspaces = d.showWorkspaces
             if (typeof d.showClock === "boolean") root.showClock = d.showClock
+            if (typeof d.showClockSeconds === "boolean") root.showClockSeconds = d.showClockSeconds
+            if (typeof d.clock24h === "boolean") root.clock24h = d.clock24h
             if (typeof d.centerQuickShelf === "boolean") root.centerQuickShelf = d.centerQuickShelf
             if (typeof d.showSystemStats === "boolean") root.showSystemStats = d.showSystemStats
             if (typeof d.showNetwork === "boolean") root.showNetwork = d.showNetwork

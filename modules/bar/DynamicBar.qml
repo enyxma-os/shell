@@ -17,12 +17,21 @@ Rectangle {
     border.color: Theme.borderSubtle
     border.width: Theme.borderWidth
 
-    // ── MERKEZ: Dinamik Saat ve Tarih Bileseni ──
+    // ── MERKEZ: Dinamik Saat ve Tarih Bileseni + Ortak Hizli Arac Rafi ──
     DynamicClockWidget {
         id: clockWidget
         visible: SettingsState.showClock
         anchors.centerIn: parent
-        z: 2
+        z: 3
+    }
+
+    CenterQuickShelf {
+        id: quickShelf
+        anchors.right: clockWidget.left
+        anchors.rightMargin: 6
+        anchors.verticalCenter: parent.verticalCenter
+        clockHovered: clockWidget.hovered
+        z: 3
     }
 
     // ── SOL KUME: Masaustu, Gorsel ve Medya Kumesi ──
@@ -58,16 +67,6 @@ Rectangle {
         DynamicWorkspaces {
             id: workspaces
             visible: SettingsState.showWorkspaces
-        }
-
-        // Duvar Kagidi Secici
-        WallpaperWidget {
-            id: wallpaperWidget
-        }
-
-        // Ekran Goruntusu ve Kayit Galerisi
-        MediaBrowserWidget {
-            id: mediaBrowserWidget
         }
 
         // Calan Medya

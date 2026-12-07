@@ -56,6 +56,7 @@ Rectangle {
             }
 
             Text {
+                visible: TimeState.showSeconds
                 text: ":" + TimeState.seconds
                 color: Theme.textMuted
                 font.family: Theme.fontMono

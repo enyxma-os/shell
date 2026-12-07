@@ -7,13 +7,11 @@ EnyxmaPill {
     id: root
 
     implicitHeight: 24
-    isActive: TimeState.isPanelOpen || TimeState.isMenuOpen
+    isActive: TimeState.isPanelOpen
+    readonly property bool hovered: mouseArea.containsMouse
 
-    // Sol Tik: Harmonik Bento Hub paneli
+    // Tek Tik: Takvim ve Hava Durumu Paneli
     onClicked: TimeState.togglePanel()
-
-    // Sag Tik: Hizli Format ve Ayar Menusu
-    onRightClicked: TimeState.toggleMenu()
 
     // Hava durumu mikro glifi
     Text {

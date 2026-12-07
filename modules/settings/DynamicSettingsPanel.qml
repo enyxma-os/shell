@@ -34,7 +34,9 @@ Item {
         var fixed = [
             { prop: "showWorkspaces",   orderKey: "", icon: "󰍹", label: I18n.t("Çalışma Alanları", "Workspaces"), desc: I18n.t("Aktif ve dolu masaüstü numaraları", "Active and occupied workspace indicators") },
             { prop: "showClock",        orderKey: "", icon: "󰥔", label: I18n.t("Saat ve Hava Durumu", "Clock & Weather"), desc: I18n.t("Tarih, saat ve canlı sıcaklık bilgisi", "Date, time, and live weather status") },
-            { prop: "centerQuickShelf", orderKey: "", icon: "󰏘", label: I18n.t("Merkez Hızlı Raf", "Center Quick Shelf"), desc: I18n.t("Saat üzerine gelince duvar kağıdı, galeri ve ayar ikonları açılır", "Reveal wallpaper, gallery, and settings icons on clock hover") }
+            { prop: "showClockSeconds", orderKey: "", icon: "󱎫", label: I18n.t("Saniye Göster", "Show Seconds"), desc: I18n.t("Üst bar saatinde saniye bilgisini gösterir", "Display seconds on the top bar clock") },
+            { prop: "clock24h",         orderKey: "", icon: "󰥔", label: I18n.t("24 Saat Biçimi", "24-Hour Clock"), desc: I18n.t("Kapalıysa 12 saatlik AM/PM biçimi kullanılır", "Uses 12-hour AM/PM format when disabled") },
+            { prop: "centerQuickShelf", orderKey: "", icon: "󰅶", label: I18n.t("Merkez Hızlı Raf", "Center Quick Shelf"), desc: I18n.t("Saat üzerine gelince uyanık tut, kayıt, SS, odak, duvar kağıdı ve galeri açılır", "Reveal awake, record, screenshot, focus, wallpaper, and gallery on clock hover") }
         ]
         var right = [
             { prop: "showSystemStats",   orderKey: "systemStats",   icon: "󰍛", label: I18n.t("Sistem Telemetri", "System Telemetry"), desc: I18n.t("CPU, bellek ve disk kullanım özeti", "CPU, memory, and disk usage summary") },

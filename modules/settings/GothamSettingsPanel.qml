@@ -34,7 +34,9 @@ Item {
         var fixed = [
             { prop: "showWorkspaces",   orderKey: "", icon: "󰍹", label: I18n.t("ÇALIŞMA ALANLARI", "WORKSPACES"), desc: I18n.t("Aktif ve dolu masaüstü numaraları", "Active and occupied workspace indicators") },
             { prop: "showClock",        orderKey: "", icon: "󰥔", label: I18n.t("SAAT VE HAVA DURUMU", "CLOCK & WEATHER"), desc: I18n.t("Tarih, saat ve canlı sıcaklık bilgisi", "Date, time, and live weather status") },
-            { prop: "centerQuickShelf", orderKey: "", icon: "󰏘", label: I18n.t("MERKEZ HIZLI RAF", "CENTER QUICK SHELF"), desc: I18n.t("Saat üzerine gelince duvar kağıdı, galeri ve ayar ikonları açılır", "Reveal wallpaper, gallery, and settings icons on clock hover") }
+            { prop: "showClockSeconds", orderKey: "", icon: "󱎫", label: I18n.t("SANİYE GÖSTER", "SHOW SECONDS"), desc: I18n.t("Üst bar saatinde saniye bilgisini gösterir", "Display seconds on the top bar clock") },
+            { prop: "clock24h",         orderKey: "", icon: "󰥔", label: I18n.t("24 SAAT BİÇİMİ", "24-HOUR CLOCK"), desc: I18n.t("Kapalıysa 12 saatlik AM/PM biçimi kullanılır", "Uses 12-hour AM/PM format when disabled") },
+            { prop: "centerQuickShelf", orderKey: "", icon: "󰅶", label: I18n.t("MERKEZ HIZLI RAF", "CENTER QUICK SHELF"), desc: I18n.t("Saat üzerine gelince uyanık tut, kayıt, SS, odak, duvar kağıdı ve galeri açılır", "Reveal awake, record, screenshot, focus, wallpaper, and gallery on clock hover") }
         ]
         var right = [
             { prop: "showSystemStats",   orderKey: "systemStats",   icon: "󰍛", label: I18n.t("SİSTEM TELEMETRİ", "SYSTEM TELEMETRY"), desc: I18n.t("CPU, bellek ve disk kullanım özeti", "CPU, memory, and disk usage summary") },

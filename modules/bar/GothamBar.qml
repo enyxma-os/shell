@@ -22,7 +22,7 @@ Rectangle {
         return v < 10 ? ("0" + v) : String(v)
     }
 
-    // Merkez: Iki Katmanli Taktiksel Kronometre + Hover Hizli Arac Rafi
+    // Merkez: Iki Katmanli Taktiksel Kronometre + Ortak Hover Hizli Arac Rafi
     GothamClockWidget {
         id: clockWidget
         visible: SettingsState.showClock
@@ -32,175 +32,13 @@ Rectangle {
         z: 3
     }
 
-    Timer {
-        id: shelfHideTimer
-        interval: 260
-        repeat: false
-        onTriggered: quickShelf.keepOpen = false
-    }
-
-    Rectangle {
+    CenterQuickShelf {
         id: quickShelf
-        property bool keepOpen: false
-        readonly property bool isHovered: clockWidget.hovered || wpMa.containsMouse || mbMa.containsMouse || cfgMa.containsMouse
-        readonly property bool isExpanded: SettingsState.centerQuickShelf && (
-            isHovered || keepOpen || WallpaperState.pickerVisible || MediaBrowserState.isOpen || SettingsState.isOpen
-        )
-
-        onIsHoveredChanged: {
-            if (isHovered) {
-                shelfHideTimer.stop()
-                keepOpen = true
-            } else {
-                shelfHideTimer.restart()
-            }
-        }
-
         anchors.right: clockWidget.left
         anchors.top: parent.top
         anchors.bottom: bottomLine.top
-        width: isExpanded ? shelfRow.implicitWidth : 0
-        opacity: isExpanded ? 1.0 : 0.0
-        visible: SettingsState.centerQuickShelf && (opacity > 0.01 || isExpanded)
-        clip: true
-        color: Theme.bgDark
+        clockHovered: clockWidget.hovered
         z: 3
-
-        Behavior on width {
-            enabled: !Theme.reduceMotion
-            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
-        }
-        Behavior on opacity {
-            enabled: !Theme.reduceMotion
-            NumberAnimation { duration: 150 }
-        }
-
-        RowLayout {
-            id: shelfRow
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            spacing: 0
-
-            Rectangle {
-                Layout.fillHeight: true
-                Layout.preferredWidth: 1
-                color: Theme.borderSubtle
-            }
-
-            // Duvar Kagidi ve Tema
-            Rectangle {
-                Layout.fillHeight: true
-                implicitWidth: 32
-                radius: 0
-                color: WallpaperState.pickerVisible ? Theme.surfaceActive : (wpMa.containsMouse ? Theme.surfaceHover : "transparent")
-
-                Rectangle {
-                    visible: WallpaperState.pickerVisible
-                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                    height: 2
-                    color: Theme.accent
-                }
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "󰏘"
-                    color: WallpaperState.pickerVisible ? Theme.accent : Theme.textPrimary
-                    font.family: Theme.fontMono
-                    font.pixelSize: Theme.fontSizeNormal
-                }
-
-                MouseArea {
-                    id: wpMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    acceptedButtons: Qt.LeftButton | Qt.RightButton
-                    onClicked: (mouse) => {
-                        if (mouse.button === Qt.RightButton) WallpaperState.cycleTheme()
-                        else WallpaperState.togglePicker()
-                    }
-                }
-            }
-
-            Rectangle {
-                Layout.fillHeight: true
-                Layout.preferredWidth: 1
-                color: Theme.borderSubtle
-            }
-
-            // Medya ve Ekran Alintisi Galerisi
-            Rectangle {
-                Layout.fillHeight: true
-                implicitWidth: 32
-                radius: 0
-                color: MediaBrowserState.isOpen ? Theme.surfaceActive : (mbMa.containsMouse ? Theme.surfaceHover : "transparent")
-
-                Rectangle {
-                    visible: MediaBrowserState.isOpen
-                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                    height: 2
-                    color: Theme.accent
-                }
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "󰋩"
-                    color: MediaBrowserState.isOpen ? Theme.accent : Theme.textPrimary
-                    font.family: Theme.fontMono
-                    font.pixelSize: Theme.fontSizeNormal
-                }
-
-                MouseArea {
-                    id: mbMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    acceptedButtons: Qt.LeftButton | Qt.RightButton
-                    onClicked: (mouse) => {
-                        if (mouse.button === Qt.RightButton) MediaBrowserState.toggle("videos")
-                        else MediaBrowserState.toggle("screenshots")
-                    }
-                }
-            }
-
-            Rectangle {
-                Layout.fillHeight: true
-                Layout.preferredWidth: 1
-                color: Theme.borderSubtle
-            }
-
-            // Enyxma Ayarlar (SUPER+I)
-            Rectangle {
-                Layout.fillHeight: true
-                implicitWidth: 32
-                radius: 0
-                color: SettingsState.isOpen ? Theme.surfaceActive : (cfgMa.containsMouse ? Theme.surfaceHover : "transparent")
-
-                Rectangle {
-                    visible: SettingsState.isOpen
-                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                    height: 2
-                    color: Theme.accent
-                }
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "󰒓"
-                    color: SettingsState.isOpen ? Theme.accent : Theme.textPrimary
-                    font.family: Theme.fontMono
-                    font.pixelSize: Theme.fontSizeNormal
-                }
-
-                MouseArea {
-                    id: cfgMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: SettingsState.toggle()
-                }
-            }
-        }
     }
 
     // Sol Kume: Komuta, Sektorler ve Gorsel Araclar
@@ -355,14 +193,13 @@ Rectangle {
             RowLayout {
                 id: perfRow
                 anchors.centerIn: parent
-                spacing: root.compactMode ? 4 : 6
+                spacing: 5
 
                 Text {
-                    text: root.compactMode ? "C" : "CPU"
+                    text: "󰍛"
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: Theme.fontSizeXS
-                    font.bold: true
+                    font.pixelSize: Theme.fontSizeSmall
                 }
 
                 Text {
@@ -374,11 +211,10 @@ Rectangle {
                 }
 
                 Text {
-                    text: root.compactMode ? "R" : "RAM"
+                    text: "󰘚"
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: Theme.fontSizeXS
-                    font.bold: true
+                    font.pixelSize: Theme.fontSizeSmall
                 }
 
                 Text {
@@ -393,11 +229,10 @@ Rectangle {
 
                 Text {
                     visible: !root.compactMode
-                    text: I18n.t("DİSK", "DISK")
+                    text: "󰋊"
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: Theme.fontSizeXS
-                    font.bold: true
+                    font.pixelSize: Theme.fontSizeSmall
                 }
 
                 Text {
@@ -523,11 +358,10 @@ Rectangle {
                 spacing: 4
 
                 Text {
-                    text: root.compactMode ? (AudioState.muted ? "󰖁" : "󰕾") : "VOL"
+                    text: AudioState.muted ? "󰖁" : (AudioState.volume > 0.66 ? "󰕾" : (AudioState.volume > 0.33 ? "󰖀" : "󰕿"))
                     color: AudioState.muted ? Theme.danger : (AudioState.isOpen ? Theme.accent : Theme.textSecondary)
                     font.family: Theme.fontMono
-                    font.pixelSize: Theme.fontSizeXS
-                    font.bold: true
+                    font.pixelSize: Theme.fontSizeSmall
                 }
 
                 Text {
@@ -584,17 +418,14 @@ Rectangle {
                 spacing: 4
 
                 Text {
-                    visible: !root.compactMode
-                    text: "SYS ·"
+                    text: SystemState.isBatteryPresent ? (SystemState.isCharging ? "󰂄" : "󰁹") : "󰚥"
                     color: SystemState.isControlCenterOpen ? Theme.accent : Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: Theme.fontSizeXS
-                    font.bold: true
+                    font.pixelSize: Theme.fontSizeSmall
                 }
 
                 Text {
-                    text: (SystemState.isBatteryPresent ? I18n.pct(SystemState.batteryPercent) : "AC")
-                        + (SystemState.isCharging ? " 󰂄" : "")
+                    text: SystemState.isBatteryPresent ? I18n.pct(SystemState.batteryPercent) : "AC"
                     color: SystemState.isControlCenterOpen ? Theme.accent : Theme.textPrimary
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeSmall
@@ -762,17 +593,7 @@ Rectangle {
                     text: "󰧑"
                     color: AIState.isOpen ? Theme.accent : Theme.textPrimary
                     font.family: Theme.fontMono
-                    font.pixelSize: Theme.fontSizeSmall
-                }
-
-                Text {
-                    visible: !root.compactMode
-                    text: "ORACLE"
-                    color: AIState.isOpen ? Theme.accent : Theme.textPrimary
-                    font.family: Theme.fontDisplay
-                    font.pixelSize: Theme.fontSizeXS
-                    font.bold: true
-                    font.letterSpacing: 1
+                    font.pixelSize: Theme.fontSizeNormal
                 }
             }
 
