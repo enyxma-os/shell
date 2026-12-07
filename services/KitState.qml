@@ -134,23 +134,43 @@ Singleton {
         var _l = I18n.lang
         var src = SettingsState.shortcuts || []
         var out = []
-        var hasKit = false
+        var seen = {}
         for (var i = 0; i < src.length; i++) {
             var item = src[i]
             var ks = String(item.keys || "")
-            if (ks.toUpperCase() === "SUPER + K") hasKit = true
+            var norm = ks.toUpperCase()
+            seen[norm] = true
             out.push({
                 keys: ks,
                 action: String(item.action || ""),
                 category: root.classifyShortcut(ks, item.action)
             })
         }
-        if (!hasKit) {
-            out.unshift({
-                keys: "SUPER + K",
-                action: I18n.t("Enyxma Kit (Kısayollar, Komutlar, Araçlar)", "Enyxma Kit (Shortcuts, Commands, Tools)"),
-                category: "shell"
-            })
+        // binds.lua icindeki dongu ve donanim tuslarini tamamla
+        var extras = [
+            { keys: "SUPER + K",                     action: I18n.t("Enyxma Kit — Kısayollar, Komutlar, Araçlar", "Enyxma Kit — Shortcuts, Commands, Tools"), category: "shell" },
+            { keys: "SUPER + 1..0",                  action: I18n.t("Çalışma alanı 1–10'a geç", "Switch to workspace 1–10"), category: "workspaces" },
+            { keys: "SUPER + SHIFT + 1..0",          action: I18n.t("Pencereyi çalışma alanı 1–10'a taşı", "Move window to workspace 1–10"), category: "workspaces" },
+            { keys: "SUPER + SCROLL",                action: I18n.t("Sonraki / önceki çalışma alanı", "Next / previous workspace"), category: "workspaces" },
+            { keys: "SUPER + , / .",                 action: I18n.t("Önceki / sonraki monitöre odaklan", "Focus previous / next monitor"), category: "workspaces" },
+            { keys: "SUPER + SHIFT + , / .",         action: I18n.t("Pencereyi diğer monitöre taşı", "Move window to adjacent monitor"), category: "workspaces" },
+            { keys: "SUPER + ARROWS",                action: I18n.t("Yöne göre pencere odağı", "Move window focus by direction"), category: "windows" },
+            { keys: "SUPER + SHIFT + ARROWS",        action: I18n.t("Pencereyi yöne taşı", "Move window in direction"), category: "windows" },
+            { keys: "SUPER + CTRL + ARROWS",         action: I18n.t("Pencerelerin yerini değiştir", "Swap windows by direction"), category: "windows" },
+            { keys: "SUPER + SHIFT + CTRL + ARROWS", action: I18n.t("Pencere boyutunu değiştir", "Resize active window"), category: "windows" },
+            { keys: "SUPER + LMB",                   action: I18n.t("Fare ile pencere sürükle", "Drag window with mouse"), category: "media" },
+            { keys: "SUPER + RMB",                   action: I18n.t("Fare ile pencere boyutlandır", "Resize window with mouse"), category: "media" },
+            { keys: "XF86AudioRaise / Lower",        action: I18n.t("Ses düzeyini artır / azalt", "Raise / lower volume"), category: "media" },
+            { keys: "XF86AudioMute",                 action: I18n.t("Sesi kapat / aç", "Mute / unmute audio"), category: "media" },
+            { keys: "XF86AudioMicMute",              action: I18n.t("Mikrofonu kapat / aç", "Mute / unmute microphone"), category: "media" },
+            { keys: "XF86MonBrightness",             action: I18n.t("Ekran parlaklığını artır / azalt", "Adjust screen brightness"), category: "media" },
+            { keys: "XF86AudioPlay / Next / Prev",   action: I18n.t("Medya oynat, duraklat, değiştir", "Media play, pause, next, previous"), category: "media" }
+        ]
+        for (var j = 0; j < extras.length; j++) {
+            var ex = extras[j]
+            if (!seen[ex.keys.toUpperCase()]) {
+                out.push(ex)
+            }
         }
         return out
     }

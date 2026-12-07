@@ -423,7 +423,8 @@ FocusScope {
                                 : (KitState.activeTab === "commands"
                                     ? I18n.t("Komut ara... (örn: nh, hyprctl, journalctl)", "Search commands... (e.g. nh, hyprctl, journalctl)")
                                     : I18n.t("Araçlar aktif — sekme değiştirmek için Ctrl+1..3", "Tools active — press Ctrl+1..3 to switch tabs"))
-                            color: Theme.textMuted
+                            color: Theme.textSecondary
+                            opacity: 0.72
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeNormal
                         }
@@ -1066,6 +1067,8 @@ FocusScope {
 
                                 RowLayout {
                                     Layout.fillWidth: true
+                                    Layout.bottomMargin: 4
+                                    spacing: 12
                                     Text {
                                         text: I18n.t("JSON BİÇİMLENDİRİCİ", "JSON FORMATTER")
                                         color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: 15; font.bold: true
@@ -1074,7 +1077,7 @@ FocusScope {
                                     Text {
                                         text: root.jsonStatus
                                         color: root.jsonValid ? Theme.success : Theme.danger
-                                        font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS
+                                        font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true
                                     }
                                 }
 
@@ -1171,6 +1174,20 @@ FocusScope {
                                         width: 96; height: 28; radius: Theme.radiusSmall; color: Theme.surface2; border.width: 1; border.color: Theme.borderFocus
                                         Text { anchors.centerIn: parent; text: I18n.t("ÇÖZ", "DECODE"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.runCodec(true) }
+                                    }
+                                    Rectangle {
+                                        width: 112; height: 28; radius: Theme.radiusSmall; color: Theme.surface2; border.width: 1; border.color: Theme.borderSubtle
+                                        Text { anchors.centerIn: parent; text: I18n.t("↑ GİRDİ YAP", "↑ USE INPUT"); color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
+                                        MouseArea {
+                                            anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                            onClicked: {
+                                                if (root.codecOutput !== "") {
+                                                    root.codecInput = root.codecOutput
+                                                    root.codecOutput = ""
+                                                    root.codecError = ""
+                                                }
+                                            }
+                                        }
                                     }
                                     Rectangle {
                                         width: 96; height: 28; radius: Theme.radiusSmall; color: Theme.surface2; border.width: 1; border.color: Theme.borderSubtle
