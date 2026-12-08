@@ -14,7 +14,7 @@ Singleton {
     id: root
 
     property bool isOpen: false
-    property string activeTab: "overview" // overview | appearance | bar | display | input | shortcuts | system
+    property string activeTab: "overview" // overview | appearance | bar | display | input | nixos | system
 
     readonly property string _sysLocale: String(Quickshell.env("LC_ALL") || Quickshell.env("LANG") || "en_US.UTF-8").toLowerCase()
     readonly property string defaultLanguage: _sysLocale.indexOf("tr") === 0 ? "tr" : "en"
@@ -128,7 +128,7 @@ Singleton {
 
     function setActiveTab(tab) {
         var t = String(tab || "")
-        if (["overview", "appearance", "bar", "display", "input", "shortcuts", "system"].indexOf(t) < 0) return
+        if (["overview", "appearance", "bar", "display", "input", "nixos", "system"].indexOf(t) < 0) return
         if (root.activeTab === t) return
         root.activeTab = t
         if (root._loaded) {
@@ -183,8 +183,8 @@ Singleton {
         { tab: "display",    title: "Display, VRR & Night Light",keywords: "resolution refresh rate hz scale monitor vrr adaptive sync night light hyprsunset kelvin" },
         { tab: "display",    title: "Auto Lock & Sleep",         keywords: "hypridle lock screen off suspend timeout power" },
         { tab: "input",      title: "Keyboard & Mouse",          keywords: "keyboard layout tr us de repeat rate delay mouse sensitivity scroll" },
-        { tab: "shortcuts",  title: "Keyboard Shortcuts",        keywords: "shortcuts keybinds binds super" },
-        { tab: "system",     title: "System, Language & Apps",   keywords: "language english turkish settings.json reset audio mixer bluetooth qr focus container notification timeout dnd terminal" }
+        { tab: "nixos",      title: "NixOS & Maintenance",       keywords: "nixos generation kernel nh switch boot rollback flake config settings.json reset kit" },
+        { tab: "system",     title: "System, Language & Apps",   keywords: "language english turkish audio mixer bluetooth qr focus container notification timeout dnd terminal" }
     ] : [
         { tab: "overview",   title: "Genel Bakış",               keywords: "sistem donanım cpu gpu ram disk özet ağ" },
         { tab: "appearance", title: "Tema — Dinamik / Gotham",   keywords: "tema matugen gotham brutalist görünüm renk" },
@@ -195,8 +195,8 @@ Singleton {
         { tab: "display",    title: "Ekran, VRR ve Gece Işığı",  keywords: "çözünürlük yenileme hızı hz ölçek scale monitör vrr adaptive sync gece ışığı hyprsunset kelvin" },
         { tab: "display",    title: "Otomatik Kilit ve Uyku",    keywords: "hypridle kilit ekran kapat uyku suspend timeout güç" },
         { tab: "input",      title: "Klavye ve Fare",            keywords: "klavye düzeni tr us de tekrar hızı gecikme fare hassasiyet kaydırma" },
-        { tab: "shortcuts",  title: "Klavye Kısayolları",        keywords: "kısayol tuş atama binds super" },
-        { tab: "system",     title: "Sistem, Dil ve Uygulamalar", keywords: "dil türkçe ingilizce settings.json sıfırla ses karıştırıcı bluetooth qr odak konteyner bildirim süresi dnd varsayılan terminal" }
+        { tab: "nixos",      title: "NixOS ve Bakım",            keywords: "nixos nesil kernel nh switch boot rollback flake ayar settings.json sıfırla kit" },
+        { tab: "system",     title: "Sistem, Dil ve Uygulamalar", keywords: "dil türkçe ingilizce ses karıştırıcı bluetooth qr odak konteyner bildirim süresi dnd varsayılan terminal" }
     ]
 
     // ── Kisayol Rehberi ──────────────────────────────────────────────
@@ -846,7 +846,7 @@ Singleton {
             if (!s) { root.save(); return }
             var d = JSON.parse(s)
             if (!d || typeof d !== "object") return
-            if (typeof d.activeTab === "string" && ["overview", "appearance", "bar", "display", "input", "shortcuts", "system"].indexOf(d.activeTab) >= 0) {
+            if (typeof d.activeTab === "string" && ["overview", "appearance", "bar", "display", "input", "nixos", "system"].indexOf(d.activeTab) >= 0) {
                 root.activeTab = d.activeTab
             }
             if (d.language === "en" || d.language === "tr") root.language = d.language

@@ -24,8 +24,8 @@ Item {
             { key: "bar",        icon: "󰕮", label: I18n.t("Üst Çubuk", "Top Bar"),             title: I18n.t("Üst Çubuk Modülleri", "Top Bar Modules"),          subtitle: I18n.t("Panelde görünecek bileşenleri canlı olarak yönetin", "Toggle top bar components live") },
             { key: "display",    icon: "󰍹", label: I18n.t("Ekran", "Display"),                title: I18n.t("Ekran ve Monitörler", "Display & Monitors"),       subtitle: I18n.t("Çözünürlük, yenileme hızı ve görüntü ölçeklendirme", "Resolution, refresh rate, and display scaling") },
             { key: "input",      icon: "󰌌", label: I18n.t("Klavye ve Fare", "Input"),         title: I18n.t("Klavye ve İşaretçi", "Keyboard & Pointer"),       subtitle: I18n.t("Klavye düzeni, tuş tekrar hızı ve fare hassasiyeti", "Keyboard layout, repeat rate, and pointer sensitivity") },
-            { key: "shortcuts",  icon: "󰘳", label: I18n.t("Kısayollar", "Shortcuts"),         title: I18n.t("Klavye Kısayolları", "Keyboard Shortcuts"),       subtitle: I18n.t("Aktif Hyprland tuş atamalarını arayın ve inceleyin", "Search and inspect active Hyprland keybindings") },
-            { key: "system",     icon: "󰒓", label: I18n.t("Sistem", "System"),                title: I18n.t("Sistem ve Modüller", "System & Modules"),         subtitle: I18n.t("Arayüz dili, kalıcı yapılandırma ve yerleşik eklentiler", "Interface language, persistent config, and built-in modules") }
+            { key: "nixos",      icon: "󱄅", label: "NixOS",                                   title: I18n.t("NixOS ve Bakım", "NixOS & Maintenance"),            subtitle: I18n.t("Sistem kimliği, nesil komutları ve kalıcı yapılandırma", "System identity, generation commands, and persistent config") },
+            { key: "system",     icon: "󰒓", label: I18n.t("Sistem", "System"),                title: I18n.t("Sistem ve Modüller", "System & Modules"),         subtitle: I18n.t("Arayüz dili, yerleşik eklentiler ve varsayılan uygulamalar", "Interface language, built-in modules, and default apps") }
         ]
     }
 
@@ -796,7 +796,7 @@ Item {
                                 model: [
                                     { tab: "appearance", icon: "󰏘", label: "Tema ve Stil" },
                                     { tab: "display",    icon: "󰍹", label: I18n.t("Ekran Ayarları", "Display Settings") },
-                                    { tab: "shortcuts",  icon: "󰘳", label: I18n.t("Kısayollar", "Shortcuts") }
+                                    { tab: "nixos",      icon: "󱄅", label: "NixOS" }
                                 ]
                                 delegate: Rectangle {
                                     id: qBtn
@@ -1493,93 +1493,18 @@ Item {
                     }
                 }
 
-                // ── SEKME 6: KISAYOLLAR ──────────────────────────────────────
-                Item {
-                    anchors.fill: parent
-                    visible: SettingsState.activeTab === "shortcuts"
-
-                    Rectangle {
-                        id: searchBox
-                        anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
-                        height: 36; radius: Theme.radiusButton; color: Theme.surface1
-                        border.color: searchInp.activeFocus ? Theme.borderFocus : Theme.borderSubtle; border.width: 1
-
-                        RowLayout {
-                            anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 10; spacing: 8
-                            Text { text: "󰍉"; color: searchInp.activeFocus ? Theme.accent : Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 14 }
-                            TextInput {
-                                id: searchInp; Layout.fillWidth: true; Layout.fillHeight: true; verticalAlignment: TextInput.AlignVCenter
-                                text: root.shortcutFilter; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; clip: true
-                                onTextChanged: root.shortcutFilter = text
-                                Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.t("Kısayol veya eylem ara...", "Search shortcuts or actions..."); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12; visible: parent.text.length === 0 }
-                            }
-                            Text {
-                                visible: root.shortcutFilter.length > 0; text: "✕"; color: Theme.textSecondary; font.pixelSize: 11
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: searchInp.text = "" }
-                            }
-                        }
-                    }
-
-                    ListView {
-                        anchors.top: searchBox.bottom; anchors.topMargin: 10; anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-                        clip: true; spacing: 4; boundsBehavior: Flickable.StopAtBounds
-                        model: root.filteredShortcuts
-
-                        delegate: Rectangle {
-                            id: scRow
-                            required property var modelData
-                            width: ListView.view.width; height: 36; radius: Theme.radiusButton; color: Theme.surface1; border.color: Theme.borderSubtle; border.width: 1
-
-                            RowLayout {
-                                anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12; spacing: 10
-                                Text { text: scRow.modelData.action; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; elide: Text.ElideRight; Layout.fillWidth: true }
-                                Rectangle {
-                                    implicitWidth: keyText.implicitWidth + 14; implicitHeight: 22; radius: Theme.radiusSmall; color: Theme.surfaceActive; border.color: Theme.borderSubtle; border.width: 1
-                                    Text { id: keyText; anchors.centerIn: parent; text: scRow.modelData.keys; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true }
-                                }
-                            }
-                        }
-
-                        Text { anchors.centerIn: parent; visible: root.filteredShortcuts.length === 0; text: I18n.t("Eşleşen kısayol bulunamadı", "No matching shortcuts found"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                    }
-                }
-
-                // ── SEKME 7: SISTEM ──────────────────────────────────────────
+                // ── SEKME 6: NIXOS VE BAKIM ──────────────────────────────────
                 Flickable {
                     anchors.fill: parent
-                    visible: SettingsState.activeTab === "system"
-                    contentHeight: systemCol.height
+                    visible: SettingsState.activeTab === "nixos"
+                    contentHeight: nixosCol.height
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
 
                     Column {
-                        id: systemCol
+                        id: nixosCol
                         width: parent.width
                         spacing: 12
-
-                        Text { text: I18n.t("Arayüz Dili", "Interface Language"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true }
-
-                        RowLayout {
-                            width: parent.width; spacing: 8
-                            Repeater {
-                                model: [
-                                    { code: "tr", label: "Türkçe" },
-                                    { code: "en", label: "English" }
-                                ]
-                                delegate: Rectangle {
-                                    id: langChip
-                                    required property var modelData
-                                    readonly property bool active: SettingsState.language === modelData.code
-                                    Layout.fillWidth: true; implicitHeight: 34; radius: Theme.radiusButton
-                                    color: active ? Theme.surfaceActive : (langMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
-                                    border.color: active ? Theme.accent : Theme.borderSubtle; border.width: 1
-                                    Text { anchors.centerIn: parent; text: langChip.modelData.label; color: langChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: langChip.active }
-                                    MouseArea { id: langMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.setLanguage(langChip.modelData.code) }
-                                }
-                            }
-                        }
-
-                        Rectangle { width: parent.width; height: 1; color: Theme.borderSubtle }
 
                         RowLayout {
                             width: parent.width; spacing: 8
@@ -1655,7 +1580,7 @@ Item {
                             width: parent.width; height: 34; radius: Theme.radiusButton
                             color: kitBtnMa.containsMouse ? Theme.surfaceHover : Theme.surfaceActive
                             border.color: Theme.accent; border.width: 1
-                            Text { anchors.centerIn: parent; text: I18n.t("Enyxma Kit Aç — Tüm Komutlar ve Araçlar (SUPER + K)", "Open Enyxma Kit — All Commands & Tools (SUPER + K)"); color: Theme.accent; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true }
+                            Text { anchors.centerIn: parent; text: I18n.t("Enyxma Kit Aç — Kısayollar, Komutlar ve Araçlar (SUPER + K)", "Open Enyxma Kit — Shortcuts, Commands & Tools (SUPER + K)"); color: Theme.accent; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true }
                             MouseArea {
                                 id: kitBtnMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                 onClicked: { SettingsState.close(); KitState.open("commands") }
@@ -1687,6 +1612,43 @@ Item {
                                 color: resetMa.containsMouse ? Theme.surfaceHover : Theme.surface1; border.color: resetMa.containsMouse ? Theme.danger : Theme.borderSubtle; border.width: 1
                                 Text { anchors.centerIn: parent; text: I18n.t("Varsayılanlara Sıfırla", "Reset to Defaults"); color: resetMa.containsMouse ? Theme.danger : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: resetMa.containsMouse }
                                 MouseArea { id: resetMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.resetDefaults() }
+                            }
+                        }
+                    }
+                }
+
+                // ── SEKME 7: SISTEM ──────────────────────────────────────────
+                Flickable {
+                    anchors.fill: parent
+                    visible: SettingsState.activeTab === "system"
+                    contentHeight: systemCol.height
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    Column {
+                        id: systemCol
+                        width: parent.width
+                        spacing: 12
+
+                        Text { text: I18n.t("Arayüz Dili", "Interface Language"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true }
+
+                        RowLayout {
+                            width: parent.width; spacing: 8
+                            Repeater {
+                                model: [
+                                    { code: "tr", label: "Türkçe" },
+                                    { code: "en", label: "English" }
+                                ]
+                                delegate: Rectangle {
+                                    id: langChip
+                                    required property var modelData
+                                    readonly property bool active: SettingsState.language === modelData.code
+                                    Layout.fillWidth: true; implicitHeight: 34; radius: Theme.radiusButton
+                                    color: active ? Theme.surfaceActive : (langMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
+                                    border.color: active ? Theme.accent : Theme.borderSubtle; border.width: 1
+                                    Text { anchors.centerIn: parent; text: langChip.modelData.label; color: langChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: langChip.active }
+                                    MouseArea { id: langMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.setLanguage(langChip.modelData.code) }
+                                }
                             }
                         }
 
