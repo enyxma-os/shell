@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import "../../services"
 
 /**
@@ -10,9 +11,14 @@ Item {
     property var wallpapers: []
     property int selectedIndex: 0
     property string filterText: ""
+    property bool onlyFavorites: false
+    property bool showPalettes: false
 
     signal selectIndexRequested(int idx)
     signal applyRequested()
+    signal toggleFavoritesRequested()
+    signal togglePalettesRequested()
+    signal randomRequested()
     signal refocusRequested()
 
     readonly property int focusedW: 460
@@ -88,16 +94,121 @@ Item {
                     font.letterSpacing: 1
                 }
 
-                MouseArea {
-                    id: presetMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (WallpaperState.currentTheme !== modelData.id) {
-                            WallpaperState.setThemePreset(modelData.id)
+                    MouseArea {
+                        id: presetMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (WallpaperState.currentTheme !== modelData.id) {
+                                WallpaperState.setThemePreset(modelData.id)
+                            }
+                            stage.refocusRequested()
                         }
-                        stage.refocusRequested()
+                    }
+                }
+            }
+        }
+
+        // Favori filtresi
+        Rectangle {
+            height: 28; width: 32; radius: Theme.radiusButton
+            color: stage.onlyFavorites ? Theme.accent : (dynFavMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
+            border.width: Theme.borderWidth; border.color: stage.onlyFavorites ? Theme.accent : Theme.borderSubtle
+            Text { anchors.centerIn: parent; text: stage.onlyFavorites ? "★" : "☆"; color: stage.onlyFavorites ? Theme.accentOn : Theme.textPrimary; font.pixelSize: 13 }
+            MouseArea { id: dynFavMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: stage.toggleFavoritesRequested() }
+        }
+
+        // Rastgele
+        Rectangle {
+            height: 28; width: 32; radius: Theme.radiusButton
+            color: dynRndMa.containsMouse ? Theme.surfaceHover : Theme.surface1
+            border.width: Theme.borderWidth; border.color: Theme.borderSubtle
+            Text { anchors.centerIn: parent; text: "󰒟"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 13 }
+            MouseArea { id: dynRndMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: stage.randomRequested() }
+        }
+
+        // Paletler
+        Rectangle {
+            height: 28; width: dynPalTxt.implicitWidth + 20; radius: Theme.radiusButton
+            color: stage.showPalettes ? Theme.accent : (dynPalMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
+            border.width: Theme.borderWidth; border.color: stage.showPalettes ? Theme.accent : Theme.borderSubtle
+            Text { id: dynPalTxt; anchors.centerIn: parent; text: I18n.t("PALETLER", "PALETTES"); color: stage.showPalettes ? Theme.accentOn : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeSmall; font.bold: true }
+            MouseArea { id: dynPalMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: stage.togglePalettesRequested() }
+        }
+    }
+
+    // Dynamic Renk Paletleri Paneli (showPalettes aktifken)
+    Rectangle {
+        visible: stage.showPalettes
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: -20
+        width: Math.min(parent.width - 120, 880)
+        height: 260
+        radius: Theme.radiusPanel
+        color: Theme.bgPanel
+        border.width: 1
+        border.color: Theme.borderSubtle
+
+        GridLayout {
+            anchors.fill: parent
+            anchors.margins: 16
+            columns: 4
+            columnSpacing: 10
+            rowSpacing: 10
+
+            Repeater {
+                model: WallpaperState.dynamicPalettes
+                delegate: Rectangle {
+                    required property var modelData
+                    readonly property bool active: WallpaperState.activePaletteId === modelData.id
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    radius: Theme.radiusWidget
+                    color: Theme.surface1
+                    border.width: active ? 2 : 1
+                    border.color: active ? Theme.accent : (dpMa.containsMouse ? Theme.borderFocus : Theme.borderSubtle)
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 8
+                        spacing: 6
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            spacing: 0
+                            Repeater {
+                                model: modelData.swatches
+                                delegate: Rectangle {
+                                    required property string modelData
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+                                    color: modelData
+                                }
+                            }
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: modelData.name
+                            color: active ? Theme.accent : Theme.textPrimary
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 11
+                            font.bold: active
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    MouseArea {
+                        id: dpMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            WallpaperState.applyDynamicPalette(modelData.id, modelData.seed)
+                            stage.refocusRequested()
+                        }
                     }
                 }
             }
@@ -107,6 +218,7 @@ Item {
     // Ust Bilgi Satiri
     Item {
         id: headerRow
+        visible: !stage.showPalettes
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: carouselArea.top
         anchors.bottomMargin: 24
@@ -137,6 +249,7 @@ Item {
     // Tanzaku Kartlar Alani
     Item {
         id: carouselArea
+        visible: !stage.showPalettes
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -20
         width: parent.width
@@ -321,7 +434,7 @@ Item {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: I18n.t("← →  kaydır     Enter  uygula     T  tema değiştir     Esc  kapat     yazarak filtrele", "← →  scroll     Enter  apply     T  switch theme     Esc  close     type to filter")
+            text: I18n.t("← →  kaydır   ·   Enter  uygula   ·   F  favori   ·   R  rastgele   ·   P  palet   ·   T  tema   ·   Esc  kapat", "← →  scroll   ·   Enter  apply   ·   F  favorite   ·   R  random   ·   P  palette   ·   T  theme   ·   Esc  close")
             color: Theme.textMuted
             font.family: Theme.fontMono
             font.pixelSize: Theme.fontSizeSmall

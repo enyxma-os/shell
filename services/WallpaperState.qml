@@ -25,6 +25,8 @@ Singleton {
     property string currentTheme: "dynamic"
     property string gothamTone: "amber"
     property var themeWallpapers: ({})
+    property var favoriteWallpapers: []
+    property string activePaletteId: "auto"
     property real dimLevel: 0.0
     property bool pickerVisible: false
     property var wallpapers: []
@@ -45,6 +47,68 @@ Singleton {
     readonly property string themeApplyBin: root.shellDir + "/enyxma-theme-apply"
     readonly property string defaultWallpaper: "file://" + root.shellDir + "/assets/wallpapers/enyxma-obsidian-monolith.jpg"
     readonly property string defaultGothamWallpaper: "file://" + root.shellDir + "/assets/wallpapers/gotham/gotham-dark-city.png"
+
+    readonly property var gothamPalettes: [
+        { id: "amber",   name: "Gotham Amber",   swatches: ["#0A0D12", "#141923", "#F59E0B", "#FBBF24", "#E2E8F0"] },
+        { id: "crimson", name: "Gotham Crimson", swatches: ["#0A0B0F", "#171219", "#EF4444", "#F87171", "#F1F5F9"] },
+        { id: "arkham",  name: "Gotham Arkham",  swatches: ["#090D11", "#111A22", "#38BDF8", "#7DD3FC", "#E2E8F0"] }
+    ]
+
+    readonly property var dynamicPalettes: [
+        { id: "auto",       name: "Auto (Wallpaper)", seed: "",        swatches: ["#0B0F17", "#1E293B", "#38BDF8", "#818CF8", "#F2F4F8"] },
+        { id: "catppuccin", name: "Catppuccin Mocha", seed: "#CBA6F7", swatches: ["#1E1E2E", "#313244", "#CBA6F7", "#89B4FA", "#CDD6F4"] },
+        { id: "tokyonight", name: "Tokyo Night",      seed: "#7AA2F7", swatches: ["#1A1B26", "#24283B", "#7AA2F7", "#BB9AF7", "#C0CAF5"] },
+        { id: "gruvbox",    name: "Gruvbox Dark",     seed: "#FABD2F", swatches: ["#282828", "#3C3836", "#FABD2F", "#FE8019", "#EBDBB2"] },
+        { id: "dracula",    name: "Dracula",          seed: "#BD93F9", swatches: ["#282A36", "#44475A", "#BD93F9", "#FF79C6", "#F8F8F2"] },
+        { id: "nord",       name: "Nord",             seed: "#88C0D0", swatches: ["#2E3440", "#3B4252", "#88C0D0", "#81A1C1", "#ECEFF4"] },
+        { id: "kanagawa",   name: "Kanagawa Wave",    seed: "#7E9CD8", swatches: ["#1F1F28", "#2A2A37", "#7E9CD8", "#957FB8", "#DCD7BA"] }
+    ]
+
+    function isFavorite(path) {
+        if (!path) return false
+        var norm = root.normalizeWallpaperUrl(String(path))
+        return (root.favoriteWallpapers || []).indexOf(norm) >= 0
+    }
+
+    function toggleFavorite(path) {
+        if (!path) return
+        var norm = root.normalizeWallpaperUrl(String(path))
+        var next = (root.favoriteWallpapers || []).slice()
+        var idx = next.indexOf(norm)
+        if (idx >= 0) next.splice(idx, 1)
+        else next.push(norm)
+        root.favoriteWallpapers = next
+        root.saveState()
+    }
+
+    function randomWallpaper() {
+        var list = root.wallpapers || []
+        if (list.length === 0) return
+        var pool = []
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].filePath !== root.currentWallpaper) pool.push(list[i])
+        }
+        if (pool.length === 0) pool = list
+        var pick = pool[Math.floor(Math.random() * pool.length)]
+        if (pick && pick.filePath) {
+            root.setWallpaper(pick.filePath)
+        }
+    }
+
+    function applyDynamicPalette(paletteId, seedHex) {
+        root.activePaletteId = paletteId || "auto"
+        root.saveState()
+        if (root.currentTheme !== "dynamic") {
+            root.setThemePreset("dynamic")
+        }
+        if (!seedHex || seedHex === "") {
+            if (root.currentWallpaper) {
+                root.generateThemeFromImage(String(root.currentWallpaper).replace(/^file:\/\//, ""))
+            }
+        } else {
+            root.generateThemeFromColor(seedHex)
+        }
+    }
 
     function togglePicker() {
         if (pickerVisible) { pickerVisible = false; return }
@@ -251,6 +315,17 @@ Singleton {
                     }
                     root.themeWallpapers = normMap
                 }
+                if (data && typeof data === "object" && Array.isArray(data.favoriteWallpapers)) {
+                    var favs = []
+                    for (var f = 0; f < data.favoriteWallpapers.length; f++) {
+                        var fv = String(data.favoriteWallpapers[f] || "").trim()
+                        if (fv.length > 0) favs.push(root.normalizeWallpaperUrl(fv))
+                    }
+                    root.favoriteWallpapers = favs
+                }
+                if (data && typeof data === "object" && typeof data.activePaletteId === "string" && data.activePaletteId.length > 0) {
+                    root.activePaletteId = data.activePaletteId
+                }
             }
         } catch (e) {
             console.warn("WallpaperState: Durum yüklenemedi:", e)
@@ -277,7 +352,9 @@ Singleton {
                 wallpaper: root.currentWallpaper,
                 theme: root.currentTheme,
                 gothamTone: root.gothamTone,
-                themeWallpapers: root.themeWallpapers
+                themeWallpapers: root.themeWallpapers,
+                favoriteWallpapers: root.favoriteWallpapers,
+                activePaletteId: root.activePaletteId
             }, null, 2))
         } catch (e) {
             console.warn("WallpaperState: Durum kaydedilemedi:", e)
@@ -350,6 +427,7 @@ Singleton {
         function color(hex: string): void { root.generateThemeFromColor(hex) }
         function preset(name: string): void { root.setThemePreset(name) }
         function cycle(): void { root.cycleTheme() }
+        function random(): void { root.randomWallpaper() }
         function refresh(): void { root.scanWallpapers() }
     }
 

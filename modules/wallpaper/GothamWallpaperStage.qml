@@ -14,10 +14,15 @@ Item {
     property var wallpapers: []
     property int selectedIndex: 0
     property string filterText: ""
+    property bool onlyFavorites: false
+    property bool showPalettes: false
 
     signal selectIndexRequested(int idx)
     signal moveRequested(int delta)
     signal applyRequested()
+    signal toggleFavoritesRequested()
+    signal togglePalettesRequested()
+    signal randomRequested()
     signal refocusRequested()
 
     readonly property var currentEntry: (wallpapers.length > 0 && selectedIndex >= 0 && selectedIndex < wallpapers.length)
@@ -151,8 +156,86 @@ Item {
                     Layout.fillWidth: true
                 }
 
+                // Favoriler filtresi
+                Rectangle {
+                    implicitWidth: 28
+                    implicitHeight: 26
+                    radius: Theme.radiusButton
+                    color: stage.onlyFavorites ? Theme.accent : (favFilterMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
+                    border.width: 1
+                    border.color: stage.onlyFavorites ? Theme.accent : Theme.borderSubtle
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: stage.onlyFavorites ? "★" : "☆"
+                        color: stage.onlyFavorites ? Theme.accentOn : Theme.textPrimary
+                        font.pixelSize: 12
+                    }
+                    MouseArea {
+                        id: favFilterMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: stage.toggleFavoritesRequested()
+                    }
+                }
+
+                // Rastgele duvar kagidi
+                Rectangle {
+                    implicitWidth: 28
+                    implicitHeight: 26
+                    radius: Theme.radiusButton
+                    color: rndMa.containsMouse ? Theme.surfaceHover : Theme.surface1
+                    border.width: 1
+                    border.color: Theme.borderSubtle
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "󰒟"
+                        color: Theme.textPrimary
+                        font.family: Theme.fontMono
+                        font.pixelSize: 12
+                    }
+                    MouseArea {
+                        id: rndMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: stage.randomRequested()
+                    }
+                }
+
+                // Paletler gorunumu
+                Rectangle {
+                    implicitWidth: palBtnTxt.implicitWidth + 16
+                    implicitHeight: 26
+                    radius: Theme.radiusButton
+                    color: stage.showPalettes ? Theme.accent : (palBtnMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
+                    border.width: 1
+                    border.color: stage.showPalettes ? Theme.accent : Theme.borderSubtle
+
+                    Text {
+                        id: palBtnTxt
+                        anchors.centerIn: parent
+                        text: I18n.t("PALET", "PALETTES")
+                        color: stage.showPalettes ? Theme.accentOn : Theme.textPrimary
+                        font.family: Theme.fontMono
+                        font.pixelSize: 10
+                        font.bold: true
+                        font.letterSpacing: 1
+                    }
+                    MouseArea {
+                        id: palBtnMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: stage.togglePalettesRequested()
+                    }
+                }
+
                 // Indeks Sayaci
                 Rectangle {
+                    visible: !stage.showPalettes
                     implicitWidth: counterTxt.implicitWidth + 16
                     implicitHeight: 26
                     radius: Theme.radiusButton
@@ -172,8 +255,107 @@ Item {
                 }
             }
 
+            // 2A. Gotham Renk Paletleri Gorunumu (showPalettes aktifken)
+            Rectangle {
+                visible: stage.showPalettes
+                Layout.fillWidth: true
+                implicitHeight: 370
+                radius: 0
+                color: Theme.bgDark
+                border.width: 1
+                border.color: Theme.borderSubtle
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 18
+                    spacing: 14
+
+                    Text {
+                        text: I18n.t("GOTHAM RENK TONU PALETLERİ", "GOTHAM TONE PALETTES")
+                        color: Theme.textSecondary
+                        font.family: Theme.fontMono
+                        font.pixelSize: 11
+                        font.bold: true
+                        font.letterSpacing: 1.4
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        spacing: 12
+
+                        Repeater {
+                            model: WallpaperState.gothamPalettes
+                            delegate: Rectangle {
+                                required property var modelData
+                                readonly property bool active: WallpaperState.gothamTone === modelData.id
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                radius: 0
+                                color: Theme.surface1
+                                border.width: active ? 2 : 1
+                                border.color: active ? Theme.accent : (gpMa.containsMouse ? Theme.borderFocus : Theme.borderSubtle)
+
+                                ColumnLayout {
+                                    anchors.fill: parent
+                                    anchors.margins: 10
+                                    spacing: 10
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        Layout.fillHeight: true
+                                        spacing: 0
+                                        Repeater {
+                                            model: modelData.swatches
+                                            delegate: Rectangle {
+                                                required property string modelData
+                                                Layout.fillWidth: true
+                                                Layout.fillHeight: true
+                                                color: modelData
+                                            }
+                                        }
+                                    }
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        Text {
+                                            text: modelData.name.toUpperCase()
+                                            color: active ? Theme.accent : Theme.textPrimary
+                                            font.family: Theme.fontMono
+                                            font.pixelSize: 11
+                                            font.bold: true
+                                            Layout.fillWidth: true
+                                        }
+                                        Text {
+                                            visible: active
+                                            text: I18n.t("AKTİF", "ACTIVE")
+                                            color: Theme.accent
+                                            font.family: Theme.fontMono
+                                            font.pixelSize: 9
+                                            font.bold: true
+                                        }
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: gpMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        WallpaperState.setGothamTone(modelData.id)
+                                        stage.refocusRequested()
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // 2. Genis 16:9 Ana Onizleme Ekrani
             ColumnLayout {
+                visible: !stage.showPalettes
                 Layout.fillWidth: true
                 spacing: 0
 
@@ -224,6 +406,38 @@ Item {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         onClicked: stage.applyRequested()
+                    }
+
+                    // Sag ust favori yildiz dugmesi
+                    Rectangle {
+                        visible: stage.currentEntry !== null
+                        readonly property bool isFav: stage.currentEntry ? WallpaperState.isFavorite(stage.currentEntry.filePath) : false
+                        anchors.top: parent.top
+                        anchors.right: parent.right
+                        anchors.margins: 12
+                        width: 28
+                        height: 28
+                        radius: Theme.radiusSmall
+                        color: isFav ? Theme.accent : (starPreviewMa.containsMouse ? Theme.surfaceActive : Qt.rgba(0.05, 0.06, 0.09, 0.82))
+                        border.width: 1
+                        border.color: isFav ? Theme.accent : Theme.borderSubtle
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: parent.isFav ? "★" : "☆"
+                            color: parent.isFav ? Theme.accentOn : Theme.textPrimary
+                            font.pixelSize: 13
+                        }
+                        MouseArea {
+                            id: starPreviewMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (stage.currentEntry) WallpaperState.toggleFavorite(stage.currentEntry.filePath)
+                                stage.refocusRequested()
+                            }
+                        }
                     }
                 }
 
@@ -303,6 +517,7 @@ Item {
             // 3. Alt Yatay Indeks Film Seridi
             ListView {
                 id: filmstrip
+                visible: !stage.showPalettes
                 Layout.fillWidth: true
                 implicitHeight: 76
                 orientation: ListView.Horizontal
@@ -404,7 +619,7 @@ Item {
             // 4. Alt Teknik Kontrol Satiri
             Text {
                 Layout.alignment: Qt.AlignHCenter
-                text: I18n.t("← → SEÇ   ·   ↵ UYGULA   ·   T TEMA   ·   YAZARAK FİLTRELE   ·   ESC KAPAT", "← → SELECT   ·   ↵ APPLY   ·   T THEME   ·   TYPE TO FILTER   ·   ESC CLOSE")
+                text: I18n.t("← → SEÇ  ·  ↵ UYGULA  ·  F FAVORİ  ·  R RASTGELE  ·  P PALET  ·  T TEMA  ·  ESC KAPAT", "← → SELECT  ·  ↵ APPLY  ·  F FAVORITE  ·  R RANDOM  ·  P PALETTE  ·  T THEME  ·  ESC CLOSE")
                 color: Theme.textMuted
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeSmall

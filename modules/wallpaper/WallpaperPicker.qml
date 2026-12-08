@@ -44,20 +44,24 @@ PanelWindow {
 
     property string filterText: ""
     property int selectedIndex: 0
+    property bool onlyFavorites: false
+    property bool showPalettes: false
 
     // Filtrelenmis liste
     readonly property var filteredWallpapers: {
         var all = WallpaperState.wallpapers || []
+        var favs = WallpaperState.favoriteWallpapers || []
         var query = String(filterText || "").trim().toLowerCase()
-        if (!query) return all
         var res = []
         for (var i = 0; i < all.length; i++) {
             var item = all[i]
-            var l = String(item.label || "").toLowerCase()
-            var f = String(item.fileName || "").toLowerCase()
-            if (l.indexOf(query) !== -1 || f.indexOf(query) !== -1) {
-                res.push(item)
+            if (root.onlyFavorites && favs.indexOf(item.filePath) < 0) continue
+            if (query) {
+                var l = String(item.label || "").toLowerCase()
+                var f = String(item.fileName || "").toLowerCase()
+                if (l.indexOf(query) === -1 && f.indexOf(query) === -1) continue
             }
+            res.push(item)
         }
         return res
     }
@@ -104,6 +108,8 @@ PanelWindow {
         function onPickerVisibleChanged() {
             if (WallpaperState.pickerVisible) {
                 root.filterText = ""
+                root.onlyFavorites = false
+                root.showPalettes = false
                 syncSelectionToCurrent()
                 stageHost.forceActiveFocus()
             }
@@ -130,16 +136,20 @@ PanelWindow {
         }
     }
 
-    // Bos durum — Arama sonucu bulunamadiginda
+    // Bos durum — Arama veya favori sonucu bulunamadiginda
     Column {
         anchors.centerIn: parent
         spacing: 12
-        visible: root.filteredWallpapers.length === 0 && root.reveal > 0
+        visible: !root.showPalettes && root.filteredWallpapers.length === 0 && root.reveal > 0
         opacity: root.reveal
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: root.filterText ? (I18n.t("Eşleşen duvar kağıdı bulunamadı: \"", "No matching wallpaper found: \"") + root.filterText + "\"") : I18n.t("Kütüphanede duvar kağıdı bulunamadı", "No wallpapers found in library")
+            text: root.onlyFavorites
+                ? I18n.t("Henüz favori duvar kağıdı eklenmedi (F tuşuyla ekleyin)", "No favorite wallpapers yet (press F to star one)")
+                : (root.filterText
+                    ? (I18n.t("Eşleşen duvar kağıdı bulunamadı: \"", "No matching wallpaper found: \"") + root.filterText + "\"")
+                    : I18n.t("Kütüphanede duvar kağıdı bulunamadı", "No wallpapers found in library"))
             color: Theme.textSecondary
             font.family: Theme.fontMono
             font.pixelSize: Theme.fontSizeLarge
@@ -163,11 +173,13 @@ PanelWindow {
 
         Keys.onPressed: function(event) {
             if (event.key === Qt.Key_Escape) {
-                if (root.filterText.length > 0) root.filterText = ""
+                if (root.showPalettes) root.showPalettes = false
+                else if (root.filterText.length > 0) root.filterText = ""
+                else if (root.onlyFavorites) root.onlyFavorites = false
                 else WallpaperState.closePicker()
                 event.accepted = true
             } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                root.applySelected()
+                if (!root.showPalettes) root.applySelected()
                 event.accepted = true
             } else if (event.key === Qt.Key_Backspace) {
                 if (root.filterText.length > 0) {
@@ -176,15 +188,26 @@ PanelWindow {
                 event.accepted = true
             } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Backtab
                        || (event.key === Qt.Key_Tab && (event.modifiers & Qt.ShiftModifier))) {
-                root.moveSelection(-1)
+                if (!root.showPalettes) root.moveSelection(-1)
                 event.accepted = true
             } else if (event.key === Qt.Key_Right || event.key === Qt.Key_Tab) {
-                root.moveSelection(1)
+                if (!root.showPalettes) root.moveSelection(1)
                 event.accepted = true
             } else if (event.key === Qt.Key_T && root.filterText.length === 0 && !(event.modifiers & Qt.ControlModifier)) {
                 WallpaperState.cycleTheme()
                 event.accepted = true
-            } else if (event.text && event.text.length === 1 && event.text.charCodeAt(0) >= 32 && event.text.charCodeAt(0) !== 127) {
+            } else if (event.key === Qt.Key_P && root.filterText.length === 0 && !(event.modifiers & Qt.ControlModifier)) {
+                root.showPalettes = !root.showPalettes
+                event.accepted = true
+            } else if (event.key === Qt.Key_R && root.filterText.length === 0 && !(event.modifiers & Qt.ControlModifier)) {
+                WallpaperState.randomWallpaper()
+                event.accepted = true
+            } else if (event.key === Qt.Key_F && root.filterText.length === 0 && !(event.modifiers & Qt.ControlModifier)) {
+                if (!root.showPalettes && root.filteredWallpapers.length > 0 && root.selectedIndex < root.filteredWallpapers.length) {
+                    WallpaperState.toggleFavorite(root.filteredWallpapers[root.selectedIndex].filePath)
+                }
+                event.accepted = true
+            } else if (!root.showPalettes && event.text && event.text.length === 1 && event.text.charCodeAt(0) >= 32 && event.text.charCodeAt(0) !== 127) {
                 root.filterText += event.text
                 event.accepted = true
             }
@@ -194,7 +217,7 @@ PanelWindow {
             id: stageLoader
             anchors.fill: parent
             active: WallpaperState.pickerVisible || root.reveal > 0.0
-            visible: root.filteredWallpapers.length > 0
+            visible: root.showPalettes || root.filteredWallpapers.length > 0
             sourceComponent: Theme.isGotham ? gothamStageComponent : dynamicStageComponent
             onLoaded: {
                 if (WallpaperState.pickerVisible) {
@@ -210,8 +233,13 @@ PanelWindow {
                 wallpapers: root.filteredWallpapers
                 selectedIndex: root.selectedIndex
                 filterText: root.filterText
+                onlyFavorites: root.onlyFavorites
+                showPalettes: root.showPalettes
                 onSelectIndexRequested: (idx) => { root.selectedIndex = idx }
                 onApplyRequested: root.applySelected()
+                onToggleFavoritesRequested: { root.onlyFavorites = !root.onlyFavorites; root.showPalettes = false; stageHost.forceActiveFocus() }
+                onTogglePalettesRequested: { root.showPalettes = !root.showPalettes; stageHost.forceActiveFocus() }
+                onRandomRequested: { WallpaperState.randomWallpaper(); stageHost.forceActiveFocus() }
                 onRefocusRequested: stageHost.forceActiveFocus()
             }
         }
@@ -223,9 +251,14 @@ PanelWindow {
                 wallpapers: root.filteredWallpapers
                 selectedIndex: root.selectedIndex
                 filterText: root.filterText
+                onlyFavorites: root.onlyFavorites
+                showPalettes: root.showPalettes
                 onSelectIndexRequested: (idx) => { root.selectedIndex = idx }
                 onMoveRequested: (delta) => root.moveSelection(delta)
                 onApplyRequested: root.applySelected()
+                onToggleFavoritesRequested: { root.onlyFavorites = !root.onlyFavorites; root.showPalettes = false; stageHost.forceActiveFocus() }
+                onTogglePalettesRequested: { root.showPalettes = !root.showPalettes; stageHost.forceActiveFocus() }
+                onRandomRequested: { WallpaperState.randomWallpaper(); stageHost.forceActiveFocus() }
                 onRefocusRequested: stageHost.forceActiveFocus()
             }
         }
