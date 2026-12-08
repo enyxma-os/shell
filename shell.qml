@@ -246,4 +246,13 @@ ShellRoot {
             screen: modelData
         }
     }
+
+    // ── 24. Masaüstü Sağ Tık Menüsü (odaklı ekran) ────────────────────
+    Variants {
+        model: ScreenState.overlayScreens
+        DesktopContextMenu {
+            property var modelData
+            screen: modelData
+        }
+    }
 }

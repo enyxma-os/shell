@@ -61,6 +61,7 @@ Singleton {
         AIState?.close()
         SystemState?.closeControlCenter()
         SystemState?.closeSessionMenu()
+        SystemState?.closeDesktopMenu()
         NetworkState?.close()
         StorageState?.close()
         PerformanceState?.close()

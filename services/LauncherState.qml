@@ -240,9 +240,28 @@ Singleton {
         }
     }
 
+    function evaluateMathQuery(raw) {
+        var q = String(raw || "").trim()
+        if (q.length < 3 || q.length > 64) return null
+        if (!/^[0-9\s\+\-\*\/\(\)\.\,\%]+$/.test(q)) return null
+        if (!/[\+\-\*\/\%]/.test(q)) return null
+        var expr = q.replace(/,/g, ".")
+        try {
+            var val = Function("\"use strict\"; return (" + expr + ")")()
+            if (typeof val !== "number" || !isFinite(val)) return null
+            var formatted = Number.isInteger(val) ? String(val) : String(Number(val.toFixed(6)))
+            return { expr: q, result: formatted }
+        } catch (e) {
+            return null
+        }
+    }
+
     function activateItem(item) {
         if (!item) return
-        if (item.kind === "app") {
+        if (item.kind === "calc") {
+            Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | wl-copy", "_", String(item.result || "")])
+            close()
+        } else if (item.kind === "app") {
             launch(item.entry)
         } else if (item.kind === "action") {
             runSystemAction(item.id)
@@ -399,7 +418,7 @@ Singleton {
                 }
             })
         }
-        return filteredApps.map(entry => ({
+        var appItems = filteredApps.map(entry => ({
             kind: "app",
             id: entry.id || "",
             title: entry.name || "",
@@ -409,6 +428,21 @@ Singleton {
             badge: "↵",
             entry: entry
         }))
+        var calc = root.evaluateMathQuery(root.searchText)
+        if (calc) {
+            appItems.unshift({
+                kind: "calc",
+                id: "calc-result",
+                result: calc.result,
+                title: "= " + calc.result,
+                subtitle: calc.expr + "  ·  " + I18n.t("Panoya kopyalamak için Enter", "Press Enter to copy"),
+                iconName: "",
+                iconGlyph: "󰃬",
+                badge: I18n.t("HESAP", "CALC"),
+                entry: null
+            })
+        }
+        return appItems
     }
 
     IpcHandler {

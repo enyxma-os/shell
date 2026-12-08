@@ -196,4 +196,15 @@ PanelWindow {
             }
         }
     }
+
+    // Boş masaüstüne sağ tık — Enyxma hızlı bağlam menüsü
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.RightButton
+        onClicked: (mouse) => {
+            if (mouse.button === Qt.RightButton) {
+                SystemState.openDesktopMenu(mouse.x, mouse.y)
+            }
+        }
+    }
 }

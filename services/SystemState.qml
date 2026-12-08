@@ -132,6 +132,22 @@ Singleton {
         function close(): void { root.closeSessionMenu() }
     }
 
+    // ── Masaüstü Sağ Tık Menüsü ─────────────────────────────────────
+    property bool desktopMenuVisible: false
+    property real desktopMenuX: 0
+    property real desktopMenuY: 0
+
+    function openDesktopMenu(x, y) {
+        ScreenState.closeOverlays()
+        root.desktopMenuX = x
+        root.desktopMenuY = y
+        root.desktopMenuVisible = true
+    }
+
+    function closeDesktopMenu() {
+        root.desktopMenuVisible = false
+    }
+
     // ── Güç Profili (power-profiles-daemon) ────────────────────────
     property string powerProfile: "balanced"
     property bool powerProfileAvailable: false
