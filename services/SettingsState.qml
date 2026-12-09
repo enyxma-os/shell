@@ -42,13 +42,42 @@ Singleton {
     property bool hyprAutoHdr: false // false=cm_auto_hdr 0 (siyah ekran korumasi)
     property bool lowPowerMode: false
 
-    // ── Canli NixOS Sistem Kimligi ───────────────────────────────────
+    // ── Canli Sistem & NixOS Kimligi (Evrensel) ──────────────────────
+    property bool isNixos: true
+    property bool hasNh: true
     property string nixosVersion: "—"
     property string nixosKernel: "—"
     property string nixosGeneration: "—"
     property string nixosHost: "—"
-    property string nixosFlakePath: "/persist/nixos-config"
+    property string nixosFlakePath: "/etc/nixos"
     property string copyFeedback: ""
+
+    readonly property var maintenanceCommands: {
+        var _l = I18n.lang
+        var fp = root.nixosFlakePath || "/etc/nixos"
+        if (root.isNixos) {
+            if (root.hasNh) {
+                return [
+                    { label: I18n.t("Sistemi Uygula", "Switch System"), cmd: "nh os switch " + fp },
+                    { label: I18n.t("Sonraki Açılış İçin Derle", "Build for Boot"), cmd: "nh os boot " + fp },
+                    { label: I18n.t("Nesilleri Listele", "List Generations"), cmd: "nixos-rebuild list-generations" },
+                    { label: I18n.t("Eski Nesilleri Temizle", "Clean Generations"), cmd: "nh clean all --keep 5" }
+                ]
+            }
+            return [
+                { label: I18n.t("Sistemi Uygula", "Switch System"), cmd: "sudo nixos-rebuild switch --flake " + fp },
+                { label: I18n.t("Sonraki Açılış İçin Derle", "Build for Boot"), cmd: "sudo nixos-rebuild boot --flake " + fp },
+                { label: I18n.t("Nesilleri Listele", "List Generations"), cmd: "nixos-rebuild list-generations" },
+                { label: I18n.t("Eski Nesilleri Temizle", "Clean Generations"), cmd: "sudo nix-collect-garbage -d" }
+            ]
+        }
+        return [
+            { label: I18n.t("Kabuğu Yeniden Başlat", "Restart Desktop Shell"), cmd: "systemctl --user restart enyxma-shell.service" },
+            { label: I18n.t("Hyprland Yenile", "Reload Hyprland"), cmd: "hyprctl reload" },
+            { label: I18n.t("Son Açılış Hata Günlükleri", "Boot Error Logs"), cmd: "journalctl -p 3 -xb" },
+            { label: I18n.t("Disk Kullanımı", "Disk Usage"), cmd: "df -h /" }
+        ]
+    }
 
     // ── Ekran, Gece Isigi ve Monitorler ──────────────────────────────
     property var monitors: []
@@ -1065,23 +1094,33 @@ Singleton {
         running: false
         command: [
             "sh", "-c",
-            "ver=$(nixos-version 2>/dev/null | cut -d' ' -f1 || echo '-'); " +
+            "isnix=0; command -v nixos-version >/dev/null 2>&1 && isnix=1; " +
+            "hasnh=0; command -v nh >/dev/null 2>&1 && hasnh=1; " +
+            "if [ \"$isnix\" = 1 ]; then ver=$(nixos-version 2>/dev/null | cut -d' ' -f1 || echo '-'); " +
+            "else ver=$(sed -n 's/^PRETTY_NAME=\"\\(.*\\)\"/\\1/p' /etc/os-release 2>/dev/null | head -n1); [ -z \"$ver\" ] && ver='Linux'; fi; " +
             "ker=$(uname -r 2>/dev/null || echo '-'); " +
             "gen=$(readlink /nix/var/nix/profiles/system 2>/dev/null | sed -n 's/.*system-\\([0-9]*\\)-link/\\1/p'); " +
             "[ -z \"$gen\" ] && gen='-'; " +
             "hst=$(hostname 2>/dev/null || echo '-'); " +
-            "fp='/etc/nixos'; [ -d /persist/nixos-config ] && fp='/persist/nixos-config'; " +
-            "printf '%s|%s|%s|%s|%s\n' \"$ver\" \"$ker\" \"$gen\" \"$hst\" \"$fp\""
+            "fp=\"${NH_FLAKE:-${ENYXMA_FLAKE:-}}\"; " +
+            "if [ -z \"$fp\" ]; then " +
+            "  if [ -d /persist/nixos-config ]; then fp='/persist/nixos-config'; " +
+            "  elif [ -d \"$HOME/nixos-config\" ]; then fp=\"$HOME/nixos-config\"; " +
+            "  else fp='/etc/nixos'; fi; " +
+            "fi; " +
+            "printf '%s|%s|%s|%s|%s|%s|%s\n' \"$isnix\" \"$hasnh\" \"$ver\" \"$ker\" \"$gen\" \"$hst\" \"$fp\""
         ]
         stdout: StdioCollector {
             onStreamFinished: {
                 var parts = (this.text || "").trim().split("|")
-                if (parts.length >= 5) {
-                    root.nixosVersion = parts[0] || "—"
-                    root.nixosKernel = parts[1] || "—"
-                    root.nixosGeneration = parts[2] || "—"
-                    root.nixosHost = parts[3] || "—"
-                    root.nixosFlakePath = parts[4] || "/etc/nixos"
+                if (parts.length >= 7) {
+                    root.isNixos = parts[0] === "1"
+                    root.hasNh = parts[1] === "1"
+                    root.nixosVersion = parts[2] || "—"
+                    root.nixosKernel = parts[3] || "—"
+                    root.nixosGeneration = parts[4] || "—"
+                    root.nixosHost = parts[5] || "—"
+                    root.nixosFlakePath = parts[6] || "/etc/nixos"
                 }
             }
         }

@@ -819,9 +819,11 @@ Item {
                                         width: parent.width
                                         text: UpdateState.refreshing
                                             ? I18n.t("DENETLENİYOR...", "CHECKING...")
-                                            : (UpdateState.hasData
-                                                ? I18n.t(UpdateState.summaryTr, UpdateState.summaryEn)
-                                                : I18n.t("Henüz denetlenmedi · enyxma status", "Not checked yet · enyxma status"))
+                                            : (UpdateState.toolMissing
+                                                ? I18n.t("enyxma-update bu sistemde kurulu değil", "enyxma-update is not installed on this host")
+                                                : (UpdateState.hasData
+                                                    ? (I18n.t(UpdateState.summaryTr, UpdateState.summaryEn) + (UpdateState.staleNames !== "" ? (" · " + UpdateState.staleNames) : ""))
+                                                    : I18n.t("Henüz denetlenmedi · enyxma status", "Not checked yet · enyxma status")))
                                         color: Theme.textPrimary
                                         font.family: Theme.fontMono
                                         font.pixelSize: 11
@@ -834,15 +836,17 @@ Item {
                                     implicitWidth: gUpdBtnTxt.implicitWidth + 18
                                     implicitHeight: 28
                                     radius: 0
-                                    color: gUpdMa.containsMouse ? Theme.surfaceHover : Theme.surface2
-                                    border.color: gUpdMa.containsMouse ? Theme.accent : Theme.borderSubtle
+                                    color: UpdateState.justChecked ? Theme.surfaceActive : (gUpdMa.containsMouse ? Theme.surfaceHover : Theme.surface2)
+                                    border.color: UpdateState.justChecked ? Theme.success : (gUpdMa.containsMouse ? Theme.accent : Theme.borderSubtle)
                                     border.width: 1
 
                                     Text {
                                         id: gUpdBtnTxt
                                         anchors.centerIn: parent
-                                        text: UpdateState.refreshing ? "…" : I18n.t("DENETLE", "CHECK")
-                                        color: Theme.textPrimary
+                                        text: UpdateState.refreshing
+                                            ? "…"
+                                            : (UpdateState.justChecked ? I18n.t("✓ GÜNCEL", "✓ CHECKED") : I18n.t("DENETLE", "CHECK"))
+                                        color: UpdateState.justChecked ? Theme.success : Theme.textPrimary
                                         font.family: Theme.fontMono
                                         font.pixelSize: 10
                                         font.bold: true
@@ -1771,8 +1775,8 @@ Item {
                             width: parent.width; columns: 2; columnSpacing: 8; rowSpacing: 8
                             Repeater {
                                 model: [
-                                    { label: "NIXOS", value: SettingsState.nixosVersion },
-                                    { label: I18n.t("NESİL", "GENERATION"), value: "#" + SettingsState.nixosGeneration },
+                                    { label: SettingsState.isNixos ? "NIXOS" : I18n.t("SİSTEM", "OS"), value: SettingsState.nixosVersion },
+                                    { label: I18n.t("NESİL", "GENERATION"), value: SettingsState.isNixos ? ("#" + SettingsState.nixosGeneration) : "—" },
                                     { label: "KERNEL", value: SettingsState.nixosKernel },
                                     { label: "HOST", value: SettingsState.nixosHost }
                                 ]
@@ -1790,12 +1794,7 @@ Item {
                         }
 
                         Repeater {
-                            model: [
-                                { label: I18n.t("Sistemi Uygula", "Switch System"), cmd: "nh os switch " + SettingsState.nixosFlakePath },
-                                { label: I18n.t("Sonraki Açılış İçin Derle", "Build for Boot"), cmd: "nh os boot " + SettingsState.nixosFlakePath },
-                                { label: I18n.t("Nesilleri Listele", "List Generations"), cmd: "nixos-rebuild list-generations" },
-                                { label: I18n.t("Eski Nesilleri Temizle", "Clean Generations"), cmd: "nh clean all --keep 5" }
-                            ]
+                            model: SettingsState.maintenanceCommands
                             delegate: Rectangle {
                                 id: nixCmdRow
                                 required property var modelData

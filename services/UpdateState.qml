@@ -22,7 +22,10 @@ Singleton {
     property string checkedAt: ""
     property string summaryTr: ""
     property string summaryEn: ""
+    property string staleNames: ""
     property bool refreshing: false
+    property bool justChecked: false
+    property bool toolMissing: false
 
     function _parseStatus(raw) {
         try {
@@ -39,6 +42,15 @@ Singleton {
             root.checkedAt = typeof d.checkedAt === "string" ? d.checkedAt : ""
             root.summaryTr = typeof d.summaryTr === "string" ? d.summaryTr : ""
             root.summaryEn = typeof d.summaryEn === "string" ? d.summaryEn : ""
+            var names = []
+            if (Array.isArray(d.inputs)) {
+                for (var i = 0; i < d.inputs.length; i++) {
+                    if (d.inputs[i] && d.inputs[i].stale && d.inputs[i].name) {
+                        names.push(String(d.inputs[i].name))
+                    }
+                }
+            }
+            root.staleNames = names.slice(0, 3).join(", ")
             root.hasData = root.summaryTr !== "" || root.summaryEn !== ""
         } catch (e) {
             root.hasData = false
@@ -48,7 +60,15 @@ Singleton {
     function refresh() {
         if (root.refreshing) return
         root.refreshing = true
+        root.justChecked = false
+        root.toolMissing = false
         refreshProc.running = true
+    }
+
+    Timer {
+        id: checkedFeedbackTimer
+        interval: 2600
+        onTriggered: root.justChecked = false
     }
 
     Connections {
@@ -73,10 +93,16 @@ Singleton {
     Process {
         id: refreshProc
         running: false
-        command: ["enyxma-update", "status", "--quiet"]
-        onExited: {
+        command: ["sh", "-c", "command -v enyxma-update >/dev/null 2>&1 && enyxma-update status --quiet || exit 127"]
+        onExited: (code) => {
             root.refreshing = false
+            if (code === 127) {
+                root.toolMissing = true
+                return
+            }
             statusFile.reload()
+            root.justChecked = true
+            checkedFeedbackTimer.restart()
         }
     }
 }
