@@ -69,6 +69,11 @@ Rectangle {
             visible: SettingsState.showWorkspaces
         }
 
+        // Calan Medya (sabit konum — pencere adi degisse de kaymaz)
+        MediaWidget {
+            id: mediaWidget
+        }
+
         // Aktif Pencere Basligi
         Text {
             visible: SettingsState.showWindowTitle && HyprlandState.activeWindowTitle.length > 0
@@ -80,11 +85,6 @@ Rectangle {
             Layout.alignment: Qt.AlignVCenter
             Layout.leftMargin: Theme.spacingXS
             Layout.maximumWidth: 260
-        }
-
-        // Calan Medya
-        MediaWidget {
-            id: mediaWidget
         }
 
         // Kalan boslugu saga dogru it

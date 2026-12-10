@@ -77,45 +77,44 @@ EnyxmaPill {
             }
         }
 
-        // Canlı Mini Ritim Dalgaları
+        // Canlı Mini Ritim Dalgaları (sabit kutu — üst çubukta yatay/dikey kayma yapmaz)
         Item {
-            implicitWidth: waveRow.implicitWidth
+            implicitWidth: 10
             implicitHeight: 14
+            width: 10
+            height: 14
             Layout.alignment: Qt.AlignVCenter
 
-            Row {
-                id: waveRow
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 2
+            property int phase: 0
 
-                property real phase: 0.0
+            Timer {
+                interval: 120
+                repeat: true
+                running: MediaState.isPlaying
+                onTriggered: parent.phase = (parent.phase + 1) % 6
+            }
 
-                Timer {
-                    interval: 120
-                    repeat: true
-                    running: MediaState.isPlaying
-                    onTriggered: waveRow.phase = (waveRow.phase + 1) % 6
-                }
+            Repeater {
+                model: 3
+                delegate: Rectangle {
+                    required property int index
+                    x: index * 4
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 1
+                    width: 2
+                    radius: 1
+                    color: Theme.accent
+                    height: {
+                        if (!MediaState.isPlaying) return 3
+                        var p = (parent.phase + index * 2) % 6
+                        return [3, 8, 12, 6, 10, 5][p]
+                    }
 
-                Repeater {
-                    model: 3
-                    delegate: Rectangle {
-                        required property int index
-                        width: 2
-                        radius: 1
-                        color: Theme.accent
-                        height: {
-                            if (!MediaState.isPlaying) return 3
-                            var p = (waveRow.phase + index * 2) % 6
-                            return [3, 8, 12, 6, 10, 5][p]
-                        }
-
-                        Behavior on height {
-                            enabled: !Theme.reduceMotion
-                            NumberAnimation {
-                                duration: 110
-                                easing.type: Easing.OutQuad
-                            }
+                    Behavior on height {
+                        enabled: !Theme.reduceMotion
+                        NumberAnimation {
+                            duration: 110
+                            easing.type: Easing.OutQuad
                         }
                     }
                 }

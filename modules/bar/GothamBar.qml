@@ -126,7 +126,23 @@ Rectangle {
 
         // Dikey Izgara Ayirici
         Rectangle {
-            visible: SettingsState.showWorkspaces && ((SettingsState.showWindowTitle && HyprlandState.activeWindowTitle.length > 0) || MediaState.hasMedia)
+            visible: SettingsState.showWorkspaces && (MediaState.hasMedia || (SettingsState.showWindowTitle && HyprlandState.activeWindowTitle.length > 0))
+            Layout.fillHeight: true
+            Layout.preferredWidth: 1
+            color: Theme.borderSubtle
+        }
+
+        // Calan Medya Bileseni (sabit konum — pencere adi degisse de kaymaz)
+        MediaWidget {
+            id: mediaWidget
+            Layout.alignment: Qt.AlignVCenter
+            Layout.leftMargin: Theme.spacingSmall
+            Layout.rightMargin: Theme.spacingSmall
+        }
+
+        // Dikey Izgara Ayirici (Medya ile Pencere Basligi arasinda)
+        Rectangle {
+            visible: MediaState.hasMedia && SettingsState.showWindowTitle && HyprlandState.activeWindowTitle.length > 0
             Layout.fillHeight: true
             Layout.preferredWidth: 1
             color: Theme.borderSubtle
@@ -144,21 +160,6 @@ Rectangle {
             Layout.leftMargin: Theme.spacingSmall
             Layout.rightMargin: Theme.spacingSmall
             Layout.maximumWidth: 260
-        }
-
-        // Dikey Izgara Ayirici (Pencere Basligi ile Medya arasinda)
-        Rectangle {
-            visible: SettingsState.showWindowTitle && HyprlandState.activeWindowTitle.length > 0 && MediaState.hasMedia
-            Layout.fillHeight: true
-            Layout.preferredWidth: 1
-            color: Theme.borderSubtle
-        }
-
-        // Calan Medya Bileseni
-        MediaWidget {
-            id: mediaWidget
-            Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: Theme.spacingSmall
         }
 
         Item {
