@@ -24,7 +24,7 @@ Item {
             { key: "bar",        icon: "󰕮", label: I18n.t("ÜST ÇUBUK", "TOP BAR"),             title: I18n.t("ÜST ÇUBUK MODÜLLERİ", "TOP BAR MODULES"),          subtitle: I18n.t("Panelde görünecek bileşenleri canlı olarak yönetin", "Toggle top bar components live") },
             { key: "display",    icon: "󰍹", label: I18n.t("EKRAN", "DISPLAY"),                title: I18n.t("EKRAN VE MONİTÖRLER", "DISPLAY & MONITORS"),       subtitle: I18n.t("Çözünürlük, yenileme hızı ve görüntü ölçeklendirme", "Resolution, refresh rate, and display scaling") },
             { key: "input",      icon: "󰌌", label: I18n.t("KLAVYE VE FARE", "INPUT"),         title: I18n.t("KLAVYE VE İŞARETÇİ", "KEYBOARD & POINTER"),       subtitle: I18n.t("Klavye düzeni, tuş tekrar hızı ve fare hassasiyeti", "Keyboard layout, repeat rate, and pointer sensitivity") },
-            { key: "nixos",      icon: "󱄅", label: "NIXOS",                                   title: I18n.t("NIXOS VE BAKIM", "NIXOS & MAINTENANCE"),            subtitle: I18n.t("Sistem kimliği, nesil komutları ve kalıcı yapılandırma", "System identity, generation commands, and persistent config") },
+            { key: "nixos",      icon: SettingsState.isNixos ? "󱄅" : "󰢻", label: SettingsState.isNixos ? "NIXOS" : I18n.t("BAKIM", "MAINTENANCE"), title: SettingsState.isNixos ? I18n.t("NIXOS VE BAKIM", "NIXOS & MAINTENANCE") : I18n.t("SİSTEM VE BAKIM", "SYSTEM & MAINTENANCE"), subtitle: SettingsState.isNixos ? I18n.t("Sistem kimliği, nesil komutları ve kalıcı yapılandırma", "System identity, generation commands, and persistent config") : I18n.t("Sistem kimliği, bakım komutları ve kalıcı yapılandırma", "System identity, maintenance commands, and persistent config") },
             { key: "system",     icon: "󰒓", label: I18n.t("SİSTEM", "SYSTEM"),                title: I18n.t("SİSTEM VE MODÜLLER", "SYSTEM & MODULES"),         subtitle: I18n.t("Arayüz dili, yerleşik eklentiler ve varsayılan uygulamalar", "Interface language, built-in modules, and default apps") }
         ]
     }
@@ -882,7 +882,7 @@ Item {
                                 model: [
                                     { tab: "appearance", icon: "󰏘", label: I18n.t("TEMA VE STİL", "THEME & STYLE") },
                                     { tab: "display",    icon: "󰍹", label: I18n.t("EKRAN AYARLARI", "DISPLAY SETTINGS") },
-                                    { tab: "nixos",      icon: "󱄅", label: "NIXOS" }
+                                    { tab: "nixos",      icon: SettingsState.isNixos ? "󱄅" : "󰢻", label: SettingsState.isNixos ? "NIXOS" : I18n.t("BAKIM", "MAINTENANCE") }
                                 ]
                                 delegate: Rectangle {
                                     id: qBtn
@@ -1761,7 +1761,7 @@ Item {
                             width: parent.width; spacing: 8
                             Text {
                                 Layout.fillWidth: true
-                                text: I18n.t("NIXOS SİSTEM KİMLİĞİ VE GÜNLÜK KOMUTLAR", "NIXOS SYSTEM IDENTITY & DAILY COMMANDS")
+                                text: SettingsState.isNixos ? I18n.t("NIXOS SİSTEM KİMLİĞİ VE GÜNLÜK KOMUTLAR", "NIXOS SYSTEM IDENTITY & DAILY COMMANDS") : I18n.t("SİSTEM KİMLİĞİ VE BAKIM KOMUTLARI", "SYSTEM IDENTITY & MAINTENANCE COMMANDS")
                                 color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true
                             }
                             Text {
@@ -1776,7 +1776,7 @@ Item {
                             Repeater {
                                 model: [
                                     { label: SettingsState.isNixos ? "NIXOS" : I18n.t("SİSTEM", "OS"), value: SettingsState.nixosVersion },
-                                    { label: I18n.t("NESİL", "GENERATION"), value: SettingsState.isNixos ? ("#" + SettingsState.nixosGeneration) : "—" },
+                                    { label: SettingsState.isNixos ? I18n.t("NESİL", "GENERATION") : I18n.t("OTURUM", "SESSION"), value: SettingsState.isNixos ? ("#" + SettingsState.nixosGeneration) : (Quickshell.env("XDG_CURRENT_DESKTOP") || "Wayland") },
                                     { label: "KERNEL", value: SettingsState.nixosKernel },
                                     { label: "HOST", value: SettingsState.nixosHost }
                                 ]

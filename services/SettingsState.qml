@@ -72,10 +72,10 @@ Singleton {
             ]
         }
         return [
-            { label: I18n.t("Kabuğu Yeniden Başlat", "Restart Desktop Shell"), cmd: "systemctl --user restart enyxma-shell.service" },
             { label: I18n.t("Hyprland Yenile", "Reload Hyprland"), cmd: "hyprctl reload" },
             { label: I18n.t("Son Açılış Hata Günlükleri", "Boot Error Logs"), cmd: "journalctl -p 3 -xb" },
-            { label: I18n.t("Disk Kullanımı", "Disk Usage"), cmd: "df -h /" }
+            { label: I18n.t("Disk Kullanımı", "Disk Usage"), cmd: "df -h /" },
+            { label: I18n.t("Sistem Çalışma Süresi", "System Uptime"), cmd: "uptime -p" }
         ]
     }
 

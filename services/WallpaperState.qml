@@ -36,10 +36,12 @@ Singleton {
 
     readonly property string home: Quickshell.env("HOME") || ""
 
-    // Paketlenmiş kurulumda assets $out/share/enyxma-shell altındadır.
+    // Paketlenmiş kurulumda ENYXMA_SHELL_DIR, bağımsız kurulumda mevcut repo dizini kullanılır.
     readonly property string shellDir: {
         const env = Quickshell.env("ENYXMA_SHELL_DIR")
         if (env && env.length > 0) return env
+        const resolved = String(Qt.resolvedUrl("..")).replace(/^file:\/\//, "").replace(/\/+$/, "")
+        if (resolved && resolved.length > 0) return resolved
         return root.home + "/.config/quickshell"
     }
 
