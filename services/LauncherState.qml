@@ -25,7 +25,7 @@ Singleton {
 
     readonly property var systemActions: {
         var _l = I18n.lang
-        return [
+        var actions = [
             { id: "theme-cycle",       title: I18n.t("Tema Değiştir — Dynamic / Gotham", "Cycle Theme — Dynamic / Gotham"),         subtitle: I18n.t("Aktif masaüstü tasarım kimliğini ve renk motorunu değiştirir", "Switches active desktop visual identity and color engine"),      icon: "󰏘", badge: "SUPER + T" },
             { id: "wallpaper-picker",  title: I18n.t("Duvar Kağıdı Koleksiyonu", "Wallpaper Collection"),                            subtitle: I18n.t("Temaya özel duvar kağıdı galerisini açar", "Opens theme-specific wallpaper gallery"),                                         icon: "󰸉", badge: "SUPER + SHIFT + T" },
             { id: "screenshot-studio", title: I18n.t("Ekran Alıntısı ve Çizim Stüdyosu", "Screenshot & Annotation Studio"),          subtitle: I18n.t("Bölge seçimi, ok, kutu, sansür ve çerçeveleme aracı", "Region selection, arrows, boxes, redaction, and framing tool"),          icon: "󰄀", badge: "SUPER + SHIFT + S" },
@@ -34,15 +34,20 @@ Singleton {
             { id: "ai-assistant",      title: I18n.t("Enyxma AI Kenar Çubuğu", "Enyxma AI Sidebar"),                                 subtitle: I18n.t("Yapay zeka sohbet, araçlar ve kullanım paneli", "AI chat, tools, and usage panel"),                                                icon: "󰧑", badge: "SUPER + S" },
             { id: "performance-panel", title: I18n.t("Sistem Performans ve Telemetri Paneli", "System Performance & Telemetry"),     subtitle: I18n.t("Canlı CPU, RAM ve süreç kaynak kullanımı", "Live CPU, RAM, and process resource usage"),                                       icon: "󰍛", badge: I18n.t("TELEMETRİ", "TELEMETRY") },
             { id: "network-panel",     title: I18n.t("Ağ ve Bağlantı Yönetimi", "Network & Connection Manager"),                     subtitle: I18n.t("Wi-Fi, Ethernet ve veri akışı bilgileri", "Wi-Fi, Ethernet, and data flow details"),                                         icon: "󰤨", badge: I18n.t("AĞ", "NETWORK") },
-            { id: "storage-panel",     title: I18n.t("Depolama ve Disk Durumu", "Storage & Disk Status"),                            subtitle: I18n.t("Btrfs bölümleri ve disk doluluk analizi", "Btrfs partitions and disk usage analysis"),                                       icon: "󰋊", badge: I18n.t("DİSK", "STORAGE") },
-            { id: "media-gallery",     title: I18n.t("Ekran Görüntüsü ve Medya Galerisi", "Screenshot & Media Gallery"),             subtitle: I18n.t("Kaydedilen ekran alıntılarını ve videoları görüntüler", "Views saved screenshots and videos"),                                       icon: "󰋩", badge: I18n.t("GALERİ", "GALLERY") },
-            { id: "system-update",     title: I18n.t("Enyxma OS Sistem Güncellemesi", "Enyxma OS System Update"),                    subtitle: I18n.t("Uzak depodan son değişiklikleri çeker ve sistemi yeni nesle yükseltir", "Pulls latest changes from remote and upgrades the system"), icon: "󰚰", badge: "enyxma update" },
+            { id: "storage-panel",     title: I18n.t("Depolama ve Disk Durumu", "Storage & Disk Status"),                            subtitle: I18n.t("Disk bölümleri ve doluluk analizi", "Disk partitions and usage analysis"),                                                   icon: "󰋊", badge: I18n.t("DİSK", "STORAGE") },
+            { id: "media-gallery",     title: I18n.t("Ekran Görüntüsü ve Medya Galerisi", "Screenshot & Media Gallery"),             subtitle: I18n.t("Kaydedilen ekran alıntılarını ve videoları görüntüler", "Views saved screenshots and videos"),                                       icon: "󰋩", badge: I18n.t("GALERİ", "GALLERY") }
+        ]
+        if (SettingsState.isNixos) {
+            actions.push({ id: "system-update", title: I18n.t("Enyxma OS Sistem Güncellemesi", "Enyxma OS System Update"), subtitle: I18n.t("Uzak depodan son değişiklikleri çeker ve sistemi yeni nesle yükseltir", "Pulls latest changes from remote and upgrades the system"), icon: "󰚰", badge: "enyxma update" })
+        }
+        actions.push(
             { id: "clipboard-wipe",    title: I18n.t("Pano Geçmişini Temizle", "Clear Clipboard History"),                           subtitle: I18n.t("Kaydedilen tüm cliphist pano kayıtlarını sıfırlar", "Resets all saved cliphist clipboard entries"),                                icon: "󰃢", badge: I18n.t("TEMİZLE", "CLEAR") },
             { id: "lock-screen",       title: I18n.t("Ekranı Kilitle", "Lock Screen"),                                               subtitle: I18n.t("Hyprlock ile oturumu güvenli şekilde kilitler", "Securely locks the session with Hyprlock"),                                       icon: "󰌾", badge: "SUPER + L" },
             { id: "suspend-system",    title: I18n.t("Uyku Moduna Geç", "Suspend System"),                                           subtitle: I18n.t("Sistemi düşük güç tüketimli askı durumuna alır", "Puts the system into low-power suspend state"),                                   icon: "󰒲", badge: I18n.t("UYKU", "SUSPEND") },
             { id: "reboot-system",     title: I18n.t("Sistemi Yeniden Başlat", "Reboot System"),                                     subtitle: I18n.t("Bilgisayarı güvenli biçimde yeniden başlatır", "Safely reboots the computer"),                                                      icon: "󰑓", badge: "REBOOT" },
             { id: "poweroff-system",   title: I18n.t("Sistemi Kapat", "Power Off System"),                                           subtitle: I18n.t("Tüm servisleri durdurup bilgisayarı kapatır", "Stops all services and powers off the computer"),                                     icon: "⏻", badge: I18n.t("KAPAT", "POWER OFF") }
-        ]
+        )
+        return actions
     }
 
     onIsOpenChanged: {
@@ -303,6 +308,11 @@ Singleton {
                 root.clipboardLoading = false
                 root._clipThumbQueue = q
                 root.pumpThumbQueue()
+            }
+        }
+        onRunningChanged: {
+            if (!running) {
+                root.clipboardLoading = false
             }
         }
         onExited: (code) => {

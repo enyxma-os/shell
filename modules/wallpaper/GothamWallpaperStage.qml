@@ -142,7 +142,7 @@ Item {
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
                                         if (WallpaperState.currentTheme !== modelData.id) {
-                                            WallpaperState.setThemePreset(modelData.id)
+                                            Qt.callLater(function() { WallpaperState.setThemePreset(modelData.id) })
                                         }
                                         stage.refocusRequested()
                                     }
