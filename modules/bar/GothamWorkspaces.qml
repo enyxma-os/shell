@@ -73,4 +73,45 @@ RowLayout {
             }
         }
     }
+
+    // Ozel calisma alani (SUPER + M / magic) rozeti — yalnizca dolu veya aktifken gorunur
+    Rectangle {
+        id: magicCell
+        visible: HyprlandState.magicWindowCount > 0 || HyprlandState.magicActive
+        implicitWidth: magicRow.implicitWidth + 10
+        implicitHeight: 20
+        radius: 0
+        color: HyprlandState.magicActive
+            ? Theme.accent
+            : (magicMouse.containsMouse ? Theme.surfaceActive : Theme.surface1)
+        border.color: Theme.accent
+        border.width: 1
+
+        Row {
+            id: magicRow
+            anchors.centerIn: parent
+            spacing: 4
+            Text {
+                text: "✦"
+                color: HyprlandState.magicActive ? Theme.accentOn : Theme.accent
+                font.family: Theme.fontMono
+                font.pixelSize: 9
+            }
+            Text {
+                text: String(HyprlandState.magicWindowCount)
+                color: HyprlandState.magicActive ? Theme.accentOn : Theme.textPrimary
+                font.family: Theme.fontMono
+                font.pixelSize: 10
+                font.bold: true
+            }
+        }
+
+        MouseArea {
+            id: magicMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: HyprlandState.toggleMagic()
+        }
+    }
 }

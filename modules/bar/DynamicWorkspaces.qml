@@ -53,4 +53,45 @@ RowLayout {
             }
         }
     }
+
+    // Ozel calisma alani (SUPER + M / magic) kapsulu — yalnizca dolu veya aktifken gorunur
+    Rectangle {
+        id: magicPill
+        visible: HyprlandState.magicWindowCount > 0 || HyprlandState.magicActive
+        implicitWidth: dynMagicRow.implicitWidth + 12
+        implicitHeight: 18
+        radius: height / 2
+        color: HyprlandState.magicActive
+            ? Theme.accent
+            : (dynMagicMouse.containsMouse ? Theme.surfaceHover : Theme.surface1)
+        border.color: Theme.accent
+        border.width: Theme.borderWidth
+
+        Row {
+            id: dynMagicRow
+            anchors.centerIn: parent
+            spacing: 3
+            Text {
+                text: "✦"
+                color: HyprlandState.magicActive ? Theme.textOnAccent : Theme.accent
+                font.family: Theme.fontMono
+                font.pixelSize: 9
+            }
+            Text {
+                text: String(HyprlandState.magicWindowCount)
+                color: HyprlandState.magicActive ? Theme.textOnAccent : Theme.textPrimary
+                font.family: Theme.fontMono
+                font.pixelSize: 10
+                font.bold: true
+            }
+        }
+
+        MouseArea {
+            id: dynMagicMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: HyprlandState.toggleMagic()
+        }
+    }
 }

@@ -41,8 +41,34 @@ Singleton {
         return !!root.occupiedWorkspaceIds[wsId]
     }
 
+    // Ozel calisma alani (special:magic) icindeki pencere sayisi
+    readonly property int magicWindowCount: {
+        let count = 0
+        const tl = Hyprland.toplevels ? Hyprland.toplevels.values : []
+        for (let i = 0; i < tl.length; i++) {
+            const t = tl[i]
+            if (t && t.workspace && t.workspace.id < 0) {
+                const n = String(t.workspace.name || "")
+                if (n === "special:magic" || n.indexOf("special:") === 0) {
+                    count++
+                }
+            }
+        }
+        return count
+    }
+
+    readonly property bool magicActive: {
+        const tw = Hyprland.activeToplevel?.workspace
+        if (tw && tw.id < 0) return true
+        return false
+    }
+
     function switchWorkspace(id) {
         if (!(id > 0)) return
         Hyprland.dispatch("hl.dsp.focus({ workspace = " + id + " })")
+    }
+
+    function toggleMagic() {
+        Hyprland.dispatch('hl.dsp.workspace.toggle_special("magic")')
     }
 }
