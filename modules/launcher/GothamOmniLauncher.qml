@@ -201,6 +201,7 @@ FocusScope {
                         Layout.fillWidth: true
                         placeholderText: {
                             if (LauncherState.activeMode === "actions") return I18n.t("sistem komutu ara...", "search system commands...")
+                            if (LauncherState.activeMode === "windows") return I18n.t("açık pencerelerde ara...", "search open windows...")
                             if (LauncherState.activeMode === "clipboard") return I18n.t("pano geçmişinde ara...", "search clipboard history...")
                             return I18n.t("uygulama veya > komut...", "app or > command...")
                         }
@@ -495,7 +496,7 @@ FocusScope {
                     spacing: 8
 
                     Text {
-                        text: LauncherState.activeMode === "clipboard" ? "󰅍" : "󰍉"
+                        text: LauncherState.activeMode === "windows" ? "󰖯" : (LauncherState.activeMode === "clipboard" ? "󰅍" : "󰍉")
                         color: Theme.textMuted
                         font.family: Theme.fontMono
                         font.pixelSize: 16
@@ -504,6 +505,9 @@ FocusScope {
                     Text {
                         text: {
                             if (LauncherState.activeMode === "actions") return I18n.t("EŞLEŞEN SİSTEM KOMUTU YOK", "NO MATCHING SYSTEM COMMAND")
+                            if (LauncherState.activeMode === "windows") {
+                                return I18n.t("AÇIK PENCERE YOK", "NO OPEN WINDOWS")
+                            }
                             if (LauncherState.activeMode === "clipboard") {
                                 return LauncherState.clipboardLoading ? I18n.t("PANO YÜKLENİYOR...", "LOADING CLIPBOARD...") : I18n.t("PANO GEÇMİŞİ BOŞ", "CLIPBOARD HISTORY EMPTY")
                             }
@@ -537,7 +541,7 @@ FocusScope {
                 Text {
                     text: LauncherState.activeMode === "actions"
                         ? I18n.t("KOMUTLAR", "COMMANDS")
-                        : (LauncherState.activeMode === "clipboard" ? I18n.t("PANO", "CLIPBOARD") : I18n.t("UYGULAMALAR", "APPS"))
+                        : (LauncherState.activeMode === "windows" ? I18n.t("PENCERELER", "WINDOWS") : (LauncherState.activeMode === "clipboard" ? I18n.t("PANO", "CLIPBOARD") : I18n.t("UYGULAMALAR", "APPS")))
                     color: Theme.accent
                     font.family: Theme.fontMono
                     font.pixelSize: 9

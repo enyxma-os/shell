@@ -1,6 +1,7 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import QtQuick
 import "."
 
@@ -18,6 +19,7 @@ Singleton {
         var _l = I18n.lang
         return [
             { id: "apps",      label: I18n.t("Uygulamalar", "Apps"),     icon: "󰀻" },
+            { id: "windows",   label: I18n.t("Pencereler", "Windows"),   icon: "󰖯" },
             { id: "actions",   label: I18n.t("Komutlar", "Commands"),    icon: "󰘳" },
             { id: "clipboard", label: I18n.t("Pano", "Clipboard"),       icon: "󰅍" }
         ]
@@ -55,7 +57,7 @@ Singleton {
     }
 
     function normalizeMode(mode) {
-        if (mode === "actions" || mode === "clipboard") return mode
+        if (mode === "windows" || mode === "actions" || mode === "clipboard") return mode
         return "apps"
     }
 
@@ -270,6 +272,11 @@ Singleton {
             launch(item.entry)
         } else if (item.kind === "action") {
             runSystemAction(item.id)
+        } else if (item.kind === "window") {
+            close()
+            if (item.toplevel) {
+                try { item.toplevel.activate() } catch (e) {}
+            }
         } else if (item.kind === "clipboard") {
             selectClipboardItem(item)
         }
@@ -396,8 +403,57 @@ Singleton {
         )
     }
 
+    readonly property var filteredWindows: {
+        const tl = Hyprland.toplevels ? Hyprland.toplevels.values : []
+        const query = searchText.trim().toLowerCase()
+        const out = []
+        for (let i = 0; i < tl.length; i++) {
+            const t = tl[i]
+            if (!t) continue
+            const title = String(t.title || "").trim()
+            const appId = String((t.wayland && t.wayland.appId) || "").trim()
+            if (title.length === 0 && appId.length === 0) continue
+            const ws = t.workspace
+            const wsBadge = (ws && ws.id < 0)
+                ? "✦ MAGIC"
+                : (ws && ws.id > 0 ? ("WS " + (ws.id < 10 ? ("0" + ws.id) : String(ws.id))) : "WS")
+            if (query.length > 0) {
+                const hay = (title + " " + appId + " " + wsBadge).toLowerCase()
+                if (!hay.includes(query)) continue
+            }
+            let iconName = ""
+            if (appId.length > 0) {
+                const low = appId.toLowerCase()
+                for (let j = 0; j < allApps.length; j++) {
+                    const a = allApps[j]
+                    const aid = String(a.id || "").toLowerCase()
+                    const aname = String(a.name || "").toLowerCase()
+                    if (aid === low || aid.indexOf(low) >= 0 || aname === low) {
+                        iconName = a.icon || ""
+                        break
+                    }
+                }
+            }
+            out.push({
+                kind: "window",
+                id: String(t.address || i),
+                title: title.length > 0 ? title : appId,
+                subtitle: appId.length > 0 ? appId : wsBadge,
+                iconName: iconName,
+                iconGlyph: "󰖯",
+                badge: wsBadge,
+                toplevel: t,
+                entry: null
+            })
+        }
+        return out
+    }
+
     // Aktif sekmeye göre tek tip liste öğeleri
     readonly property var currentItems: {
+        if (activeMode === "windows") {
+            return filteredWindows
+        }
         if (activeMode === "actions") {
             return filteredActions.map(act => ({
                 kind: "action",
@@ -462,6 +518,7 @@ Singleton {
         function open(): void { root.open("apps") }
         function close(): void { root.close() }
         function menu(): void { root.openMode("actions") }
+        function windows(): void { root.openMode("windows") }
         function clipboard(): void { root.openMode("clipboard") }
     }
 
@@ -472,6 +529,7 @@ Singleton {
         function open(): void { root.open("apps") }
         function close(): void { root.close() }
         function menu(): void { root.openMode("actions") }
+        function windows(): void { root.openMode("windows") }
         function clipboard(): void { root.openMode("clipboard") }
     }
 }
