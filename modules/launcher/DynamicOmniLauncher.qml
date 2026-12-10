@@ -160,7 +160,6 @@ FocusScope {
                     Text {
                         text: {
                             if (LauncherState.activeMode === "actions") return "󰘳"
-                            if (LauncherState.activeMode === "windows") return "󰖯"
                             if (LauncherState.activeMode === "clipboard") return "󰅍"
                             return "󰍉"
                         }
@@ -174,7 +173,6 @@ FocusScope {
                         Layout.fillWidth: true
                         placeholderText: {
                             if (LauncherState.activeMode === "actions") return I18n.t("Sistem komutu veya araç ara...", "Search system commands or tools...")
-                            if (LauncherState.activeMode === "windows") return I18n.t("Açık pencerelerde ara...", "Search open windows...")
                             if (LauncherState.activeMode === "clipboard") return I18n.t("Pano geçmişinde ara...", "Search clipboard history...")
                             return I18n.t("Uygulama ara — veya > komutlar", "Search apps — or > commands")
                         }
@@ -432,7 +430,6 @@ FocusScope {
 
                     Text {
                         text: {
-                            if (LauncherState.activeMode === "windows") return "󰖯"
                             if (LauncherState.activeMode === "clipboard") return "󰅍"
                             return "󰍉"
                         }
@@ -444,7 +441,6 @@ FocusScope {
                     Text {
                         text: {
                             if (LauncherState.activeMode === "actions") return I18n.t("Eşleşen sistem komutu bulunamadı", "No matching system command found")
-                            if (LauncherState.activeMode === "windows") return I18n.t("Açık pencere bulunamadı", "No open windows found")
                             if (LauncherState.activeMode === "clipboard") {
                                 return LauncherState.clipboardLoading ? I18n.t("Pano geçmişi yükleniyor...", "Loading clipboard history...") : I18n.t("Pano geçmişi boş", "Clipboard history is empty")
                             }
@@ -464,7 +460,6 @@ FocusScope {
                     text: {
                         const count = LauncherState.currentItems.length
                         if (LauncherState.activeMode === "actions") return count + " " + I18n.t("komut", "commands")
-                        if (LauncherState.activeMode === "windows") return count + " " + I18n.t("pencere", "windows")
                         if (LauncherState.activeMode === "clipboard") return count + " " + I18n.t("pano öğesi", "clipboard items")
                         return count + " " + I18n.t("uygulama", "apps")
                     }
