@@ -12,9 +12,13 @@ A next-generation, event-driven, dual-theme desktop shell with local plugin supp
   - **Gotham 2.0:** Zero-radius, sharp tactical palette with 3 selectable sub-palettes (`KEHRİBAR` / Amber, `NOİR` / Crimson Noir, `ARKHAM` / Arctic Steel) and 4+ clickable top-bar workspace slots.
   - **Dynamic Matugen:** Instant color extraction from the active wallpaper with live sync across Hyprland borders, GTK, Kitty, Foot, Starship, btop, Yazi, and `hyprlock`.
 - **Enyxma Settings 2.0 — `SUPER + I`:**
-  - **7 Categories:** Overview, Appearance, Top Bar, Display, Keyboard & Mouse, Shortcuts, System.
-  - **Live Control:** Global search, one-click Undo toast, instant Hyprland window geometry via `hyprctl eval`, resolution / Hz / scale / VRR, Night Light Kelvin control, automatic `hypridle` lock / DPMS / suspend management, live `binds.lua` shortcut browser, and `~/.config/enyxma/settings.json` persistence.
+  - **7 Categories:** Overview, Appearance, Top Bar, Display, Keyboard & Mouse, NixOS & Maintenance, System.
+  - **Live Control:** Global search, one-click Undo toast, instant Hyprland window geometry via `hyprctl eval`, resolution / Hz / scale / VRR / Fullscreen Auto HDR, Low Power Mode, Night Light Kelvin control, automatic `hypridle` lock / DPMS / suspend management, universal NixOS / Linux maintenance commands, and `~/.config/enyxma/settings.json` persistence.
+- **Enyxma Kit — `SUPER + K`:**
+  - Lazy-loaded developer and desktop toolkit with live `binds.lua` shortcut browser, copyable/runnable command book with favorites, and 5 pure-JS offline utilities (Password, UUID v4, JSON Formatter, Base64/URL, Color & `chmod`).
 - **Built-in Panels & Modules:**
+  - **Wallpaper Gallery — `SUPER + SHIFT + T`:** Favorites (`F`), random shuffle (`R`), and visual vertical-swatch palettes (`P`) for both Gotham and Dynamic themes.
+  - **Desktop Right-Click Menu & Inline Calculator:** Context menu on the desktop layer and instant math evaluation (`1+1`) directly inside OmniLauncher.
   - **Unified System / Performance / Storage Panel:** CPU/GPU temperatures and utilization via Linux `hwmon` and DRM drivers (`amdgpu`, `i915`, `xe`, `nouveau`), VRAM usage, top processes, disk and NVMe health.
   - **Network Panel:** Wi-Fi scan and connect, VPN / DNS management, and instant Wi-Fi QR code sharing.
   - **PipeWire / WirePlumber Audio Mixer:** Output, microphone, and per-application audio streams.
@@ -46,9 +50,13 @@ Example `manifest.json`:
 
 ---
 
-## 🚀 Quick Install — Nix Flake
+## 🚀 Installation Guide
 
-Add as an input to your `flake.nix`:
+Enyxma Shell is designed as an independent **Lego piece**: it only reads/writes `~/.config/enyxma/` and `~/.local/share/enyxma-shell/`, so it does not overwrite your Hyprland, terminal, or system configs.
+
+### Option A: NixOS Flake (Recommended — Zero Missing Dependencies)
+
+All required runtime binaries, fonts, and wrappers are bundled automatically. Add as an input to your `flake.nix`:
 
 ```nix
 inputs = {
@@ -56,7 +64,7 @@ inputs = {
 };
 ```
 
-### As a NixOS System Module
+#### As a NixOS System Module
 
 ```nix
 imports = [
@@ -66,7 +74,7 @@ imports = [
 enyxma.shell.enable = true;
 ```
 
-### As a Home Manager Module
+#### As a Home Manager Module
 
 ```nix
 imports = [
@@ -75,6 +83,42 @@ imports = [
 
 enyxma.shell.enable = true;
 ```
+
+### Option B: Standalone / Other Linux Distributions
+
+Use this path on Arch, Fedora, Debian, or any Wayland + Hyprland system without a distro-specific installer script:
+
+```bash
+# 1. Clone the repository
+git clone https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma
+cd ~/.config/quickshell/enyxma
+
+# 2. Check required & optional dependencies (read-only, zero side effects)
+./scripts/doctor.sh
+
+# 3. Launch the shell
+quickshell -p ./shell.qml
+```
+
+> **Tip:** `scripts/doctor.sh` never installs or modifies anything on your system. Install any `[FAIL]` items via your distro's package manager (`pacman`, `dnf`, `apt`, `nix`) and re-run `./scripts/doctor.sh` until it reports `0 failed`.
+
+---
+
+## 📦 Dependencies
+
+| Binary / Font | Level | Purpose & Fallback Behavior |
+| :--- | :--- | :--- |
+| `quickshell` | **Required** | Qt 6 / QML desktop shell runtime |
+| `hyprctl` | **Required** | Hyprland IPC, workspaces, and live display/window controls |
+| `wl-copy` | **Required** | Wayland clipboard (`wl-clipboard`) |
+| `matugen` | **Required** | Dynamic wallpaper color extraction |
+| `JetBrainsMono Nerd Font`, `Inter`, `Orbitron` | **Recommended** | Icons, UI typography, and Gotham headers |
+| `wpctl` | Optional | PipeWire / WirePlumber audio mixer |
+| `nmcli`, `qrencode` | Optional | NetworkManager Wi-Fi / VPN panel and Wi-Fi QR sharing |
+| `bluetoothctl` | Optional | BlueZ Bluetooth device manager |
+| `hyprsunset`, `hypridle`, `brightnessctl` | Optional | Night Light, idle lock / DPMS automation, and backlight control |
+| `cliphist`, `notify-send`, `yt-dlp` | Optional | Clipboard history, desktop notifications, and media downloader |
+| `enyxma-record` | Optional | Top-bar GPU screen recorder capsule |
 
 ---
 
@@ -109,6 +153,7 @@ enyxma.shell.enable = true;
 │   ├── GeneratedColors.qml         # Reactive M3 / Gotham sub-palette bridge
 │   ├── HyprlandState.qml           # Workspaces (4+ slots), hl.dsp.focus, and active window
 │   ├── I18n.qml                    # Turkish / English localization helper
+│   ├── KitState.qml                # Enyxma Kit (`SUPER + K`) shortcuts, commands, and JS tools
 │   ├── LauncherState.qml           # Application launcher state
 │   ├── MediaBrowserState.qml       # Screenshot and screen recording browser
 │   ├── MediaState.qml              # MPRIS media player and playback state
@@ -141,7 +186,8 @@ enyxma.shell.enable = true;
     ├── bluetooth/                  # Bluetooth management panels
     ├── cc/                         # Control center
     ├── containers/                 # Container monitor panels
-    ├── launcher/                   # OmniLauncher application launcher
+    ├── kit/                        # Enyxma Kit (`SUPER + K`) panel and tools
+    ├── launcher/                   # OmniLauncher application launcher & inline calculator
     ├── media/                      # MPRIS media panel and capture browser
     ├── network/                    # Network and Wi-Fi QR panels
     ├── notifications/              # Notification center and popups
@@ -180,7 +226,10 @@ nix develop -c just lint
 nix develop -c just fake-data
 nix develop -c just unverified
 
-# 7. Run shell in local session
+# 7. Run preflight dependency doctor (read-only)
+./scripts/doctor.sh
+
+# 8. Run shell in local session
 nix develop -c just run
 ```
 

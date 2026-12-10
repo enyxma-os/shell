@@ -12,9 +12,13 @@ Enyxma OS için Quickshell ve Qt 6 / QML tabanlı, olay-güdümlü, çift temal�
   - **Gotham 2.0:** Sıfır yuvarlak köşeli, keskin taktiksel düzen; 3 seçilebilir alt palet (`KEHRİBAR`, `NOİR`, `ARKHAM`) ve üst çubukta 4+ tıklanabilir çalışma alanı.
   - **Dinamik Matugen:** Seçilen duvar kağıdından anlık renk çıkarımı ile canlı Hyprland kenarlık, GTK, Kitty, Foot, Starship, btop, Yazi ve `hyprlock` senkronizasyonu.
 - **Enyxma Ayarlar 2.0 — `SUPER + I`:**
-  - **7 Kategori:** Genel Bakış, Görünüm, Üst Çubuk, Ekran, Klavye ve Fare, Kısayollar, Sistem.
-  - **Canlı Kontrol:** Genel arama, tek tıkla Geri Al bildirimi, `hyprctl eval` ile anlık pencere geometrisi, çözünürlük / Hz / ölçek / VRR, Gece Işığı Kelvin kontrolü, otomatik `hypridle` kilit / DPMS / uyku yönetimi, canlı `binds.lua` kısayol listesi ve `~/.config/enyxma/settings.json` kalıcılığı.
+  - **7 Kategori:** Genel Bakış, Görünüm, Üst Çubuk, Ekran, Klavye ve Fare, NixOS ve Bakım, Sistem.
+  - **Canlı Kontrol:** Genel arama, tek tıkla Geri Al bildirimi, `hyprctl eval` ile anlık pencere geometrisi, çözünürlük / Hz / ölçek / VRR / Tam Ekran Otomatik HDR, Düşük Güç Modu, Gece Işığı Kelvin kontrolü, otomatik `hypridle` kilit / DPMS / uyku yönetimi, evrensel NixOS / Linux bakım komutları ve `~/.config/enyxma/settings.json` kalıcılığı.
+- **Enyxma Kit — `SUPER + K`:**
+  - Gecikmeli yüklenen geliştirici ve masaüstü araç kutusu; canlı `binds.lua` kısayol tarayıcısı, favorilenebilir ve kopyalanabilir komut defteri ile 5 saf JS çevrimdışı araç (Parola, UUID v4, JSON Biçimleyici, Base64/URL, Renk ve `chmod`).
 - **Yerleşik Paneller ve Modüller:**
+  - **Duvar Kağıdı Galerisi — `SUPER + SHIFT + T`:** Favoriler (`F`), rastgele karıştırma (`R`) ve Gotham / Dinamik temalar için görsel renk paleti seçicisi (`P`).
+  - **Masaüstü Sağ Tık Menüsü ve Satır İçi Hesap Makinesi:** Masaüstü katmanında hızlı bağlam menüsü ve OmniLauncher içinde doğrudan matematik hesaplama (`1+1`).
   - **Birleşik Sistem / Performans / Depolama Paneli:** Linux `hwmon` ve DRM sürücüleri — `amdgpu`, `i915`, `xe`, `nouveau` — üzerinden CPU/GPU sıcaklıkları, VRAM kullanımı, top süreçler, disk ve NVMe durumu.
   - **Ağ Paneli:** Wi-Fi tarama ve bağlantı, VPN / DNS yönetimi ve anlık QR kod paylaşımı.
   - **PipeWire / WirePlumber Ses Mikseri:** Çıkış, mikrofon ve uygulama bazlı ses akışları.
@@ -46,9 +50,13 @@ Kullanıcılar `~/.config/enyxma/plugins/<eklenti-adi>/` dizinine bir `manifest.
 
 ---
 
-## 🚀 Hızlı Kurulum — Nix Flake
+## 🚀 Kurulum Rehberi
 
-Ana sisteminizin `flake.nix` dosyasına girdi olarak ekleyin:
+Enyxma Shell bağımsız bir **Lego parçası** olarak tasarlanmıştır: yalnızca `~/.config/enyxma/` ve `~/.local/share/enyxma-shell/` dizinlerini kullanır; Hyprland, uçbirim veya sistem yapılandırmalarınızın üzerine yazmaz.
+
+### Seçenek A: NixOS Flake (Önerilen — Eksik Bağımlılık Yok)
+
+Tüm çalışma zamanı ikilileri, yazı tipleri ve sarmalayıcılar otomatik olarak paketlenir. Ana sisteminizin `flake.nix` dosyasına girdi olarak ekleyin:
 
 ```nix
 inputs = {
@@ -56,7 +64,7 @@ inputs = {
 };
 ```
 
-### NixOS Sistem Modülü Olarak Kullanım
+#### NixOS Sistem Modülü Olarak Kullanım
 
 ```nix
 imports = [
@@ -66,7 +74,7 @@ imports = [
 enyxma.shell.enable = true;
 ```
 
-### Home Manager Kullanıcı Modülü Olarak Kullanım
+#### Home Manager Kullanıcı Modülü Olarak Kullanım
 
 ```nix
 imports = [
@@ -75,6 +83,42 @@ imports = [
 
 enyxma.shell.enable = true;
 ```
+
+### Seçenek B: Bağımsız Kurulum / Diğer Linux Dağıtımları
+
+Arch, Fedora, Debian veya herhangi bir Wayland + Hyprland dağıtımında dağıtıma özel ağır kurulum betiği olmadan adım adım kullanmak için:
+
+```bash
+# 1. Depoyu klonlayın
+git clone https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma
+cd ~/.config/quickshell/enyxma
+
+# 2. Zorunlu ve isteğe bağlı bağımlılıkları denetleyin (salt-okunur)
+./scripts/doctor.sh
+
+# 3. Kabuğu başlatın
+quickshell -p ./shell.qml
+```
+
+> **Not:** `scripts/doctor.sh` sisteminizde hiçbir paket kurmaz veya dosya değiştirmez. `[FAIL]` olarak görünen araçları kendi dağıtımınızın paket yöneticisiyle (`pacman`, `dnf`, `apt`, `nix`) kurup `./scripts/doctor.sh` komutunu `0 failed` görene kadar tekrar çalıştırın.
+
+---
+
+## 📦 Bağımlılıklar
+
+| Araç / Yazı Tipi | Düzey | Görev ve Eksiklik Durumu |
+| :--- | :--- | :--- |
+| `quickshell` | **Zorunlu** | Qt 6 / QML masaüstü kabuk çalışma zamanı |
+| `hyprctl` | **Zorunlu** | Hyprland IPC, çalışma alanları ve canlı ekran/pencere kontrolü |
+| `wl-copy` | **Zorunlu** | Wayland pano desteği (`wl-clipboard`) |
+| `matugen` | **Zorunlu** | Dinamik duvar kağıdı renk çıkarımı |
+| `JetBrainsMono Nerd Font`, `Inter`, `Orbitron` | **Önerilen** | Simgeler, arayüz tipografisi ve Gotham başlıkları |
+| `wpctl` | İsteğe Bağlı | PipeWire / WirePlumber ses mikseri |
+| `nmcli`, `qrencode` | İsteğe Bağlı | NetworkManager Wi-Fi / VPN paneli ve Wi-Fi QR paylaşımı |
+| `bluetoothctl` | İsteğe Bağlı | BlueZ Bluetooth cihaz yöneticisi |
+| `hyprsunset`, `hypridle`, `brightnessctl` | İsteğe Bağlı | Gece Işığı, otomatik kilit / DPMS ve parlaklık kontrolü |
+| `cliphist`, `notify-send`, `yt-dlp` | İsteğe Bağlı | Pano geçmişi, masaüstü bildirimleri ve medya indirici |
+| `enyxma-record` | İsteğe Bağlı | Üst çubuk GPU ekran kaydedici eklentisi |
 
 ---
 
@@ -109,6 +153,7 @@ enyxma.shell.enable = true;
 │   ├── GeneratedColors.qml         # Reaktif M3 / Gotham alt palet köprüsü
 │   ├── HyprlandState.qml           # Çalışma alanları (4+ yuva), hl.dsp.focus ve aktif pencere
 │   ├── I18n.qml                    # Türkçe / İngilizce yerelleştirme yardımcısı
+│   ├── KitState.qml                # Enyxma Kit (`SUPER + K`) kısayollar, komutlar ve JS araçları
 │   ├── LauncherState.qml           # Uygulama başlatıcı durumu
 │   ├── MediaBrowserState.qml       # Ekran görüntüsü ve ekran kaydı tarayıcısı
 │   ├── MediaState.qml              # MPRIS medya oynatıcı ve çalma durumu
@@ -141,7 +186,8 @@ enyxma.shell.enable = true;
     ├── bluetooth/                  # Bluetooth yönetim panelleri
     ├── cc/                         # Kontrol merkezi
     ├── containers/                 # Konteyner izleme panelleri
-    ├── launcher/                   # OmniLauncher uygulama başlatıcı
+    ├── kit/                        # Enyxma Kit (`SUPER + K`) paneli ve araçları
+    ├── launcher/                   # OmniLauncher uygulama başlatıcı ve satır içi hesap makinesi
     ├── media/                      # MPRIS medya kontrol paneli ve ekran görüntüsü tarayıcısı
     ├── network/                    # Ağ ve Wi-Fi QR panelleri
     ├── notifications/              # Bildirim merkezi ve toast'lar
@@ -180,7 +226,10 @@ nix develop -c just lint
 nix develop -c just fake-data
 nix develop -c just unverified
 
-# 7. Kabuğu yerel oturumda çalıştır
+# 7. Salt-okunur bağımlılık denetimini çalıştır
+./scripts/doctor.sh
+
+# 8. Kabuğu yerel oturumda çalıştır
 nix develop -c just run
 ```
 

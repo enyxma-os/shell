@@ -86,6 +86,10 @@ fake-data:
 run:
     quickshell -p .
 
+# Salt-okunur bağımlılık ve ortam teşhisi
+doctor:
+    bash scripts/doctor.sh
+
 # VM senkronizasyonu
 # NOT: --delete kullanılıyor ama `--exclude` listesi genişletildi; aksi halde
 # matugen'ın ürettiği services/GeneratedColors.qml her deploy'da siliniyor
