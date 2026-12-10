@@ -10,10 +10,13 @@ else
   C_OK="" C_WARN="" C_FAIL="" C_DIM="" C_RST=""
 fi
 
+IS_TR=0
+case "${LC_ALL:-${LANG:-}}" in tr*|TR*) IS_TR=1 ;; esac
+t() { if (( IS_TR )); then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+
 FAIL=0
 WARN=0
 MISSING_REQ=()
-MISSING_OPT=()
 
 ok()   { printf '%s[ OK ]%s %-18s %s\n' "$C_OK"   "$C_RST" "$1" "$2"; }
 warn() { printf '%s[WARN]%s %-18s %s\n' "$C_WARN" "$C_RST" "$1" "$2"; WARN=$((WARN + 1)); }
@@ -21,19 +24,18 @@ fail() { printf '%s[FAIL]%s %-18s %s\n' "$C_FAIL" "$C_RST" "$1" "$2"; FAIL=$((FA
 
 check_req() {
   if command -v "$1" >/dev/null 2>&1; then
-    ok "$1" "$2"
+    ok "$1" "$(t "$2" "$3")"
   else
-    fail "$1" "missing; $3"
-    MISSING_REQ+=("$4")
+    fail "$1" "$(t "eksik; $4" "missing; $5")"
+    [[ " ${MISSING_REQ[*]} " == *" $1 "* ]] || MISSING_REQ+=("$1")
   fi
 }
 
 check_opt() {
   if command -v "$1" >/dev/null 2>&1; then
-    ok "$1" "$2"
+    ok "$1" "$(t "$2" "$3")"
   else
-    warn "$1" "optional; $3"
-    MISSING_OPT+=("$4")
+    warn "$1" "$(t "isteğe bağlı; $4" "optional; $5")"
   fi
 }
 
@@ -44,70 +46,52 @@ fi
 
 check_font() {
   if [[ -z "$FONT_LIST" ]]; then
-    warn "font:$1" "fc-list unavailable; cannot verify font"
+    warn "font:$1" "$(t "fc-list yok; yazı tipi doğrulanamadı" "fc-list unavailable; cannot verify font")"
     return
   fi
   if grep -qi "$1" <<<"$FONT_LIST"; then
-    ok "font:$1" "$2"
+    ok "font:$1" "$(t "$2" "$3")"
   else
-    warn "font:$1" "recommended; $2"
+    warn "font:$1" "$(t "önerilen; $2" "recommended; $3")"
   fi
 }
 
-print_install_hint() {
-  local label="$1"; shift
-  local pkgs=("$@")
-  (( ${#pkgs[@]} == 0 )) && return
-  if command -v pacman >/dev/null 2>&1; then
-    printf '  %s (Arch):   sudo pacman -S %s\n' "$label" "${pkgs[*]}"
-  elif command -v dnf >/dev/null 2>&1; then
-    printf '  %s (Fedora): sudo dnf install %s\n' "$label" "${pkgs[*]}"
-  elif command -v apt-get >/dev/null 2>&1; then
-    printf '  %s (Debian): sudo apt install %s\n' "$label" "${pkgs[*]}"
-  elif command -v nix >/dev/null 2>&1; then
-    printf '  %s (Nix):    use the NixOS/HM flake module or nix shell nixpkgs#...\n' "$label"
-  else
-    printf '  %s packages: %s\n' "$label" "${pkgs[*]}"
-  fi
-}
+printf '%s== %s ==%s\n' "$C_DIM" "$(t "Enyxma Shell Teşhis" "Enyxma Shell Doctor")" "$C_RST"
 
-printf '%s== Enyxma Shell Doctor ==%s\n' "$C_DIM" "$C_RST"
+printf '\n%s\n' "$(t "Zorunlu:" "Required:")"
+check_req quickshell "Qt 6 / QML kabuk motoru"       "Qt 6 / QML shell runtime"      "kabuk başlamaz"                        "shell will not start"
+check_req hyprctl    "Hyprland IPC"                  "Hyprland IPC"                  "çalışma alanları ve ekran kontrolü çalışmaz" "workspaces and display controls fail"
+check_req wl-copy    "Wayland pano"                  "Wayland clipboard"             "kopyalama düğmeleri çalışmaz"          "copy buttons fail"
+check_req matugen    "Duvar kağıdı renk çıkarımı"    "Wallpaper color extraction"    "dinamik tema güncellenmez"             "dynamic theme stays static"
 
-printf '\nRequired:\n'
-check_req quickshell "Qt 6 / QML shell runtime"      "shell will not start"                 quickshell
-check_req hyprctl    "Hyprland IPC"                  "workspaces and display controls fail" hyprland
-check_req wl-copy    "Wayland clipboard"             "copy buttons fail"                    wl-clipboard
-check_req matugen    "Wallpaper color extraction"    "dynamic theme stays static"           matugen
+printf '\n%s\n' "$(t "İsteğe bağlı:" "Optional:")"
+check_opt wpctl         "PipeWire ses mikseri"       "PipeWire audio mixer"          "ses paneli boş kalır"                  "audio panel stays empty"
+check_opt nmcli         "NetworkManager Wi-Fi / VPN" "NetworkManager Wi-Fi / VPN"    "ağ paneli boş kalır"                   "network panel stays empty"
+check_opt bluetoothctl  "BlueZ Bluetooth"            "BlueZ Bluetooth"               "bluetooth paneli boş kalır"            "bluetooth panel stays empty"
+check_opt hyprsunset    "Gece Işığı kontrolü"        "Night Light Kelvin control"    "gece ışığı işlemez"                    "night light toggle has no effect"
+check_opt hypridle      "Otomatik kilit / DPMS"      "Idle lock / DPMS"              "boşta kalma süreleri işlemez"          "idle timers will not apply"
+check_opt brightnessctl "Ekran parlaklığı"           "Backlight control"             "parlaklık kaydırıcısı işlemez"         "brightness slider disabled"
+check_opt cliphist      "Pano geçmişi"               "Clipboard history"             "pano menüsü boş kalır"                 "clipboard menu empty"
+check_opt notify-send   "Masaüstü bildirimleri"      "Desktop notifications"         "harici bildirimler atlanır"            "external alerts skipped"
+check_opt qrencode      "Wi-Fi QR paylaşımı"         "Wi-Fi QR sharing"              "QR düğmesi çalışmaz"                   "QR button disabled"
+check_opt yt-dlp        "Medya indirici"             "Side-panel media downloader"   "indirme sekmesi çalışmaz"              "download tab cannot fetch"
+check_opt enyxma-record "Enyxma Record eklentisi"    "Enyxma Record companion"       "kayıt kapsülü gizlenir — codeberg.org/enyxma/record" "record pill hidden — codeberg.org/enyxma/record"
 
-printf '\nOptional:\n'
-check_opt wpctl         "PipeWire audio mixer"        "audio panel stays empty"         wireplumber
-check_opt nmcli         "NetworkManager Wi-Fi / VPN"  "network panel stays empty"       networkmanager
-check_opt bluetoothctl  "BlueZ Bluetooth"             "bluetooth panel stays empty"     bluez
-check_opt hyprsunset    "Night Light Kelvin control"  "night light toggle has no effect" hyprsunset
-check_opt hypridle      "Idle lock / DPMS"            "idle timers will not apply"      hypridle
-check_opt brightnessctl "Backlight control"           "brightness slider disabled"      brightnessctl
-check_opt cliphist      "Clipboard history"           "clipboard menu empty"            cliphist
-check_opt notify-send   "Desktop notifications"       "external alerts skipped"         libnotify
-check_opt qrencode      "Wi-Fi QR sharing"            "QR button disabled"              qrencode
-check_opt yt-dlp        "Side-panel media downloader" "download tab cannot fetch"       yt-dlp
-check_opt enyxma-record "Top-bar screen recorder"     "record pill hidden"              enyxma-record
-
-printf '\nFonts & Session:\n'
-check_font "JetBrainsMono" "Nerd Font glyphs"
-check_font "Inter"         "UI sans-serif font"
-check_font "Orbitron"      "Gotham display headers"
+printf '\n%s\n' "$(t "Yazı Tipleri ve Oturum:" "Fonts & Session:")"
+check_font "JetBrainsMono" "Nerd Font simgeleri" "Nerd Font glyphs"
+check_font "Inter"         "Arayüz yazı tipi"    "UI sans-serif font"
+check_font "Orbitron"      "Gotham başlıkları"   "Gotham display headers"
 
 if [[ -n "${WAYLAND_DISPLAY:-}" && -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
-  ok "session" "Wayland + Hyprland active: ${WAYLAND_DISPLAY}"
+  ok "session" "$(t "Wayland + Hyprland aktif: ${WAYLAND_DISPLAY}" "Wayland + Hyprland active: ${WAYLAND_DISPLAY}")"
 else
-  warn "session" "not inside an active Hyprland Wayland session"
+  warn "session" "$(t "aktif Hyprland Wayland oturumu dışında" "not inside an active Hyprland Wayland session")"
 fi
 
-printf '\nSummary: %d failed, %d warnings.\n' "$FAIL" "$WARN"
-if (( ${#MISSING_REQ[@]} > 0 || ${#MISSING_OPT[@]} > 0 )); then
-  printf '\nSuggested next step (read-only hint; nothing was installed):\n'
-  print_install_hint "Required" "${MISSING_REQ[@]}"
-  print_install_hint "Optional" "${MISSING_OPT[@]}"
+printf '\n%s\n' "$(t "Özet: $FAIL eksik zorunlu, $WARN uyarı." "Summary: $FAIL failed, $WARN warnings.")"
+if (( ${#MISSING_REQ[@]} > 0 )); then
+  printf '%s %s\n' "$(t "Eksik zorunlu araçlar:" "Missing required tools:")" "${MISSING_REQ[*]}"
+  printf '%s\n' "$(t "Not: quickshell, hyprland ve matugen Fedora'da COPR, Arch'ta AUR veya NixOS Flake ile kurulur." "Note: quickshell, hyprland, and matugen may require COPR on Fedora, AUR on Arch, or the NixOS Flake.")"
 fi
 
 (( FAIL == 0 ))

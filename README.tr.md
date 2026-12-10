@@ -33,13 +33,13 @@ enyxma.shell.enable = true;
 Enyxma Shell yalnızca `~/.config/enyxma/` ve `~/.local/share/enyxma-shell/` dizinlerini kullanır; Hyprland veya uçbirim ayarlarınıza dokunmaz.
 
 ```bash
-git clone https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma
-cd ~/.config/quickshell/enyxma
-./scripts/doctor.sh
-quickshell -p ./shell.qml
+git clone https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma && \
+  cd ~/.config/quickshell/enyxma && \
+  ./scripts/doctor.sh && \
+  quickshell -p ./shell.qml
 ```
 
-`scripts/doctor.sh` salt-okunur çalışır. Eksik bir araç varsa neyin çalışmayacağını ve dağıtımınıza uygun kurulum komutunu yazar.
+`scripts/doctor.sh` salt-okunur çalışır. Eksik bir zorunlu araç varsa başlatmadan durur ve eksiklerin listesini yazar.
 
 ## Özellikler
 

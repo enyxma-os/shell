@@ -33,13 +33,13 @@ enyxma.shell.enable = true;
 Enyxma Shell only reads and writes `~/.config/enyxma/` and `~/.local/share/enyxma-shell/`. It does not touch your Hyprland or terminal configs.
 
 ```bash
-git clone https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma
-cd ~/.config/quickshell/enyxma
-./scripts/doctor.sh
-quickshell -p ./shell.qml
+git clone https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma && \
+  cd ~/.config/quickshell/enyxma && \
+  ./scripts/doctor.sh && \
+  quickshell -p ./shell.qml
 ```
 
-`scripts/doctor.sh` is read-only. If anything is marked `[FAIL]`, it prints the missing tool and the install command for your package manager.
+`scripts/doctor.sh` is read-only. If any required tool is missing, it stops before launching and lists what is missing.
 
 ## Features
 
