@@ -107,6 +107,7 @@ Singleton {
 
     // ── Ust Cubuk Modulleri ──────────────────────────────────────────
     property bool showWorkspaces: true
+    property bool showWindowTitle: true
     property bool showClock: true
     property bool showClockSeconds: false
     property bool clock24h: true
@@ -330,6 +331,7 @@ Singleton {
             mouseSensitivity: root.mouseSensitivity,
             naturalScroll: root.naturalScroll,
             showWorkspaces: root.showWorkspaces,
+            showWindowTitle: root.showWindowTitle,
             showClock: root.showClock,
             showClockSeconds: root.showClockSeconds,
             clock24h: root.clock24h,
@@ -822,6 +824,7 @@ Singleton {
         mouseSensitivity = 0.0
         naturalScroll = false
         showWorkspaces = true
+        showWindowTitle = true
         showClock = true
         showSystemStats = true
         showNetwork = true
@@ -916,6 +919,7 @@ Singleton {
             if (typeof d.mouseSensitivity === "number") root.mouseSensitivity = Math.max(-0.8, Math.min(0.8, d.mouseSensitivity))
             if (typeof d.naturalScroll === "boolean") root.naturalScroll = d.naturalScroll
             if (typeof d.showWorkspaces === "boolean") root.showWorkspaces = d.showWorkspaces
+            if (typeof d.showWindowTitle === "boolean") root.showWindowTitle = d.showWindowTitle
             if (typeof d.showClock === "boolean") root.showClock = d.showClock
             if (typeof d.showClockSeconds === "boolean") root.showClockSeconds = d.showClockSeconds
             if (typeof d.clock24h === "boolean") root.clock24h = d.clock24h

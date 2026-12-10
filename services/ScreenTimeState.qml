@@ -25,9 +25,16 @@ Singleton {
     id: root
 
     readonly property int sampleSec: 10
+    readonly property string stateDir: {
+        const xdg = Quickshell.env("XDG_STATE_HOME")
+        if (xdg && xdg.length > 0) return xdg + "/enyxma"
+        return (Quickshell.env("HOME") || "") + "/.local/state/enyxma"
+    }
+    readonly property string statePath: root.stateDir + "/screentime.json"
     property var days: ({})
     property string today: ""
     property bool dirty: false
+    property bool _migratedLegacy: false
 
     readonly property var todayEntry: root.days[root.today] || null
     readonly property int activeToday: root.todayEntry ? (root.todayEntry.total || 0) : 0
@@ -184,12 +191,37 @@ Singleton {
 
     FileView {
         id: dataFile
-        path: Quickshell.statePath("screentime.json")
+        path: root.statePath
         printErrors: false
         onLoaded: root.load(dataFile.text())
-        // onLoadFailed: boş geçmiş — sahte veri ÜRETİLMEZ.
-        onLoadFailed: root.load("{}")
+        onLoadFailed: {
+            if (!root._migratedLegacy) {
+                root._migratedLegacy = true
+                legacyFile.reload()
+            } else {
+                root.load("{}")
+            }
+        }
     }
 
+    // Eski by-shell/<hash>/screentime.json dosyasindan tek seferlik gecis
+    FileView {
+        id: legacyFile
+        path: Quickshell.statePath("screentime.json")
+        printErrors: false
+        blockLoading: false
+        onLoaded: {
+            if (root._migratedLegacy) {
+                root.load(legacyFile.text())
+                root.dirty = true
+                root.persist()
+            }
+        }
+        onLoadFailed: {
+            if (root._migratedLegacy) root.load("{}")
+        }
+    }
+
+    Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", root.stateDir])
     Component.onDestruction: root.persist()
 }

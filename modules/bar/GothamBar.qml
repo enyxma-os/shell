@@ -126,7 +126,29 @@ Rectangle {
 
         // Dikey Izgara Ayirici
         Rectangle {
-            visible: SettingsState.showWorkspaces && MediaState.hasMedia
+            visible: SettingsState.showWorkspaces && ((SettingsState.showWindowTitle && HyprlandState.activeWindowTitle.length > 0) || MediaState.hasMedia)
+            Layout.fillHeight: true
+            Layout.preferredWidth: 1
+            color: Theme.borderSubtle
+        }
+
+        // Aktif Pencere Basligi
+        Text {
+            visible: SettingsState.showWindowTitle && HyprlandState.activeWindowTitle.length > 0
+            text: HyprlandState.activeWindowTitle
+            color: Theme.textSecondary
+            font.family: Theme.fontMono
+            font.pixelSize: Theme.fontSizeSmall
+            elide: Text.ElideRight
+            Layout.alignment: Qt.AlignVCenter
+            Layout.leftMargin: Theme.spacingSmall
+            Layout.rightMargin: Theme.spacingSmall
+            Layout.maximumWidth: 260
+        }
+
+        // Dikey Izgara Ayirici (Pencere Basligi ile Medya arasinda)
+        Rectangle {
+            visible: SettingsState.showWindowTitle && HyprlandState.activeWindowTitle.length > 0 && MediaState.hasMedia
             Layout.fillHeight: true
             Layout.preferredWidth: 1
             color: Theme.borderSubtle

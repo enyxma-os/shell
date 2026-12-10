@@ -69,6 +69,19 @@ Rectangle {
             visible: SettingsState.showWorkspaces
         }
 
+        // Aktif Pencere Basligi
+        Text {
+            visible: SettingsState.showWindowTitle && HyprlandState.activeWindowTitle.length > 0
+            text: HyprlandState.activeWindowTitle
+            color: Theme.textSecondary
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontSizeSmall
+            elide: Text.ElideRight
+            Layout.alignment: Qt.AlignVCenter
+            Layout.leftMargin: Theme.spacingXS
+            Layout.maximumWidth: 260
+        }
+
         // Calan Medya
         MediaWidget {
             id: mediaWidget
