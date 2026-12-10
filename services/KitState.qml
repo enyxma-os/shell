@@ -177,33 +177,37 @@ Singleton {
 
     readonly property var cmdCategories: {
         var _l = I18n.lang
-        return [
+        var cats = [
             { id: "all",      label: I18n.t("Tümü", "All") },
             { id: "starred",  label: I18n.t("Yıldızlı", "Starred") },
-            { id: "enyxma",   label: "Enyxma" },
-            { id: "nixos",    label: "NixOS" },
-            { id: "hyprland", label: "Hyprland" },
-            { id: "system",   label: I18n.t("Sistem & Ağ", "System & Network") }
+            { id: "enyxma",   label: "Enyxma" }
         ]
+        if (SettingsState.isNixos) cats.push({ id: "nixos", label: "NixOS" })
+        cats.push({ id: "hyprland", label: "Hyprland" })
+        cats.push({ id: "system",   label: I18n.t("Sistem & Ağ", "System & Network") })
+        return cats
     }
 
     readonly property var commands: {
         var _l = I18n.lang
-        return [
-            // ── Enyxma ──
-            {
+        var list = []
+        // ── Enyxma ──
+        if (SettingsState.isNixos) {
+            list.push({
                 id: "enyxma-update",
                 category: "enyxma",
                 title: I18n.t("Enyxma Sistem Güncelleme", "Update Enyxma System"),
                 cmd: "enyxma-update",
                 desc: I18n.t("Ön disk kontrolü ile flake güncellemesi ve güvenli sistem geçişi", "Pre-flight disk check, flake update, and safe system switch"),
                 inTerminal: true
-            },
+            })
+        }
+        list.push(
             {
                 id: "enyxma-shell-restart",
                 category: "enyxma",
                 title: I18n.t("Enyxma Kabuğu Yeniden Başlat", "Restart Enyxma Shell"),
-                cmd: "systemctl --user restart enyxma-shell.service",
+                cmd: SettingsState.isNixos ? "systemctl --user restart enyxma-shell.service" : "pkill -x quickshell; quickshell -p ~/.config/quickshell/enyxma/shell.qml &",
                 desc: I18n.t("Quickshell masaüstü kabuğunu canlı olarak yeniden başlatır", "Restarts the Quickshell desktop shell live"),
                 inTerminal: false
             },
@@ -230,57 +234,63 @@ Singleton {
                 cmd: "enyxma-shell-ipc settings toggle",
                 desc: I18n.t("Masaüstü ayarlar panelini açar", "Opens the desktop settings window"),
                 inTerminal: false
-            },
-            // ── NixOS ──
-            {
-                id: "nh-os-switch",
-                category: "nixos",
-                title: I18n.t("NixOS Yapılandırmayı Uygula", "Switch NixOS Configuration"),
-                cmd: "nh os switch",
-                desc: I18n.t("Aktif flake yapılandırmasını derleyip canlı sisteme geçirir", "Builds and activates the current flake configuration"),
-                inTerminal: true
-            },
-            {
-                id: "nh-os-boot",
-                category: "nixos",
-                title: I18n.t("Sonraki Açılış İçin Derle", "Build for Next Boot"),
-                cmd: "nh os boot",
-                desc: I18n.t("Canlı oturumu etkilemeden bir sonraki açılış neslini hazırlar", "Prepares the next boot generation without touching live session"),
-                inTerminal: true
-            },
-            {
-                id: "nh-clean",
-                category: "nixos",
-                title: I18n.t("Eski Nesilleri Temizle", "Clean Old Generations"),
-                cmd: "nh clean all --keep 5",
-                desc: I18n.t("Son 5 nesli koruyarak gereksiz Nix store dosyalarını siler", "Keeps the last 5 generations and garbage-collects the store"),
-                inTerminal: true
-            },
-            {
-                id: "nix-generations",
-                category: "nixos",
-                title: I18n.t("NixOS Nesillerini Listele", "List NixOS Generations"),
-                cmd: "nixos-rebuild list-generations",
-                desc: I18n.t("Önyükleme menüsündeki tüm sistem nesillerini gösterir", "Lists all available system generations"),
-                inTerminal: true
-            },
-            {
-                id: "nix-flake-check",
-                category: "nixos",
-                title: I18n.t("Flake Doğrulama Çalıştır", "Run Flake Check"),
-                cmd: "nix flake check",
-                desc: I18n.t("Bulunulan dizindeki flake çıktılarını ve testleri doğrular", "Validates flake outputs and checks in current directory"),
-                inTerminal: true
-            },
-            {
-                id: "nix-store-size",
-                category: "nixos",
-                title: I18n.t("Disk ve Nix Store Durumu", "Check Disk & Nix Store"),
-                cmd: "df -h / /persist /nix/store",
-                desc: I18n.t("Kök, kalıcı alan ve Nix deposu boş alanını gösterir", "Displays free space on root, persist, and Nix store"),
-                inTerminal: true
-            },
-            // ── Hyprland ──
+            }
+        )
+        // ── NixOS ──
+        if (SettingsState.isNixos) {
+            list.push(
+                {
+                    id: "nh-os-switch",
+                    category: "nixos",
+                    title: I18n.t("NixOS Yapılandırmayı Uygula", "Switch NixOS Configuration"),
+                    cmd: "nh os switch",
+                    desc: I18n.t("Aktif flake yapılandırmasını derleyip canlı sisteme geçirir", "Builds and activates the current flake configuration"),
+                    inTerminal: true
+                },
+                {
+                    id: "nh-os-boot",
+                    category: "nixos",
+                    title: I18n.t("Sonraki Açılış İçin Derle", "Build for Next Boot"),
+                    cmd: "nh os boot",
+                    desc: I18n.t("Canlı oturumu etkilemeden bir sonraki açılış neslini hazırlar", "Prepares the next boot generation without touching live session"),
+                    inTerminal: true
+                },
+                {
+                    id: "nh-clean",
+                    category: "nixos",
+                    title: I18n.t("Eski Nesilleri Temizle", "Clean Old Generations"),
+                    cmd: "nh clean all --keep 5",
+                    desc: I18n.t("Son 5 nesli koruyarak gereksiz Nix store dosyalarını siler", "Keeps the last 5 generations and garbage-collects the store"),
+                    inTerminal: true
+                },
+                {
+                    id: "nix-generations",
+                    category: "nixos",
+                    title: I18n.t("NixOS Nesillerini Listele", "List NixOS Generations"),
+                    cmd: "nixos-rebuild list-generations",
+                    desc: I18n.t("Önyükleme menüsündeki tüm sistem nesillerini gösterir", "Lists all available system generations"),
+                    inTerminal: true
+                },
+                {
+                    id: "nix-flake-check",
+                    category: "nixos",
+                    title: I18n.t("Flake Doğrulama Çalıştır", "Run Flake Check"),
+                    cmd: "nix flake check",
+                    desc: I18n.t("Bulunulan dizindeki flake çıktılarını ve testleri doğrular", "Validates flake outputs and checks in current directory"),
+                    inTerminal: true
+                },
+                {
+                    id: "nix-store-size",
+                    category: "nixos",
+                    title: I18n.t("Disk ve Nix Store Durumu", "Check Disk & Nix Store"),
+                    cmd: "df -h / /nix/store",
+                    desc: I18n.t("Kök ve Nix deposu boş alanını gösterir", "Displays free space on root and Nix store"),
+                    inTerminal: true
+                }
+            )
+        }
+        // ── Hyprland & Sistem ──
+        list.push(
             {
                 id: "hypr-reload",
                 category: "hyprland",
@@ -338,7 +348,8 @@ Singleton {
                 desc: I18n.t("Tanımlı tüm KVM/QEMU sanal makinelerinin durumunu gösterir", "Shows state of all KVM/QEMU virtual machines"),
                 inTerminal: true
             }
-        ]
+        )
+        return list
     }
 
     Timer {

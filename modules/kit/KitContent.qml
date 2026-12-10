@@ -32,7 +32,7 @@ FocusScope {
     property bool jsonValid: true
 
     property string codecMode: "base64"     // "base64" | "url"
-    property string codecInput: "Enyxma OS // NixOS + Hyprland"
+    property string codecInput: "Enyxma Shell // Hyprland"
     property string codecOutput: ""
     property string codecError: ""
 
@@ -421,7 +421,9 @@ FocusScope {
                             text: KitState.activeTab === "keys"
                                 ? I18n.t("Kısayol ara... (örn: kayıt, workspace, terminal)", "Search shortcuts... (e.g. record, workspace, terminal)")
                                 : (KitState.activeTab === "commands"
-                                    ? I18n.t("Komut ara... (örn: nh, hyprctl, journalctl)", "Search commands... (e.g. nh, hyprctl, journalctl)")
+                                    ? (SettingsState.isNixos
+                                        ? I18n.t("Komut ara... (örn: nh, hyprctl, journalctl)", "Search commands... (e.g. nh, hyprctl, journalctl)")
+                                        : I18n.t("Komut ara... (örn: hyprctl, journalctl, df)", "Search commands... (e.g. hyprctl, journalctl, df)"))
                                     : I18n.t("Araçlar aktif — sekme değiştirmek için Ctrl+1..3", "Tools active — press Ctrl+1..3 to switch tabs"))
                             color: Theme.textSecondary
                             opacity: 0.72
