@@ -278,7 +278,7 @@ Rectangle {
         // Dikey Izgara Ayirici
         Rectangle {
             Layout.column: (SettingsState.barOrderIndex("network") + 1) * 2
-            visible: SettingsState.showNetwork
+            visible: SettingsState.showNetwork && !SettingsState.unifiedSystemCapsule
             Layout.fillHeight: true
             Layout.preferredWidth: 1
             color: Theme.borderSubtle
@@ -287,7 +287,7 @@ Rectangle {
         // 3. Ag Hucresi
         Rectangle {
             Layout.column: (SettingsState.barOrderIndex("network") + 1) * 2 + 1
-            visible: SettingsState.showNetwork
+            visible: SettingsState.showNetwork && !SettingsState.unifiedSystemCapsule
             Layout.fillHeight: true
             implicitWidth: netRow.implicitWidth + 16
             radius: 0
@@ -351,7 +351,7 @@ Rectangle {
         // Dikey Izgara Ayirici
         Rectangle {
             Layout.column: (SettingsState.barOrderIndex("volume") + 1) * 2
-            visible: SettingsState.showVolume
+            visible: SettingsState.showVolume && !SettingsState.unifiedSystemCapsule
             Layout.fillHeight: true
             Layout.preferredWidth: 1
             color: Theme.borderSubtle
@@ -360,7 +360,7 @@ Rectangle {
         // 4. Ses Hucresi
         Rectangle {
             Layout.column: (SettingsState.barOrderIndex("volume") + 1) * 2 + 1
-            visible: SettingsState.showVolume
+            visible: SettingsState.showVolume && !SettingsState.unifiedSystemCapsule
             Layout.fillHeight: true
             implicitWidth: volRow.implicitWidth + root.cellPad
             radius: 0
@@ -436,21 +436,59 @@ Rectangle {
             RowLayout {
                 id: sysRow
                 anchors.centerIn: parent
-                spacing: 4
+                spacing: 6
 
+                // Birlesik Sistem Kapsulu: Ag simgesi
                 Text {
-                    text: SystemState.isBatteryPresent ? (SystemState.isCharging ? "󰂄" : "󰁹") : "󰚥"
-                    color: SystemState.isControlCenterOpen ? Theme.accent : Theme.textSecondary
+                    visible: SettingsState.unifiedSystemCapsule
+                    text: {
+                        if (!NetworkState.isConnected) return "󰤭"
+                        if (NetworkState.connectionType === "ethernet") return "󰈀"
+                        if (NetworkState.signalStrength > 75) return "󰤨"
+                        if (NetworkState.signalStrength > 50) return "󰤥"
+                        return "󰤢"
+                    }
+                    color: SystemState.isControlCenterOpen ? Theme.accent : (NetworkState.isConnected ? Theme.textSecondary : Theme.textMuted)
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeSmall
                 }
 
-                Text {
-                    text: SystemState.isBatteryPresent ? I18n.pct(SystemState.batteryPercent) : "AC"
-                    color: SystemState.isControlCenterOpen ? Theme.accent : Theme.textPrimary
-                    font.family: Theme.fontMono
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.bold: true
+                // Birlesik Sistem Kapsulu: Ses simgesi ve yuzde
+                Row {
+                    visible: SettingsState.unifiedSystemCapsule
+                    spacing: 3
+                    Text {
+                        text: AudioState.muted ? "󰖁" : (AudioState.volume > 0.66 ? "󰕾" : (AudioState.volume > 0.33 ? "󰖀" : "󰕿"))
+                        color: AudioState.muted ? Theme.danger : (SystemState.isControlCenterOpen ? Theme.accent : Theme.textSecondary)
+                        font.family: Theme.fontMono
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
+                    Text {
+                        text: AudioState.muted ? "MUTE" : (root.pad2(Math.round(AudioState.volume * 100)) + "%")
+                        color: AudioState.muted ? Theme.danger : (SystemState.isControlCenterOpen ? Theme.accent : Theme.textPrimary)
+                        font.family: Theme.fontMono
+                        font.pixelSize: Theme.fontSizeSmall
+                        font.bold: true
+                    }
+                }
+
+                // Guc / Pil simgesi
+                Row {
+                    spacing: 4
+                    Text {
+                        text: SystemState.isBatteryPresent ? (SystemState.isCharging ? "󰂄" : "󰁹") : "󰚥"
+                        color: SystemState.isControlCenterOpen ? Theme.accent : Theme.textSecondary
+                        font.family: Theme.fontMono
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
+
+                    Text {
+                        text: SystemState.isBatteryPresent ? I18n.pct(SystemState.batteryPercent) : "AC"
+                        color: SystemState.isControlCenterOpen ? Theme.accent : Theme.textPrimary
+                        font.family: Theme.fontMono
+                        font.pixelSize: Theme.fontSizeSmall
+                        font.bold: true
+                    }
                 }
             }
 
@@ -459,7 +497,19 @@ Rectangle {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: SystemState.toggleControlCenter()
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: (mouse) => {
+                    if (mouse.button === Qt.RightButton && SettingsState.unifiedSystemCapsule) {
+                        AudioState.toggleMute()
+                    } else {
+                        SystemState.toggleControlCenter()
+                    }
+                }
+                onWheel: (wheel) => {
+                    if (!SettingsState.unifiedSystemCapsule) return
+                    const delta = wheel.angleDelta.y > 0 ? 0.05 : -0.05
+                    AudioState.setVolume(Math.max(0.0, Math.min(1.0, AudioState.volume + delta)))
+                }
             }
         }
 

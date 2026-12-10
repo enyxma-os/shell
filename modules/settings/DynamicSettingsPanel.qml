@@ -34,6 +34,7 @@ Item {
         var fixed = [
             { prop: "showWorkspaces",   orderKey: "", icon: "󰍹", label: I18n.t("Çalışma Alanları", "Workspaces"), desc: I18n.t("Aktif ve dolu masaüstü numaraları", "Active and occupied workspace indicators") },
             { prop: "showWindowTitle",  orderKey: "", icon: "󰖯", label: I18n.t("Aktif Pencere Adı", "Active Window Title"), desc: I18n.t("Üst çubukta odaktaki pencere başlığını gösterir", "Shows the focused window title in the top bar") },
+            { prop: "unifiedSystemCapsule", orderKey: "", icon: "󰒓", label: I18n.t("Birleşik Sistem Kapsülü", "Unified System Capsule"), desc: I18n.t("Ağ, ses ve güç göstergelerini tek Kontrol Merkezi kapsülünde toplar", "Combines network, audio, and power into one Control Center capsule") },
             { prop: "showClock",        orderKey: "", icon: "󰥔", label: I18n.t("Saat ve Hava Durumu", "Clock & Weather"), desc: I18n.t("Tarih, saat ve canlı sıcaklık bilgisi", "Date, time, and live weather status") },
             { prop: "showClockSeconds", orderKey: "", icon: "󱎫", label: I18n.t("Saniye Göster", "Show Seconds"), desc: I18n.t("Üst bar saatinde saniye bilgisini gösterir", "Display seconds on the top bar clock") },
             { prop: "clock24h",         orderKey: "", icon: "󰥔", label: I18n.t("24 Saat Biçimi", "24-Hour Clock"), desc: I18n.t("Kapalıysa 12 saatlik AM/PM biçimi kullanılır", "Uses 12-hour AM/PM format when disabled") },

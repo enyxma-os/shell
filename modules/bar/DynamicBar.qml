@@ -124,14 +124,14 @@ Rectangle {
         NetworkWidget {
             id: networkWidget
             Layout.column: SettingsState.barOrderIndex("network") + 1
-            visible: SettingsState.showNetwork
+            visible: SettingsState.showNetwork && !SettingsState.unifiedSystemCapsule
         }
 
         // Ses Duzeyi ve Karistirici
         EnyxmaPill {
             id: volumePill
             Layout.column: SettingsState.barOrderIndex("volume") + 1
-            visible: SettingsState.showVolume
+            visible: SettingsState.showVolume && !SettingsState.unifiedSystemCapsule
             implicitHeight: 24
             isActive: AudioState.isOpen || AudioState.muted
 
