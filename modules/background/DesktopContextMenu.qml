@@ -251,8 +251,8 @@ PanelWindow {
                             onClicked: {
                                 SystemState.closeDesktopMenu()
                                 if (modelData.id === "terminal") {
-                                    var term = (SettingsState && SettingsState.defaultTerminal === "foot") ? "foot" : "kitty"
-                                    Quickshell.execDetached([term])
+                                    var pref = (SettingsState && SettingsState.defaultTerminal === "foot") ? "foot" : "kitty"
+                                    Quickshell.execDetached(["sh", "-c", "for t in \"$1\" kitty foot alacritty wezterm ghostty; do command -v \"$t\" >/dev/null 2>&1 && exec \"$t\"; done", "_", pref])
                                 } else if (modelData.id === "cc") {
                                     SystemState.openControlCenter()
                                 } else if (modelData.id === "kit") {
