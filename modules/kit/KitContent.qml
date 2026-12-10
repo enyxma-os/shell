@@ -36,7 +36,7 @@ FocusScope {
     property string codecOutput: ""
     property string codecError: ""
 
-    property string hexInput: "#F59E0B"
+    property string hexInput: String(Theme.accent)
     property string chmodInput: "755"
 
     // ── Yardimci saf JS arac fonksiyonlari ────────────────────────────

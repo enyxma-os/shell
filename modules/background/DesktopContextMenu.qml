@@ -251,8 +251,7 @@ PanelWindow {
                             onClicked: {
                                 SystemState.closeDesktopMenu()
                                 if (modelData.id === "terminal") {
-                                    var pref = (SettingsState && SettingsState.defaultTerminal === "foot") ? "foot" : "kitty"
-                                    Quickshell.execDetached(["sh", "-c", "for t in \"$1\" kitty foot alacritty wezterm ghostty; do command -v \"$t\" >/dev/null 2>&1 && exec \"$t\"; done", "_", pref])
+                                    Quickshell.execDetached([SettingsState.resolvedTerminal])
                                 } else if (modelData.id === "cc") {
                                     SystemState.openControlCenter()
                                 } else if (modelData.id === "kit") {
@@ -260,7 +259,7 @@ PanelWindow {
                                 } else if (modelData.id === "settings") {
                                     SettingsState.open("")
                                 } else if (modelData.id === "record") {
-                                    Quickshell.execDetached(["sh", "-c", "command -v enyxma-record >/dev/null 2>&1 && enyxma-record panel toggle || true"])
+                                    Quickshell.execDetached(["enyxma-record", "panel", "toggle"])
                                 } else if (modelData.id === "reload") {
                                     Quickshell.execDetached(["hyprctl", "reload"])
                                 }
@@ -298,13 +297,13 @@ PanelWindow {
                                 spacing: 5
                                 Text {
                                     text: modelData.icon
-                                    color: (pwrMa.containsMouse && modelData.id === "session") ? "#ffffff" : Theme.textSecondary
+                                    color: (pwrMa.containsMouse && modelData.id === "session") ? Theme.textOnAccent : Theme.textSecondary
                                     font.family: Theme.fontMono
                                     font.pixelSize: 11
                                 }
                                 Text {
                                     text: modelData.label
-                                    color: (pwrMa.containsMouse && modelData.id === "session") ? "#ffffff" : Theme.textPrimary
+                                    color: (pwrMa.containsMouse && modelData.id === "session") ? Theme.textOnAccent : Theme.textPrimary
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 10
                                     font.bold: true

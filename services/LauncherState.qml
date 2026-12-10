@@ -264,7 +264,7 @@ Singleton {
     function activateItem(item) {
         if (!item) return
         if (item.kind === "calc") {
-            Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | wl-copy", "_", String(item.result || "")])
+            Quickshell.execDetached(["wl-copy", "--", String(item.result || "")])
             close()
         } else if (item.kind === "app") {
             launch(item.entry)

@@ -50,7 +50,7 @@ Singleton {
     function copyText(text) {
         var payload = String(text || "")
         if (payload === "") return
-        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | wl-copy", "_", payload])
+        Quickshell.execDetached(["wl-copy", "--", payload])
         root.showToast(I18n.t("Panoya kopyalandı", "Copied to clipboard"))
     }
 
@@ -59,15 +59,15 @@ Singleton {
         if (c === "") return
         root.close()
         if (inTerminal) {
-            var term = (SettingsState && SettingsState.defaultTerminal === "foot") ? "foot" : "kitty"
+            var term = (SettingsState && SettingsState.resolvedTerminal) ? SettingsState.resolvedTerminal : "kitty"
             var hold = c + "; printf '\\n\\033[90m--- %s ---\\033[0m\\n' '" + I18n.t("Kapatmak için Enter", "Press Enter to close") + "'; read -r _"
             if (term === "foot") {
                 Quickshell.execDetached(["foot", "-e", "sh", "-c", hold])
             } else {
-                Quickshell.execDetached(["kitty", "-o", "remember_window_size=no", "-e", "sh", "-c", hold])
+                Quickshell.execDetached([term, "-e", "sh", "-c", hold])
             }
         } else {
-            Quickshell.execDetached(["sh", "-c", c])
+            Quickshell.execDetached(c.split(/\s+/))
         }
     }
 

@@ -134,4 +134,20 @@ Singleton {
         { "name": "Sade Cam",     "cfg": { "bgKind": "solid",  "bgSolid": "#1E293B", "padding": 72, "roundness": 14, "borderW": 1, "shadowStrength": 25, "shadowBlur": 35, "shadowDist": 12, "shadowAngle": 90 } },
         { "name": "Ham Kırpma",   "cfg": { "bgKind": "none",   "padding": 0,  "roundness": 0,  "borderW": 0, "shadowStrength": 0 } }
     ]
+
+    // ── Duvar Kağıdı & Tema Palet Katalogları ─────────────────────────
+    readonly property var gothamPalettes: [
+        { id: "amber",   name: "Gotham Amber",   swatches: ["#0A0D12", "#141923", "#F59E0B", "#FBBF24", "#E2E8F0"] },
+        { id: "crimson", name: "Gotham Crimson", swatches: ["#0A0B0F", "#171219", "#EF4444", "#F87171", "#F1F5F9"] },
+        { id: "arkham",  name: "Gotham Arkham",  swatches: ["#090D11", "#111A22", "#38BDF8", "#7DD3FC", "#E2E8F0"] }
+    ]
+    readonly property var dynamicPalettes: [
+        { id: "auto",       name: "Auto (Wallpaper)", seed: "",        swatches: ["#0B0F17", "#1E293B", "#38BDF8", "#818CF8", "#F2F4F8"] },
+        { id: "catppuccin", name: "Catppuccin Mocha", seed: "#CBA6F7", swatches: ["#1E1E2E", "#313244", "#CBA6F7", "#89B4FA", "#CDD6F4"] },
+        { id: "tokyonight", name: "Tokyo Night",      seed: "#7AA2F7", swatches: ["#1A1B26", "#24283B", "#7AA2F7", "#BB9AF7", "#C0CAF5"] },
+        { id: "gruvbox",    name: "Gruvbox Dark",     seed: "#FABD2F", swatches: ["#282828", "#3C3836", "#FABD2F", "#FE8019", "#EBDBB2"] },
+        { id: "dracula",    name: "Dracula",          seed: "#BD93F9", swatches: ["#282A36", "#44475A", "#BD93F9", "#FF79C6", "#F8F8F2"] },
+        { id: "nord",       name: "Nord",             seed: "#88C0D0", swatches: ["#2E3440", "#3B4252", "#88C0D0", "#81A1C1", "#ECEFF4"] },
+        { id: "kanagawa",   name: "Kanagawa Wave",    seed: "#7E9CD8", swatches: ["#1F1F28", "#2A2A37", "#7E9CD8", "#957FB8", "#DCD7BA"] }
+    ]
 }

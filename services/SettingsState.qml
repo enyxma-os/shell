@@ -50,6 +50,11 @@ Singleton {
     property string nixosGeneration: "—"
     property string nixosHost: "—"
     property string nixosFlakePath: "/etc/nixos"
+    property string detectedTerminal: ""
+    readonly property string resolvedTerminal: {
+        if (root.detectedTerminal && root.detectedTerminal.length > 0) return root.detectedTerminal
+        return (root.defaultTerminal === "foot") ? "foot" : "kitty"
+    }
     property string copyFeedback: ""
 
     readonly property var maintenanceCommands: {
@@ -1073,7 +1078,7 @@ Singleton {
     function copyCommand(cmd) {
         var payload = String(cmd || "").trim()
         if (payload === "") return
-        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | wl-copy", "_", payload])
+        Quickshell.execDetached(["wl-copy", "--", payload])
         root.copyFeedback = I18n.t("Panoya kopyalandı", "Copied to clipboard")
         copyFeedbackTimer.restart()
     }
@@ -1108,7 +1113,8 @@ Singleton {
             "  elif [ -d \"$HOME/nixos-config\" ]; then fp=\"$HOME/nixos-config\"; " +
             "  else fp='/etc/nixos'; fi; " +
             "fi; " +
-            "printf '%s|%s|%s|%s|%s|%s|%s\n' \"$isnix\" \"$hasnh\" \"$ver\" \"$ker\" \"$gen\" \"$hst\" \"$fp\""
+            "term=''; for t in kitty foot alacritty wezterm ghostty; do command -v \"$t\" >/dev/null 2>&1 && { term=\"$t\"; break; }; done; " +
+            "printf '%s|%s|%s|%s|%s|%s|%s|%s\n' \"$isnix\" \"$hasnh\" \"$ver\" \"$ker\" \"$gen\" \"$hst\" \"$fp\" \"$term\""
         ]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -1121,6 +1127,7 @@ Singleton {
                     root.nixosGeneration = parts[4] || "—"
                     root.nixosHost = parts[5] || "—"
                     root.nixosFlakePath = parts[6] || "/etc/nixos"
+                    if (parts.length >= 8 && parts[7]) root.detectedTerminal = parts[7]
                 }
             }
         }

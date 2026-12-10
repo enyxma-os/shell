@@ -93,7 +93,13 @@ Singleton {
     Process {
         id: refreshProc
         running: false
-        command: ["sh", "-c", "command -v enyxma-update >/dev/null 2>&1 && enyxma-update status --quiet || exit 127"]
+        command: ["enyxma-update", "status", "--quiet"]
+        onRunningChanged: {
+            if (!running && root.refreshing) {
+                root.refreshing = false
+                root.toolMissing = true
+            }
+        }
         onExited: (code) => {
             root.refreshing = false
             if (code === 127) {
