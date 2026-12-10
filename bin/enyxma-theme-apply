@@ -102,9 +102,27 @@ extract_vibrant_hex() {
   printf '%s\n' "$hex"
 }
 
+detect_icon_theme() {
+  local base
+  for base in "$HOME/.local/share" /usr/share /run/current-system/sw/share; do
+    if [ -d "$base/icons/Papirus-Dark" ]; then
+      printf '%s\n' "Papirus-Dark"
+      return
+    fi
+  done
+  local IFS=":"
+  for base in ${XDG_DATA_DIRS:-}; do
+    if [ -d "$base/icons/Papirus-Dark" ]; then
+      printf '%s\n' "Papirus-Dark"
+      return
+    fi
+  done
+  printf '%s\n' "Adwaita"
+}
+
 CUR_THEME="Bibata-Modern-Ice"
 CUR_SIZE="24"
-ICON_THEME="Papirus-Dark"
+ICON_THEME="$(detect_icon_theme)"
 
 sync_hyprland() {
   if [ ! -f "$HOME/.config/hypr/colors.lua" ]; then

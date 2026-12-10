@@ -783,6 +783,7 @@ Item {
                         }
 
                         Rectangle {
+                            visible: SettingsState.isNixos || !UpdateState.toolMissing
                             width: parent.width
                             implicitHeight: 54
                             radius: 0

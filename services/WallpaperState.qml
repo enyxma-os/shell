@@ -46,7 +46,11 @@ Singleton {
     }
 
     readonly property string matugenConfig: root.shellDir + "/matugen.toml"
-    readonly property string themeApplyBin: root.shellDir + "/enyxma-theme-apply"
+    readonly property string themeApplyBin: {
+        const env = Quickshell.env("ENYXMA_SHELL_DIR")
+        if (env && env.length > 0) return env + "/enyxma-theme-apply"
+        return root.shellDir + "/bin/enyxma-theme-apply"
+    }
     readonly property string defaultWallpaper: "file://" + root.shellDir + "/assets/wallpapers/enyxma-obsidian-monolith.jpg"
     readonly property string defaultGothamWallpaper: "file://" + root.shellDir + "/assets/wallpapers/gotham/gotham-dark-city.png"
 
@@ -213,6 +217,7 @@ Singleton {
     Process {
         id: themeApplyProc
         command: []
+        environment: ({ ENYXMA_SHELL_DIR: root.shellDir })
         running: false
         onExited: (code) => {
             if (root._pendingThemeArgs !== null) {
