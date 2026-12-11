@@ -10,10 +10,10 @@ Singleton {
     property bool isOpen: false
     property bool isStreaming: false
     property var messages: []
-    property string activeTab: "chat" // chat | usage
+    property string activeTab: "chat" // chat
 
     function setTab(tab) {
-        if (tab === "chat" || tab === "usage") {
+        if (tab === "chat") {
             activeTab = tab
             if (!isOpen) open()
         }

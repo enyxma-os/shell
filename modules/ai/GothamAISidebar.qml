@@ -6,11 +6,7 @@ import "."
 Item {
     id: root
 
-    readonly property real currentTabH: {
-        if (AIState.activeTab === "chat") return 540
-        if (AIState.activeTab === "usage") return 440
-        return 500
-    }
+    readonly property real currentTabH: 540
 
     Rectangle {
         id: dockCard
@@ -117,8 +113,7 @@ Item {
                             model: {
                                 var _l = I18n.lang
                                 return [
-                                    { id: "chat", icon: "󰭹", label: I18n.t("SOHBET", "CHAT") },
-                                    { id: "usage", icon: "󰄪", label: I18n.t("KULLANIM", "USAGE") }
+                                    { id: "chat", icon: "󰭹", label: I18n.t("SOHBET", "CHAT") }
                                 ]
                             }
 
@@ -189,12 +184,11 @@ Item {
                 clip: true
 
                 Component { id: chatComponent; ChatTab {} }
-                Component { id: usageComponent; UsageTab {} }
 
                 Loader {
                     id: tabLoader
                     anchors.fill: parent
-                    sourceComponent: AIState.activeTab === "usage" ? usageComponent : chatComponent
+                    sourceComponent: chatComponent
                 }
             }
         }

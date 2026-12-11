@@ -20,6 +20,7 @@ Item {
         var _l = I18n.lang
         return [
             { key: "overview",   icon: "󰋜", label: I18n.t("GENEL BAKIŞ", "OVERVIEW"),         title: I18n.t("SİSTEM GENEL BAKIŞ", "SYSTEM OVERVIEW"),           subtitle: I18n.t("Donanım telemetrisi, aktif ekran ve hızlı ayar kısayolları", "Hardware telemetry, active display, and quick settings") },
+            { key: "usage",      icon: "󰄪", label: I18n.t("KULLANIM", "USAGE"),               title: I18n.t("EKRAN SÜRESİ VE KULLANIM", "SCREEN TIME & USAGE"),   subtitle: I18n.t("Günlük aktif süre, sistem çalışma süresi ve uygulama dağılımı", "Daily active time, system uptime, and application breakdown") },
             { key: "appearance", icon: "󰏘", label: I18n.t("GÖRÜNÜM", "APPEARANCE"),           title: I18n.t("GÖRÜNÜM VE PENCERE", "APPEARANCE & WINDOW"),       subtitle: I18n.t("Tasarım kimliği, canlı önizleme ve Hyprland pencere geometrisi", "Visual identity, live preview, and Hyprland window geometry") },
             { key: "bar",        icon: "󰕮", label: I18n.t("ÜST ÇUBUK", "TOP BAR"),             title: I18n.t("ÜST ÇUBUK MODÜLLERİ", "TOP BAR MODULES"),          subtitle: I18n.t("Panelde görünecek bileşenleri canlı olarak yönetin", "Toggle top bar components live") },
             { key: "display",    icon: "󰍹", label: I18n.t("EKRAN", "DISPLAY"),                title: I18n.t("EKRAN VE MONİTÖRLER", "DISPLAY & MONITORS"),       subtitle: I18n.t("Çözünürlük, yenileme hızı ve görüntü ölçeklendirme", "Resolution, refresh rate, and display scaling") },
@@ -1863,6 +1864,21 @@ Item {
                                 MouseArea { id: resetMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.resetDefaults() }
                             }
                         }
+                    }
+                }
+
+                // ── SEKME 2: KULLANIM (EKRAN SURESI) ─────────────────────────
+                Flickable {
+                    anchors.fill: parent
+                    visible: SettingsState.activeTab === "usage"
+                    contentHeight: usageSection.implicitHeight + 16
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    UsageSettingsSection {
+                        id: usageSection
+                        width: parent.width
+                        cardRadius: 0
                     }
                 }
 
