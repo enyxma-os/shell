@@ -14,12 +14,22 @@ Item {
             right: parent.right
             rightMargin: Theme.panelRightMargin
         }
-        implicitWidth: 460
-        implicitHeight: 560
+        implicitWidth: AIState.expanded ? 680 : 460
+        implicitHeight: AIState.expanded ? 660 : 560
         color: Theme.bgPanel
         radius: 0
         border.color: Theme.borderFocus
         border.width: 1
+
+        Behavior on implicitWidth {
+            enabled: !Theme.reduceMotion
+            NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutQuint }
+        }
+
+        Behavior on implicitHeight {
+            enabled: !Theme.reduceMotion
+            NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutQuint }
+        }
 
         Behavior on anchors.topMargin {
             enabled: !Theme.reduceMotion
@@ -74,6 +84,14 @@ Item {
                         font.family: Theme.fontMono
                         font.pixelSize: 9
                         font.bold: true
+                    }
+
+                    // Genişlet / Daralt
+                    Rectangle {
+                        width: 24; height: 24; radius: 0
+                        color: expMa.containsMouse ? Theme.surfaceHover : "transparent"
+                        Text { anchors.centerIn: parent; text: AIState.expanded ? "󰁌" : "󰁃"; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 12 }
+                        MouseArea { id: expMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: AIState.expanded = !AIState.expanded }
                     }
 
                     // Servisleri Yenile

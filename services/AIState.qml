@@ -18,6 +18,7 @@ Singleton {
 
     // ── Panel Durumu ──────────────────────────────────────────────────
     property bool isOpen: false
+    property bool expanded: false
     property bool isStreaming: false
     property var messages: []
     property string activeTab: "chat"          // geriye donuk uyumluluk
@@ -152,6 +153,15 @@ Singleton {
                 includeSystemContext: root.includeSystemContext
             }, null, 2))
         } catch (e) {}
+    }
+
+    function shortModelName(name) {
+        if (!name) return "Ollama"
+        let s = String(name)
+        const slash = s.lastIndexOf("/")
+        if (slash >= 0) s = s.substring(slash + 1)
+        s = s.replace(/-GGUF(?=:|$)/i, "")
+        return s
     }
 
     function selectModel(name) {

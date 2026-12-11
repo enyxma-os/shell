@@ -14,13 +14,23 @@ Item {
             right: parent.right
             rightMargin: Theme.panelRightMargin
         }
-        implicitWidth: 452
-        implicitHeight: 552
+        implicitWidth: AIState.expanded ? 672 : 452
+        implicitHeight: AIState.expanded ? 652 : 552
         color: Theme.bgPanel
         radius: Theme.radiusPanel
         border.color: Theme.borderSubtle
         border.width: Theme.borderWidth
         clip: true
+
+        Behavior on implicitWidth {
+            enabled: !Theme.reduceMotion
+            NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutQuint }
+        }
+
+        Behavior on implicitHeight {
+            enabled: !Theme.reduceMotion
+            NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutQuint }
+        }
 
         Behavior on anchors.topMargin {
             enabled: !Theme.reduceMotion
@@ -65,6 +75,13 @@ Item {
                         font.family: Theme.fontMono
                         font.pixelSize: 10
                         font.bold: true
+                    }
+
+                    Rectangle {
+                        width: 26; height: 26; radius: 13
+                        color: expMa.containsMouse ? Theme.surfaceHover : "transparent"
+                        Text { anchors.centerIn: parent; text: AIState.expanded ? "󰁌" : "󰁃"; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 12 }
+                        MouseArea { id: expMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: AIState.expanded = !AIState.expanded }
                     }
 
                     Rectangle {

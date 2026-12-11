@@ -95,14 +95,14 @@ Item {
                     }
                     Text {
                         text: AIState.ollamaOnline
-                            ? ((AIState.selectedModel || "Ollama") + (AIState.ollamaModels.length > 0 ? " ▾" : ""))
+                            ? (AIState.shortModelName(AIState.selectedModel) + (AIState.ollamaModels.length > 0 ? " ▾" : ""))
                             : "Ollama"
                         color: AIState.ollamaOnline ? Theme.textPrimary : Theme.textMuted
                         font.family: Theme.fontMono
                         font.pixelSize: 10
                         font.bold: AIState.ollamaOnline
                         elide: Text.ElideRight
-                        Layout.maximumWidth: 185
+                        Layout.maximumWidth: 210
                     }
                 }
 
@@ -239,7 +239,7 @@ Item {
                             }
 
                             Text {
-                                text: mRow.modelData
+                                text: AIState.shortModelName(mRow.modelData)
                                 color: mRow.sel ? Theme.textPrimary : Theme.textSecondary
                                 font.family: Theme.fontMono
                                 font.pixelSize: Theme.fontSizeXS
@@ -504,9 +504,10 @@ Item {
                                 left: parent.left
                                 right: parent.right
                                 top: parent.top
-                                margins: 9
+                                margins: 10
                             }
                             text: msgWrap.modelData.content || (AIState.isStreaming && msgWrap.index === AIState.messages.length - 1 ? "▍" : "")
+                            textFormat: msgWrap.isUser ? TextEdit.PlainText : TextEdit.MarkdownText
                             color: Theme.textPrimary
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
