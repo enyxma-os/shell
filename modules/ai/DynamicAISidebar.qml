@@ -6,8 +6,6 @@ import "."
 Item {
     id: root
 
-    readonly property real currentTabH: 520
-
     Rectangle {
         id: mainCard
         anchors {
@@ -16,27 +14,17 @@ Item {
             right: parent.right
             rightMargin: Theme.panelRightMargin
         }
-        implicitWidth: 432
-        implicitHeight: root.currentTabH
+        implicitWidth: 452
+        implicitHeight: 552
         color: Theme.bgPanel
         radius: Theme.radiusPanel
         border.color: Theme.borderSubtle
         border.width: Theme.borderWidth
+        clip: true
 
         Behavior on anchors.topMargin {
             enabled: !Theme.reduceMotion
-            NumberAnimation {
-                duration: Theme.animNormal
-                easing.type: Easing.OutQuint
-            }
-        }
-
-        Behavior on implicitHeight {
-            enabled: !Theme.reduceMotion
-            NumberAnimation {
-                duration: Theme.animNormal
-                easing.type: Easing.OutQuint
-            }
+            NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutQuint }
         }
 
         MouseArea {
@@ -44,127 +32,75 @@ Item {
             preventStealing: true
         }
 
-        Item {
-            id: rail
-            anchors {
-                left: parent.left
-                top: parent.top
-                bottom: parent.bottom
-                margins: 1
-            }
-            width: 52
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 0
 
+            // Dinamik Başlık Şeridi
             Rectangle {
-                anchors {
-                    right: parent.right
-                    top: parent.top
-                    bottom: parent.bottom
-                    topMargin: 12
-                    bottomMargin: 12
-                }
-                width: 1
-                color: Theme.borderSubtle
-            }
+                Layout.fillWidth: true
+                implicitHeight: 44
+                color: Theme.surface1
 
-            Column {
-                anchors {
-                    top: parent.top
-                    topMargin: 14
-                    horizontalCenter: parent.horizontalCenter
-                }
-                spacing: 6
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 14
+                    anchors.rightMargin: 10
+                    spacing: 8
 
-                readonly property var tabs: {
-                    var _l = I18n.lang
-                    return [
-                        { id: "chat", icon: "󰭹", label: I18n.t("Sohbet", "Chat") }
-                    ]
-                }
+                    Text {
+                        text: "󰧑  Thornhill"
+                        color: Theme.textPrimary
+                        font.family: Theme.fontDisplay
+                        font.pixelSize: 13
+                        font.bold: true
+                        Layout.fillWidth: true
+                    }
 
-                Repeater {
-                    model: parent.tabs
-                    delegate: Item {
-                        id: tabItem
-                        required property var modelData
-                        readonly property bool active: AIState.activeTab === modelData.id
-                        width: 44
-                        height: 50
+                    Text {
+                        text: AIState.isStreaming
+                            ? I18n.t("Akışta", "Streaming")
+                            : (AIState.effectiveBackend !== "none" ? I18n.t("Hazır", "Ready") : I18n.t("Çevrimdışı", "Offline"))
+                        color: AIState.isStreaming ? Theme.accent : (AIState.effectiveBackend !== "none" ? Theme.success : Theme.textMuted)
+                        font.family: Theme.fontMono
+                        font.pixelSize: 10
+                        font.bold: true
+                    }
 
-                        Rectangle {
-                            id: iconCircle
-                            anchors {
-                                top: parent.top
-                                horizontalCenter: parent.horizontalCenter
-                            }
-                            width: 36
-                            height: 36
-                            radius: 18
-                            color: tabItem.active ? Theme.accent
-                                : (tabMa.containsMouse ? Theme.surfaceHover : "transparent")
+                    Rectangle {
+                        width: 26; height: 26; radius: 13
+                        color: refMa.containsMouse ? Theme.surfaceHover : "transparent"
+                        Text { anchors.centerIn: parent; text: "󰑐"; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 12 }
+                        MouseArea { id: refMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: AIState.refreshServices() }
+                    }
 
-                            Behavior on color {
-                                enabled: !Theme.reduceMotion
-                                ColorAnimation { duration: Theme.animFast }
-                            }
+                    Rectangle {
+                        visible: AIState.messages.length > 0
+                        width: 26; height: 26; radius: 13
+                        color: newMa.containsMouse ? Theme.surfaceHover : "transparent"
+                        Text { anchors.centerIn: parent; text: "󰆴"; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 12 }
+                        MouseArea { id: newMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: AIState.newChat() }
+                    }
 
-                            Text {
-                                anchors.centerIn: parent
-                                text: tabItem.modelData.icon
-                                color: tabItem.active ? Theme.bgDark : Theme.textSecondary
-                                font.family: Theme.fontMono
-                                font.pixelSize: 15
-                                font.bold: tabItem.active
-
-                                Behavior on color {
-                                    enabled: !Theme.reduceMotion
-                                    ColorAnimation { duration: Theme.animFast }
-                                }
-                            }
-                        }
-
-                        Text {
-                            anchors {
-                                bottom: parent.bottom
-                                horizontalCenter: parent.horizontalCenter
-                            }
-                            text: tabItem.modelData.label
-                            color: tabItem.active ? Theme.textPrimary : Theme.textMuted
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 9
-                            font.bold: tabItem.active
-                        }
-
-                        MouseArea {
-                            id: tabMa
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: AIState.activeTab = tabItem.modelData.id
-                        }
+                    Rectangle {
+                        width: 26; height: 26; radius: 13
+                        color: clsMa.containsMouse ? Theme.surfaceHover : "transparent"
+                        Text { anchors.centerIn: parent; text: "✕"; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                        MouseArea { id: clsMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: AIState.close() }
                     }
                 }
+
+                Rectangle {
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                    height: 1
+                    color: Theme.borderSubtle
+                }
             }
-        }
 
-        Item {
-            id: contentArea
-            anchors {
-                left: rail.right
-                right: parent.right
-                top: parent.top
-                bottom: parent.bottom
-                margins: 1
-            }
-            clip: true
-
-            Component { id: chatComponent; ChatTab {} }
-
-            Loader {
-                id: tabLoader
-                anchors.fill: parent
-                sourceComponent: chatComponent
+            ChatTab {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
             }
         }
     }
 }
-

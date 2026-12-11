@@ -6,8 +6,6 @@ import "."
 Item {
     id: root
 
-    readonly property real currentTabH: 540
-
     Rectangle {
         id: dockCard
         anchors {
@@ -16,8 +14,8 @@ Item {
             right: parent.right
             rightMargin: Theme.panelRightMargin
         }
-        implicitWidth: 448
-        implicitHeight: root.currentTabH
+        implicitWidth: 460
+        implicitHeight: 560
         color: Theme.bgPanel
         radius: 0
         border.color: Theme.borderFocus
@@ -25,27 +23,12 @@ Item {
 
         Behavior on anchors.topMargin {
             enabled: !Theme.reduceMotion
-            NumberAnimation {
-                duration: Theme.animNormal
-                easing.type: Easing.OutQuint
-            }
-        }
-
-        Behavior on implicitHeight {
-            enabled: !Theme.reduceMotion
-            NumberAnimation {
-                duration: Theme.animNormal
-                easing.type: Easing.OutQuint
-            }
+            NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutQuint }
         }
 
         // Üst 2px keskin Gotham vurgu hattı
         Rectangle {
-            anchors {
-                left: parent.left
-                right: parent.right
-                top: parent.top
-            }
+            anchors { left: parent.left; right: parent.right; top: parent.top }
             height: 2
             color: Theme.accent
         }
@@ -61,137 +44,75 @@ Item {
             anchors.topMargin: 2
             spacing: 0
 
-            // Taktiksel Üst Başlık ve Sekme Şeridi
+            // Taktiksel Üst Başlık
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: 66
+                implicitHeight: 40
                 color: Theme.bgDark
 
-                ColumnLayout {
+                RowLayout {
                     anchors.fill: parent
-                    spacing: 0
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 10
+                    spacing: 8
 
-                    RowLayout {
+                    Text {
+                        text: "󰧑  THORNHILL"
+                        color: Theme.accent
+                        font.family: Theme.fontDisplay
+                        font.pixelSize: 11
+                        font.bold: true
+                        font.letterSpacing: 1.8
                         Layout.fillWidth: true
-                        Layout.leftMargin: 12
-                        Layout.rightMargin: 12
-                        Layout.topMargin: 6
-                        Layout.bottomMargin: 4
-                        spacing: 8
-
-                        Text {
-                            text: I18n.t("󰧑  ORACLE // TERMİNAL", "󰧑  ORACLE // TERMINAL")
-                            color: Theme.accent
-                            font.family: Theme.fontDisplay
-                            font.pixelSize: 11
-                            font.bold: true
-                            font.letterSpacing: 1.8
-                            Layout.fillWidth: true
-                        }
-
-                        Text {
-                            text: AIState.isStreaming ? I18n.t("AKTİF AKIŞ", "STREAMING") : I18n.t("HAZIR", "READY")
-                            color: AIState.isStreaming ? Theme.accent : Theme.textMuted
-                            font.family: Theme.fontMono
-                            font.pixelSize: 9
-                            font.bold: true
-                        }
                     }
 
+                    Text {
+                        text: AIState.isStreaming
+                            ? I18n.t("AKIŞTA", "STREAMING")
+                            : (AIState.effectiveBackend !== "none" ? I18n.t("HAZIR", "READY") : I18n.t("ÇEVRİMDIŞI", "OFFLINE"))
+                        color: AIState.isStreaming ? Theme.accent : (AIState.effectiveBackend !== "none" ? Theme.success : Theme.textMuted)
+                        font.family: Theme.fontMono
+                        font.pixelSize: 9
+                        font.bold: true
+                    }
+
+                    // Servisleri Yenile
                     Rectangle {
-                        Layout.fillWidth: true
-                        implicitHeight: 1
-                        color: Theme.borderSubtle
+                        width: 24; height: 24; radius: 0
+                        color: refMa.containsMouse ? Theme.surfaceHover : "transparent"
+                        Text { anchors.centerIn: parent; text: "󰑐"; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 12 }
+                        MouseArea { id: refMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: AIState.refreshServices() }
                     }
 
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        spacing: 0
-
-                        Repeater {
-                            model: {
-                                var _l = I18n.lang
-                                return [
-                                    { id: "chat", icon: "󰭹", label: I18n.t("SOHBET", "CHAT") }
-                                ]
-                            }
-
-                            delegate: Rectangle {
-                                id: tabBtn
-                                required property var modelData
-                                readonly property bool active: AIState.activeTab === modelData.id
-
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
-                                color: active ? Theme.surfaceActive
-                                    : (tabMa.containsMouse ? Theme.surfaceHover : "transparent")
-
-                                RowLayout {
-                                    anchors.centerIn: parent
-                                    spacing: 6
-
-                                    Text {
-                                        text: tabBtn.modelData.icon
-                                        color: tabBtn.active ? Theme.accent : Theme.textSecondary
-                                        font.family: Theme.fontMono
-                                        font.pixelSize: 12
-                                    }
-
-                                    Text {
-                                        text: tabBtn.modelData.label
-                                        color: tabBtn.active ? Theme.textPrimary : Theme.textSecondary
-                                        font.family: Theme.fontMono
-                                        font.pixelSize: 10
-                                        font.bold: tabBtn.active
-                                        font.letterSpacing: 1
-                                    }
-                                }
-
-                                Rectangle {
-                                    visible: tabBtn.active
-                                    anchors {
-                                        left: parent.left
-                                        right: parent.right
-                                        bottom: parent.bottom
-                                    }
-                                    height: 2
-                                    color: Theme.accent
-                                }
-
-                                MouseArea {
-                                    id: tabMa
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: AIState.activeTab = tabBtn.modelData.id
-                                }
-                            }
-                        }
-                    }
-
+                    // Yeni Sohbet
                     Rectangle {
-                        Layout.fillWidth: true
-                        implicitHeight: 1
-                        color: Theme.borderSubtle
+                        visible: AIState.messages.length > 0
+                        width: 24; height: 24; radius: 0
+                        color: newMa.containsMouse ? Theme.surfaceHover : "transparent"
+                        Text { anchors.centerIn: parent; text: "󰆴"; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 12 }
+                        MouseArea { id: newMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: AIState.newChat() }
                     }
+
+                    // Kapat
+                    Rectangle {
+                        width: 24; height: 24; radius: 0
+                        color: clsMa.containsMouse ? Theme.surfaceHover : "transparent"
+                        Text { anchors.centerIn: parent; text: "✕"; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 11 }
+                        MouseArea { id: clsMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: AIState.close() }
+                    }
+                }
+
+                Rectangle {
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                    height: 1
+                    color: Theme.borderSubtle
                 }
             }
 
-            Item {
+            ChatTab {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                clip: true
-
-                Component { id: chatComponent; ChatTab {} }
-
-                Loader {
-                    id: tabLoader
-                    anchors.fill: parent
-                    sourceComponent: chatComponent
-                }
             }
         }
     }
 }
-
