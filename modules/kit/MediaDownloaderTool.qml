@@ -10,6 +10,10 @@ ColumnLayout {
     id: root
     spacing: 12
 
+    onVisibleChanged: {
+        if (visible) ToolsState.refreshRecent()
+    }
+
     // ── Başlık ve Hızlı Eylemler ─────────────────────────────────────
     RowLayout {
         Layout.fillWidth: true
@@ -28,7 +32,7 @@ ColumnLayout {
             }
 
             Text {
-                text: I18n.t("yt-dlp motoru · 1000+ site · doğrudan ~/Downloads", "yt-dlp engine · 1000+ sites · straight to ~/Downloads")
+                text: I18n.t("yt-dlp motoru · 1000+ site · ~/Downloads/Enyxma", "yt-dlp engine · 1000+ sites · ~/Downloads/Enyxma")
                 color: Theme.textMuted
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeXS

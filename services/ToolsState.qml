@@ -15,7 +15,7 @@ import "."
 Singleton {
     id: root
 
-    readonly property string downloadDir: (Quickshell.env("HOME") || "") + "/Downloads"
+    readonly property string downloadDir: (Quickshell.env("HOME") || "") + "/Downloads/Enyxma"
     property string urlText: ""
     property string dlMode: "auto"       // auto | audio | mute
     property string dlQuality: "best"    // best | 1080 | 720 | 480
@@ -82,6 +82,7 @@ Singleton {
         }
         args.push("--", u)
 
+        ensureDirProc.exec(["mkdir", "-p", root.downloadDir])
         downloadProc.exec(["yt-dlp"].concat(args))
         root.urlText = ""
     }
@@ -152,7 +153,7 @@ Singleton {
                 root.refreshRecent()
                 root.notify(
                     I18n.t("İndirme Tamamlandı", "Download Completed"),
-                    I18n.t("Dosya İndirilenler klasörüne kaydedildi.", "File saved to Downloads folder.")
+                    I18n.t("Dosya ~/Downloads/Enyxma klasörüne kaydedildi.", "File saved to ~/Downloads/Enyxma folder.")
                 )
             } else {
                 root.downloadProgress = 0.0
@@ -261,6 +262,7 @@ Singleton {
     }
 
     function openDownloadsDir() {
+        ensureDirProc.exec(["mkdir", "-p", root.downloadDir])
         Quickshell.execDetached(["xdg-open", root.downloadDir])
     }
 
@@ -268,12 +270,15 @@ Singleton {
         root.recentDownloads = root.recentDownloads.filter(f => f.path !== path)
     }
 
-    // ── Son indirilenler ─────────────────────────────────────────────
+    Process {
+        id: ensureDirProc
+        running: false
+    }
+
+    // ── Son indirilenler (-L ile sembolik baglantilari da takip eder) ─
     Process {
         id: recentProc
         running: false
-        command: ["find", root.downloadDir, "-maxdepth", "1", "-type", "f",
-                  "-printf", "%T@\\t%p\\n"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = (this.text || "").split("\n")
@@ -287,6 +292,7 @@ Singleton {
                     const full = line.substring(tab + 1)
                     if (!full) continue
                     const name = full.substring(full.lastIndexOf("/") + 1)
+                    if (name.endsWith(".part") || name.endsWith(".ytdl")) continue
                     entries.push({ name: name, path: full, mtime: mtime })
                 }
                 entries.sort((a, b) => b.mtime - a.mtime)
@@ -296,8 +302,15 @@ Singleton {
     }
 
     function refreshRecent() {
-        recentProc.running = true
+        recentProc.exec([
+            "find", "-L", root.downloadDir,
+            "-maxdepth", "1", "-type", "f",
+            "-printf", "%T@\\t%p\\n"
+        ])
     }
 
-    Component.onCompleted: root.refreshRecent()
+    Component.onCompleted: {
+        ensureDirProc.exec(["mkdir", "-p", root.downloadDir])
+        root.refreshRecent()
+    }
 }
