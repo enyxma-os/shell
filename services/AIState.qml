@@ -37,6 +37,8 @@ Singleton {
     property bool localmindOnline: false
     property int localmindMemories: 0
     property string toastText: ""
+    property bool toastError: false
+    property bool isThinking: false
 
     property var installedAgents: []           // ["agy", "opencode", "gemini", "claude", "codex"]
 
@@ -96,8 +98,9 @@ Singleton {
         }
     }
 
-    function showToast(msg) {
+    function showToast(msg, isError) {
         root.toastText = msg
+        root.toastError = !!isError
         toastTimer.restart()
     }
 
@@ -391,15 +394,15 @@ Singleton {
     function saveToLocalmind(title, body) {
         if (!root.localmindOnline || !body) return
         const xhr = new XMLHttpRequest()
-        xhr.open("POST", root.localmindBaseUrl + "/api/memories")
+        xhr.open("POST", root.localmindBaseUrl + "/api/memory")
         xhr.setRequestHeader("Content-Type", "application/json")
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== XMLHttpRequest.DONE) return
             if (xhr.status >= 200 && xhr.status < 300) {
-                root.showToast(I18n.t("Localmind hafızasına kaydedildi", "Saved to Localmind memory"))
+                root.showToast(I18n.t("Localmind hafızasına kaydedildi", "Saved to Localmind memory"), false)
                 root.probeLocalmind()
             } else {
-                root.showToast(I18n.t("Localmind kaydı başarısız", "Localmind save failed"))
+                root.showToast(I18n.t("Localmind kaydı başarısız (HTTP ", "Localmind save failed (HTTP ") + xhr.status + ")", true)
             }
         }
         xhr.send(JSON.stringify({
@@ -476,18 +479,23 @@ Singleton {
     // ── 4. Salt Okunur Canlı Makine Bağlamı ───────────────────────────
     function buildSystemPrompt() {
         let base = I18n.isEn
-            ? "You are Thornhill, the local desktop assistant of Enyxma OS. Always reply strictly in English. Be concise, technical, and direct. Never fabricate commands."
-            : "Sen Enyxma OS'in yerel masaüstü asistanı Thornhill'sin. Her zaman yalnızca düzgün Türkçe yanıt ver, İngilizce karıştırma. Kısa, teknik ve doğrudan ol. Uydurma komut yazma."
+            ? "You are Thornhill, the local desktop assistant of Enyxma OS. Always reply strictly in English. Be concise, technical, and direct. Use ONLY the verified numbers in the snapshot below; never invent or guess metrics."
+            : "Sen Enyxma OS'in yerel masaüstü asistanı Thornhill'sin. Her zaman yalnızca düzgün Türkçe yanıt ver, İngilizce karıştırma. Kısa, teknik ve doğrudan ol. Yalnızca aşağıdaki canlı verileri kullan; verilmeyen metrikleri asla uydurma."
         if (!root.includeSystemContext) return base
         const parts = [
             "OS: " + (SettingsState.osPrettyName || "Linux"),
-            "Kernel: " + (SettingsState.kernelVersion || "unknown"),
+            "Kernel: " + (PerformanceState.kernel || SettingsState.kernelVersion || "unknown"),
+            "CPU: " + PerformanceState.cpuModel + " (" + PerformanceState.cpuPercent + "%, " + PerformanceState.cpuTempC + "C)",
+            "RAM: " + PerformanceState.memUsedGiB.toFixed(1) + " / " + PerformanceState.memTotalGiB.toFixed(1) + " GiB (" + PerformanceState.memPercent + "%)",
+            "GPU: " + PerformanceState.gpuModel + " (" + PerformanceState.gpuPercent + "%, " + PerformanceState.gpuTempC + "C, VRAM " + PerformanceState.vramUsedGiB.toFixed(1) + "/" + PerformanceState.vramTotalGiB.toFixed(1) + " GiB)",
+            "Uptime: " + ScreenTimeState.fmtDuration(ScreenTimeState.uptimeSeconds) + " | Active today: " + ScreenTimeState.fmtDuration(ScreenTimeState.activeToday),
+            "Network: " + (SystemState.isConnected ? (SystemState.wifiSSID || "Connected") : "Offline"),
+            "Power: " + (SystemState.isBatteryPresent ? (SystemState.batteryPercent + "%") : "AC") + " (" + SystemState.powerProfile + ")",
             "Theme: " + (Theme.isGotham ? "Gotham 2.0" : "Dynamic Matugen"),
-            "Uptime: " + ScreenTimeState.fmtDuration(ScreenTimeState.uptimeSeconds),
             "Active window: " + (HyprlandState.activeWindowTitle || "Desktop"),
-            "Key shortcuts: SUPER+Space (Launcher), SUPER+K (Enyxma Kit / Media Downloader), SUPER+, (Settings)"
+            "Services: Thornhill=" + (root.thornhillConnected ? "online" : "offline") + ", Localmind=" + (root.localmindOnline ? ("online," + root.localmindMemories + " memories") : "offline")
         ]
-        return base + "\n\n[Read-only machine snapshot]\n" + parts.join(" | ")
+        return base + "\n\n[Live read-only machine telemetry]\n" + parts.join("\n")
     }
 
     // ── 5. Mesaj Gönderme ve Akış (Ollama / Thornhill S2) ─────────────
@@ -545,6 +553,7 @@ Singleton {
             root._pendingAskReqId = reqId
             if (!root._sendThornhill({ op: "ask", req: reqId, question: safeText })) {
                 root.isStreaming = false
+                root.isThinking = false
                 root._pendingAskReqId = ""
                 root.setLastAssistant(I18n.t("Thornhill soketine ulaşılamadı.", "Could not reach Thornhill socket."))
             }
@@ -562,6 +571,7 @@ Singleton {
         }
 
         root.isStreaming = true
+        root.isThinking = false
         root._xhrReadOffset = 0
         root._xhrLineBuf = ""
 
@@ -594,7 +604,11 @@ Singleton {
                         if (!ln) continue
                         try {
                             const obj = JSON.parse(ln)
+                            if (obj.message && obj.message.thinking && !obj.message.content) {
+                                root.isThinking = true
+                            }
                             if (obj.message && obj.message.content) {
+                                root.isThinking = false
                                 root.appendAssistantChunk(obj.message.content)
                             }
                             if (obj.error) {
@@ -607,6 +621,7 @@ Singleton {
             if (xhr.readyState === XMLHttpRequest.DONE) {
                 if (root._activeXhr === xhr) root._activeXhr = null
                 root.isStreaming = false
+                root.isThinking = false
                 if (xhr.status !== 200 && root.messages.length > 0 && root.messages[root.messages.length - 1].content === "") {
                     root.setLastAssistant(I18n.t("Ollama bağlantısı kesildi.", "Ollama connection failed."))
                 }

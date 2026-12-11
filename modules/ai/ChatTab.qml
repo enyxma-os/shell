@@ -506,7 +506,9 @@ Item {
                                 top: parent.top
                                 margins: 10
                             }
-                            text: msgWrap.modelData.content || (AIState.isStreaming && msgWrap.index === AIState.messages.length - 1 ? "▍" : "")
+                            text: msgWrap.modelData.content || (AIState.isStreaming && msgWrap.index === AIState.messages.length - 1
+                                ? (AIState.isThinking ? I18n.t("Düşünüyor...", "Thinking...") : "▍")
+                                : "")
                             textFormat: msgWrap.isUser ? TextEdit.PlainText : TextEdit.MarkdownText
                             color: Theme.textPrimary
                             font.family: Theme.fontFamily
@@ -569,8 +571,8 @@ Item {
         // ── 4. Toast Bildirimi ───────────────────────────────────────
         Text {
             visible: AIState.toastText !== ""
-            text: "✓ " + AIState.toastText
-            color: Theme.success
+            text: (AIState.toastError ? "✕ " : "✓ ") + AIState.toastText
+            color: AIState.toastError ? Theme.danger : Theme.success
             font.family: Theme.fontMono
             font.pixelSize: 10
             font.bold: true
