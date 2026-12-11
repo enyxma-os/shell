@@ -31,7 +31,6 @@ Singleton {
             { id: "screenshot-studio", title: I18n.t("Ekran Alıntısı ve Çizim Stüdyosu", "Screenshot & Annotation Studio"),          subtitle: I18n.t("Bölge seçimi, ok, kutu, sansür ve çerçeveleme aracı", "Region selection, arrows, boxes, redaction, and framing tool"),          icon: "󰄀", badge: "SUPER + SHIFT + S" },
             { id: "control-center",    title: I18n.t("Kontrol Merkezi", "Control Center"),                                           subtitle: I18n.t("Ses, parlaklık, gece ışığı, Bluetooth ve hızlı ayarlar", "Volume, brightness, night light, Bluetooth, and quick settings"),       icon: "󰒓", badge: "SUPER + D" },
             { id: "enyxma-settings",   title: I18n.t("Enyxma Ayarlar", "Enyxma Settings"),                                           subtitle: I18n.t("Görünüm, üst çubuk modülleri, kısayollar ve sistem tercihleri", "Appearance, top bar modules, shortcuts, and system preferences"),   icon: "󰒓", badge: "SUPER + I" },
-            { id: "ai-assistant",      title: I18n.t("Enyxma AI Kenar Çubuğu", "Enyxma AI Sidebar"),                                 subtitle: I18n.t("Yapay zeka sohbet, araçlar ve kullanım paneli", "AI chat, tools, and usage panel"),                                                icon: "󰧑", badge: "SUPER + S" },
             { id: "performance-panel", title: I18n.t("Sistem Performans ve Telemetri Paneli", "System Performance & Telemetry"),     subtitle: I18n.t("Canlı CPU, RAM ve süreç kaynak kullanımı", "Live CPU, RAM, and process resource usage"),                                       icon: "󰍛", badge: I18n.t("TELEMETRİ", "TELEMETRY") },
             { id: "network-panel",     title: I18n.t("Ağ ve Bağlantı Yönetimi", "Network & Connection Manager"),                     subtitle: I18n.t("Wi-Fi, Ethernet ve veri akışı bilgileri", "Wi-Fi, Ethernet, and data flow details"),                                         icon: "󰤨", badge: I18n.t("AĞ", "NETWORK") },
             { id: "storage-panel",     title: I18n.t("Depolama ve Disk Durumu", "Storage & Disk Status"),                            subtitle: I18n.t("Disk bölümleri ve doluluk analizi", "Disk partitions and usage analysis"),                                                   icon: "󰋊", badge: I18n.t("DİSK", "STORAGE") },
@@ -51,7 +50,7 @@ Singleton {
     }
 
     onIsOpenChanged: {
-        WallpaperState.dimLevel = (isOpen || AIState.isOpen) ? 0.3 : 0.0
+        WallpaperState.dimLevel = isOpen ? 0.3 : 0.0
     }
 
     function normalizeMode(mode) {
@@ -204,9 +203,6 @@ Singleton {
             break
         case "enyxma-settings":
             SettingsState.open("")
-            break
-        case "ai-assistant":
-            AIState.open()
             break
         case "performance-panel":
             PerformanceState.open()

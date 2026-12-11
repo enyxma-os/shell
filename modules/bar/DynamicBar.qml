@@ -212,24 +212,6 @@ Rectangle {
             }
         }
 
-        // Enyxma AI Asistani
-        EnyxmaPill {
-            id: aiTogglePill
-            Layout.column: SettingsState.barOrderIndex("ai") + 1
-            visible: SettingsState.showAi
-            implicitHeight: 24
-            isActive: AIState.isOpen
-            onClicked: AIState.toggle()
-
-            Text {
-                text: Theme.aiLabel
-                color: AIState.isOpen ? Theme.accent : Theme.textPrimary
-                font.family: Theme.fontMono
-                font.pixelSize: Theme.fontSizeSmall
-                font.bold: true
-            }
-        }
-
         // Bildirim Merkezi
         NotificationWidget {
             id: notificationWidget

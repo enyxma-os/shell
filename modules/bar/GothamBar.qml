@@ -632,53 +632,6 @@ Rectangle {
 
         // Dikey Izgara Ayirici
         Rectangle {
-            Layout.column: (SettingsState.barOrderIndex("ai") + 1) * 2
-            visible: SettingsState.showAi
-            Layout.fillHeight: true
-            Layout.preferredWidth: 1
-            color: Theme.borderSubtle
-        }
-
-        // 6. ORACLE // AI Hucresi
-        Rectangle {
-            Layout.column: (SettingsState.barOrderIndex("ai") + 1) * 2 + 1
-            visible: SettingsState.showAi
-            Layout.fillHeight: true
-            implicitWidth: aiRow.implicitWidth + root.cellPad
-            radius: 0
-            color: AIState.isOpen ? Theme.surfaceActive : (aiMa.containsMouse ? Theme.surfaceHover : "transparent")
-
-            Rectangle {
-                visible: AIState.isOpen
-                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                height: 2
-                color: Theme.accent
-            }
-
-            RowLayout {
-                id: aiRow
-                anchors.centerIn: parent
-                spacing: 5
-
-                Text {
-                    text: "󰧑"
-                    color: AIState.isOpen ? Theme.accent : Theme.textPrimary
-                    font.family: Theme.fontMono
-                    font.pixelSize: Theme.fontSizeNormal
-                }
-            }
-
-            MouseArea {
-                id: aiMa
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: AIState.toggle()
-            }
-        }
-
-        // Dikey Izgara Ayirici
-        Rectangle {
             Layout.column: (SettingsState.barOrderIndex("notifications") + 1) * 2
             visible: SettingsState.showNotifications
             Layout.fillHeight: true

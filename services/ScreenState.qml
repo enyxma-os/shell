@@ -58,7 +58,6 @@ Singleton {
     function closeOverlays() {
         // Optional chaining: bir servis ileride kaldırılırsa çökme olmasın.
         LauncherState?.close()
-        AIState?.close()
         SystemState?.closeControlCenter()
         SystemState?.closeSessionMenu()
         SystemState?.closeDesktopMenu()

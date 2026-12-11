@@ -5,7 +5,6 @@ import "./services"
 import "./modules/background"
 import "./modules/bar"
 import "./modules/osd"
-import "./modules/ai"
 import "./modules/cc"
 import "./modules/notifications"
 import "./modules/launcher"
@@ -85,16 +84,7 @@ ShellRoot {
         }
     }
 
-    // ── 4. AI Kenar Çubuğu (odaklı ekran) ─────────────────────────────
-    Variants {
-        model: ScreenState.overlayScreens
-        AISidebar {
-            property var modelData
-            screen: modelData
-        }
-    }
-
-    // ── 5. Kontrol Merkezi (odaklı ekran) ─────────────────────────────
+    // ── 4. Kontrol Merkezi (odaklı ekran) ─────────────────────────────
     Variants {
         model: ScreenState.overlayScreens
         ControlCenter {

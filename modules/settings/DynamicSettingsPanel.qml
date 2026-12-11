@@ -46,7 +46,6 @@ Item {
             { prop: "showNetwork",       orderKey: "network",       icon: "󰖩", label: I18n.t("Ağ ve Wi-Fi", "Network & Wi-Fi"),       desc: I18n.t("Bağlantı durumu, VPN ve hız göstergesi", "Connection status, VPN, and speed indicator") },
             { prop: "showVolume",        orderKey: "volume",        icon: "󰕾", label: I18n.t("Ses Düzeyi", "Volume"),                 desc: I18n.t("Ses karıştırıcı ve hızlı susturma", "Audio mixer and quick mute") },
             { prop: "showPower",         orderKey: "power",         icon: "󰐥", label: I18n.t("Güç ve Kontrol", "Power & Control"),    desc: I18n.t("Kontrol merkezi ve oturum eylemleri", "Control center and session actions") },
-            { prop: "showAi",            orderKey: "ai",            icon: "󰧑", label: I18n.t("Enyxma AI Asistan", "Enyxma AI Assistant"), desc: I18n.t("Yapay zeka kenar çubuğu kısayolu", "AI assistant sidebar shortcut") },
             { prop: "showNotifications", orderKey: "notifications", icon: "󰂚", label: I18n.t("Bildirim Merkezi", "Notifications"),    desc: I18n.t("Okunmamış uyarı sayacı ve geçmişi", "Unread alert counter and history") },
             { prop: "showTray",          orderKey: "tray",          icon: "󰀻", label: I18n.t("Sistem Tepsisi", "System Tray"),        desc: I18n.t("Arka plan uygulama simgeleri", "Background application icons") }
         ]

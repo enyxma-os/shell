@@ -46,7 +46,6 @@ Item {
             { prop: "showNetwork",       orderKey: "network",       icon: "󰖩", label: I18n.t("AĞ VE WI-FI", "NETWORK & WI-FI"),       desc: I18n.t("Bağlantı durumu, VPN ve hız göstergesi", "Connection status, VPN, and speed indicator") },
             { prop: "showVolume",        orderKey: "volume",        icon: "󰕾", label: I18n.t("SES DÜZEYİ", "VOLUME"),                 desc: I18n.t("Ses karıştırıcı ve hızlı susturma", "Audio mixer and quick mute") },
             { prop: "showPower",         orderKey: "power",         icon: "󰐥", label: I18n.t("GÜÇ VE KONTROL", "POWER & CONTROL"),    desc: I18n.t("Kontrol merkezi ve oturum eylemleri", "Control center and session actions") },
-            { prop: "showAi",            orderKey: "ai",            icon: "󰧑", label: "ORACLE // AI",                                 desc: I18n.t("Yapay zeka kenar çubuğu kısayolu", "AI assistant sidebar shortcut") },
             { prop: "showNotifications", orderKey: "notifications", icon: "󰂚", label: I18n.t("BİLDİRİMLER", "NOTIFICATIONS"),         desc: I18n.t("Okunmamış uyarı sayacı ve geçmişi", "Unread alert counter and history") },
             { prop: "showTray",          orderKey: "tray",          icon: "󰀻", label: I18n.t("SİSTEM TEPSİSİ", "SYSTEM TRAY"),        desc: I18n.t("Arka plan uygulama simgeleri", "Background application icons") }
         ]
