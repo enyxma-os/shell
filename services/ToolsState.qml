@@ -30,8 +30,9 @@ Singleton {
     property bool _exitHandled: false
     property string lastOutput: ""
 
-    // Sadece http/https; kabuk metakarakterleri yasak (defense in depth).
-    readonly property var urlPattern: /^https?:\/\/[^\s"'`$\\<>|;&{}()]+$/i
+    // Sadece http/https; bosluk, kontrol karakteri ve tirnak yasak.
+    // Query parametrelerindeki & = % ? # karakterleri guvenlidir (execve, kabuk yok).
+    readonly property var urlPattern: /^https?:\/\/[^\s"'`<>\\\x00-\x1f]+$/i
 
     function isSafeUrl(u) {
         if (typeof u !== "string") return false
