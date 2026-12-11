@@ -157,7 +157,8 @@ ColumnLayout {
 
             RowLayout {
                 Layout.fillWidth: true
-                implicitHeight: 132
+                Layout.preferredHeight: 136
+                Layout.minimumHeight: 136
                 spacing: 8
 
                 Repeater {
