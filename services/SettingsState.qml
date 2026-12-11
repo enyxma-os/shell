@@ -14,7 +14,8 @@ Singleton {
     id: root
 
     property bool isOpen: false
-    property string activeTab: "overview" // overview | appearance | bar | display | input | nixos | system
+    property string activeTab: "overview" // overview | usage | appearance | bar | display | input | nixos | system
+    readonly property var validTabs: ["overview", "usage", "appearance", "bar", "display", "input", "nixos", "system"]
 
     readonly property string _sysLocale: String(Quickshell.env("LC_ALL") || Quickshell.env("LANG") || "en_US.UTF-8").toLowerCase()
     readonly property string defaultLanguage: _sysLocale.indexOf("tr") === 0 ? "tr" : "en"
@@ -164,7 +165,7 @@ Singleton {
 
     function setActiveTab(tab) {
         var t = String(tab || "")
-        if (["overview", "appearance", "bar", "display", "input", "nixos", "system"].indexOf(t) < 0) return
+        if (root.validTabs.indexOf(t) < 0) return
         if (root.activeTab === t) return
         root.activeTab = t
         if (root._loaded) {
@@ -886,7 +887,7 @@ Singleton {
             if (!s) { root.save(); return }
             var d = JSON.parse(s)
             if (!d || typeof d !== "object") return
-            if (typeof d.activeTab === "string" && ["overview", "appearance", "bar", "display", "input", "nixos", "system"].indexOf(d.activeTab) >= 0) {
+            if (typeof d.activeTab === "string" && root.validTabs.indexOf(d.activeTab) >= 0) {
                 root.activeTab = d.activeTab
             }
             if (d.language === "en" || d.language === "tr") root.language = d.language
