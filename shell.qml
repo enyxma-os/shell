@@ -44,14 +44,14 @@ ShellRoot {
         }
     }
 
-    // ── 2. Üst bar (tüm ekranlar, exclusive zone) ─────────────────────
+    // ── 2. Üst bar (tüm ekranlar — Klasik Çubuk veya Nightmare Eclipse) ──
     Variants {
         model: ScreenState.barScreens
         PanelWindow {
             id: barWindow
             property var modelData
             screen: modelData
-            visible: SystemState.isBarVisible && SettingsState.barVisible
+            visible: SystemState.isBarVisible && SettingsState.barVisible && SettingsState.barStyle === "classic"
 
             WlrLayershell.namespace: "enyxma-bar"
             WlrLayershell.layer: WlrLayer.Top
@@ -61,7 +61,7 @@ ShellRoot {
                 right: true
             }
             implicitHeight: Theme.barHeight + Theme.barMarginTop
-            exclusiveZone: Theme.barHeight + Theme.barMarginTop
+            exclusiveZone: visible ? (Theme.barHeight + Theme.barMarginTop) : 0
             color: "transparent"
 
             Bar {
@@ -72,6 +72,13 @@ ShellRoot {
                     rightMargin: Theme.barMarginSide
                 }
             }
+        }
+    }
+
+    Variants {
+        model: ScreenState.barScreens
+        EclipseBar {
+            property var modelData
         }
     }
 

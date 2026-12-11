@@ -1311,9 +1311,91 @@ Item {
                     anchors.fill: parent
                     visible: SettingsState.activeTab === "bar"
 
+                    // ── ÜST ÇUBUK STİLİ SEÇİCİ ───────────────────────
+                    ColumnLayout {
+                        id: barStyleBox
+                        anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
+                        spacing: 6
+
+                        Text {
+                            text: I18n.t("ÜST ÇUBUK STİLİ", "TOP BAR STYLE")
+                            color: Theme.textSecondary
+                            font.family: Theme.fontMono
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+
+                            Repeater {
+                                model: {
+                                    var _l = I18n.lang
+                                    return [
+                                        { id: "classic", icon: "󰕮", label: I18n.t("KLASİK ÇUBUK", "CLASSIC BAR"), desc: I18n.t("Tam genişlikli modüler üst çubuk", "Full-width modular top bar") },
+                                        { id: "eclipse", icon: "󰖔", label: "NIGHTMARE ECLIPSE", desc: I18n.t("Üst kenara yaslı bağımsız canlı ada", "Standalone top-edge live island") }
+                                    ]
+                                }
+                                delegate: Rectangle {
+                                    id: stCard
+                                    required property var modelData
+                                    readonly property bool sel: SettingsState.barStyle === modelData.id
+                                    Layout.fillWidth: true
+                                    implicitHeight: 54
+                                    radius: 0
+                                    color: sel ? Theme.surfaceActive : (stMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
+                                    border.width: 1
+                                    border.color: sel ? Theme.accent : Theme.borderSubtle
+
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.margins: 10
+                                        spacing: 10
+
+                                        Text {
+                                            text: stCard.modelData.icon
+                                            color: stCard.sel ? Theme.accent : Theme.textSecondary
+                                            font.family: Theme.fontMono
+                                            font.pixelSize: 18
+                                        }
+
+                                        ColumnLayout {
+                                            Layout.fillWidth: true
+                                            spacing: 2
+                                            Text {
+                                                text: stCard.modelData.label
+                                                color: stCard.sel ? Theme.accent : Theme.textPrimary
+                                                font.family: Theme.fontMono
+                                                font.pixelSize: 11
+                                                font.bold: true
+                                            }
+                                            Text {
+                                                text: stCard.modelData.desc
+                                                color: Theme.textMuted
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: 10
+                                                elide: Text.ElideRight
+                                                Layout.fillWidth: true
+                                            }
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: stMa
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: Qt.callLater(() => SettingsState.setBarStyle(stCard.modelData.id))
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     RowLayout {
                         id: barSummaryRow
-                        anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
+                        anchors.top: barStyleBox.bottom; anchors.topMargin: 12; anchors.left: parent.left; anchors.right: parent.right
                         height: 26
                         spacing: 10
 

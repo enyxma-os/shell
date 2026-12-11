@@ -119,6 +119,7 @@ Singleton {
     property bool showVolume: true
     property bool showPower: true
     property bool unifiedSystemCapsule: true
+    property string barStyle: "classic" // classic | eclipse
     property bool showAi: true
     property bool showNotifications: true
     property bool showTray: true
@@ -161,6 +162,14 @@ Singleton {
         root.showNetwork = false
         root.centerQuickShelf = true
         save()
+    }
+
+    function setBarStyle(style) {
+        if (style !== "classic" && style !== "eclipse") return
+        if (root.barStyle === style) return
+        root.barStyle = style
+        root.save()
+        root.showToast(style === "eclipse" ? "Nightmare Eclipse" : I18n.t("Klasik Çubuk", "Classic Bar"))
     }
 
     function setActiveTab(tab) {
@@ -343,6 +352,7 @@ Singleton {
             showVolume: root.showVolume,
             showPower: root.showPower,
             unifiedSystemCapsule: root.unifiedSystemCapsule,
+            barStyle: root.barStyle,
             showAi: root.showAi,
             showNotifications: root.showNotifications,
             showTray: root.showTray,
@@ -834,6 +844,7 @@ Singleton {
         showVolume = true
         showPower = true
         unifiedSystemCapsule = true
+        barStyle = "classic"
         showAi = true
         showNotifications = true
         showTray = true
@@ -933,6 +944,7 @@ Singleton {
             if (typeof d.showVolume === "boolean") root.showVolume = d.showVolume
             if (typeof d.showPower === "boolean") root.showPower = d.showPower
             if (typeof d.unifiedSystemCapsule === "boolean") root.unifiedSystemCapsule = d.unifiedSystemCapsule
+            if (typeof d.barStyle === "string" && (d.barStyle === "classic" || d.barStyle === "eclipse")) root.barStyle = d.barStyle
             if (typeof d.showAi === "boolean") root.showAi = d.showAi
             if (typeof d.showNotifications === "boolean") root.showNotifications = d.showNotifications
             if (typeof d.showTray === "boolean") root.showTray = d.showTray
