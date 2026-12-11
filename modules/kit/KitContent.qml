@@ -236,6 +236,7 @@ FocusScope {
     readonly property var toolItems: {
         var _l = I18n.lang
         return [
+            { id: "downloader", icon: "󰇚", label: I18n.t("Medya İndirici", "Media Downloader") },
             { id: "password",   icon: "󰌋", label: I18n.t("Şifre Üretici", "Password Generator") },
             { id: "uuid",       icon: "󰕥", label: I18n.t("UUID Üretici", "UUID Generator") },
             { id: "json",       icon: "󰘦", label: I18n.t("JSON Biçimlendirici", "JSON Formatter") },
@@ -892,6 +893,12 @@ FocusScope {
                             id: toolsCol
                             width: parent.width
                             spacing: 12
+
+                            // ── ARAC 0: MEDYA INDIRICI (YT-DLP) ───────
+                            MediaDownloaderTool {
+                                visible: KitState.activeTool === "downloader"
+                                Layout.fillWidth: true
+                            }
 
                             // ── ARAC 1: SIFRE URETICI ─────────────────
                             ColumnLayout {

@@ -18,7 +18,7 @@ Singleton {
     property string activeTab: "keys"          // "keys" | "commands" | "tools"
     property string activeKeyCategory: "all"
     property string activeCmdCategory: "all"
-    property string activeTool: "password"     // "password" | "uuid" | "json" | "codec" | "colorchmod"
+    property string activeTool: "downloader"   // "downloader" | "password" | "uuid" | "json" | "codec" | "colorchmod"
     property string searchQuery: ""
     property var starredIds: []
     property string toastText: ""
@@ -381,6 +381,7 @@ Singleton {
         function keys(): void { root.open("keys") }
         function commands(): void { root.open("commands") }
         function tools(): void { root.open("tools") }
+        function downloader(): void { root.activeTool = "downloader"; root.open("tools") }
         function close(): void { root.close() }
     }
 }

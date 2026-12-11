@@ -9,7 +9,6 @@ Item {
     readonly property real currentTabH: {
         if (AIState.activeTab === "chat") return 540
         if (AIState.activeTab === "usage") return 440
-        if (AIState.activeTab === "tools") return 580
         return 500
     }
 
@@ -119,8 +118,7 @@ Item {
                                 var _l = I18n.lang
                                 return [
                                     { id: "chat", icon: "󰭹", label: I18n.t("SOHBET", "CHAT") },
-                                    { id: "usage", icon: "󰄪", label: I18n.t("KULLANIM", "USAGE") },
-                                    { id: "tools", icon: "󰇚", label: I18n.t("ARAÇLAR", "TOOLS") }
+                                    { id: "usage", icon: "󰄪", label: I18n.t("KULLANIM", "USAGE") }
                                 ]
                             }
 
@@ -192,13 +190,11 @@ Item {
 
                 Component { id: chatComponent; ChatTab {} }
                 Component { id: usageComponent; UsageTab {} }
-                Component { id: toolsComponent; ToolsTab {} }
 
                 Loader {
                     id: tabLoader
                     anchors.fill: parent
-                    sourceComponent: AIState.activeTab === "chat" ? chatComponent
-                        : (AIState.activeTab === "usage" ? usageComponent : toolsComponent)
+                    sourceComponent: AIState.activeTab === "usage" ? usageComponent : chatComponent
                 }
             }
         }
