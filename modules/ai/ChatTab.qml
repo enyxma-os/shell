@@ -14,13 +14,16 @@ Item {
     id: root
 
     readonly property real r: Theme.isGotham ? 0 : Theme.radiusWidget
+    property bool modelPickerOpen: false
 
-    function cycleModel() {
-        const list = AIState.ollamaModels || []
-        if (list.length <= 1) return
-        const idx = list.indexOf(AIState.selectedModel)
-        AIState.selectedModel = list[(idx + 1) % list.length]
-        AIState.showToast(AIState.selectedModel)
+    Connections {
+        target: AIState
+        function onIsOpenChanged() {
+            if (AIState.isOpen) {
+                root.modelPickerOpen = false
+                Qt.callLater(() => inputField.forceActiveFocus())
+            }
+        }
     }
 
     function submitInput() {
@@ -92,21 +95,25 @@ Item {
                     }
                     Text {
                         text: AIState.ollamaOnline
-                            ? (AIState.selectedModel || "Ollama")
+                            ? ((AIState.selectedModel || "Ollama") + (AIState.ollamaModels.length > 0 ? " ▾" : ""))
                             : "Ollama"
                         color: AIState.ollamaOnline ? Theme.textPrimary : Theme.textMuted
                         font.family: Theme.fontMono
                         font.pixelSize: 10
                         font.bold: AIState.ollamaOnline
                         elide: Text.ElideRight
-                        Layout.maximumWidth: 165
+                        Layout.maximumWidth: 185
                     }
                 }
 
                 MouseArea {
                     anchors.fill: parent
-                    cursorShape: AIState.ollamaModels.length > 1 ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onClicked: root.cycleModel()
+                    cursorShape: AIState.ollamaOnline && AIState.ollamaModels.length > 0 ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: {
+                        if (AIState.ollamaOnline && AIState.ollamaModels.length > 0) {
+                            root.modelPickerOpen = !root.modelPickerOpen
+                        }
+                    }
                 }
             }
 
@@ -171,7 +178,88 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: AIState.includeSystemContext = !AIState.includeSystemContext
+                    onClicked: {
+                        AIState.includeSystemContext = !AIState.includeSystemContext
+                        AIState.saveConfig()
+                    }
+                }
+            }
+        }
+
+        // ── 1b. Açılır Ollama Model Seçici ───────────────────────────
+        Rectangle {
+            visible: root.modelPickerOpen && AIState.ollamaOnline && AIState.ollamaModels.length > 0
+            Layout.fillWidth: true
+            implicitHeight: modelPickerCol.implicitHeight + 12
+            radius: root.r
+            color: Theme.bgDark
+            border.width: 1
+            border.color: Theme.borderFocus
+
+            ColumnLayout {
+                id: modelPickerCol
+                anchors.fill: parent
+                anchors.margins: 6
+                spacing: 4
+
+                Text {
+                    text: I18n.t("OLLAMA MODELİ SEÇ", "SELECT OLLAMA MODEL")
+                    color: Theme.textMuted
+                    font.family: Theme.fontMono
+                    font.pixelSize: 9
+                    font.bold: true
+                    font.letterSpacing: 1.2
+                    Layout.leftMargin: 4
+                }
+
+                Repeater {
+                    model: AIState.ollamaModels
+                    delegate: Rectangle {
+                        id: mRow
+                        required property string modelData
+                        readonly property bool sel: AIState.selectedModel === modelData
+                        Layout.fillWidth: true
+                        implicitHeight: 28
+                        radius: root.r > 0 ? 4 : 0
+                        color: sel ? Theme.surfaceActive : (mMa.containsMouse ? Theme.surfaceHover : "transparent")
+                        border.width: sel ? 1 : 0
+                        border.color: sel ? Theme.accent : "transparent"
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 8
+                            anchors.rightMargin: 8
+                            spacing: 6
+
+                            Text {
+                                text: mRow.sel ? "●" : "○"
+                                color: mRow.sel ? Theme.accent : Theme.textMuted
+                                font.family: Theme.fontMono
+                                font.pixelSize: 10
+                            }
+
+                            Text {
+                                text: mRow.modelData
+                                color: mRow.sel ? Theme.textPrimary : Theme.textSecondary
+                                font.family: Theme.fontMono
+                                font.pixelSize: Theme.fontSizeXS
+                                font.bold: mRow.sel
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                            }
+                        }
+
+                        MouseArea {
+                            id: mMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                AIState.selectModel(mRow.modelData)
+                                root.modelPickerOpen = false
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -388,6 +476,11 @@ Item {
                 boundsBehavior: Flickable.StopAtBounds
 
                 onCountChanged: Qt.callLater(() => msgList.positionViewAtEnd())
+                onContentHeightChanged: {
+                    if (AIState.isStreaming) {
+                        Qt.callLater(() => msgList.positionViewAtEnd())
+                    }
+                }
 
                 delegate: ColumnLayout {
                     id: msgWrap

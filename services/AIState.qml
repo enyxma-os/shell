@@ -55,6 +55,7 @@ Singleton {
         return (Quickshell.env("HOME") || "") + "/.local/state/enyxma"
     }
     readonly property string historyPath: root.stateDir + "/ai-history.json"
+    readonly property string configPath: root.stateDir + "/ai-config.json"
 
     readonly property string effectiveBackend: {
         if (root.routeMode === "thornhill" && root.thornhillConnected) return "thornhill"
@@ -124,6 +125,40 @@ Singleton {
         path: root.historyPath
         printErrors: false
         onLoaded: root.loadHistory()
+    }
+
+    FileView {
+        id: configFile
+        path: root.configPath
+        printErrors: false
+        onLoaded: root.loadConfig()
+    }
+
+    function loadConfig() {
+        try {
+            const raw = configFile.text()
+            if (raw && raw.trim().length > 0) {
+                const cfg = JSON.parse(raw)
+                if (cfg && typeof cfg.selectedModel === "string") root.selectedModel = cfg.selectedModel
+                if (cfg && typeof cfg.includeSystemContext === "boolean") root.includeSystemContext = cfg.includeSystemContext
+            }
+        } catch (e) {}
+    }
+
+    function saveConfig() {
+        try {
+            configFile.setText(JSON.stringify({
+                selectedModel: root.selectedModel,
+                includeSystemContext: root.includeSystemContext
+            }, null, 2))
+        } catch (e) {}
+    }
+
+    function selectModel(name) {
+        if (!name || root.selectedModel === name) return
+        root.selectedModel = name
+        root.saveConfig()
+        root.showToast(name)
     }
 
     function loadHistory() {
@@ -431,14 +466,16 @@ Singleton {
     // ── 4. Salt Okunur Canlı Makine Bağlamı ───────────────────────────
     function buildSystemPrompt() {
         let base = I18n.isEn
-            ? "You are Thornhill, the local desktop assistant of Enyxma OS. Be concise, technical, and direct. Never fabricate commands."
-            : "Sen Enyxma OS'in yerel masaüstü asistanı Thornhill'sin. Kısa, teknik ve doğrudan Türkçe yanıt ver. Uydurma komut yazma."
+            ? "You are Thornhill, the local desktop assistant of Enyxma OS. Always reply strictly in English. Be concise, technical, and direct. Never fabricate commands."
+            : "Sen Enyxma OS'in yerel masaüstü asistanı Thornhill'sin. Her zaman yalnızca düzgün Türkçe yanıt ver, İngilizce karıştırma. Kısa, teknik ve doğrudan ol. Uydurma komut yazma."
         if (!root.includeSystemContext) return base
         const parts = [
             "OS: " + (SettingsState.osPrettyName || "Linux"),
             "Kernel: " + (SettingsState.kernelVersion || "unknown"),
+            "Theme: " + (Theme.isGotham ? "Gotham 2.0" : "Dynamic Matugen"),
             "Uptime: " + ScreenTimeState.fmtDuration(ScreenTimeState.uptimeSeconds),
-            "Active window: " + (HyprlandState.activeWindowTitle || "Desktop")
+            "Active window: " + (HyprlandState.activeWindowTitle || "Desktop"),
+            "Key shortcuts: SUPER+Space (Launcher), SUPER+K (Enyxma Kit / Media Downloader), SUPER+, (Settings)"
         ]
         return base + "\n\n[Read-only machine snapshot]\n" + parts.join(" | ")
     }
