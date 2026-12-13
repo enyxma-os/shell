@@ -212,6 +212,33 @@ Rectangle {
             }
         }
 
+        // Enyxma Time (Ekran Suresi) Hapi
+        EnyxmaPill {
+            id: screenTimePill
+            Layout.column: SettingsState.barOrderIndex("screenTime") + 1
+            visible: SettingsState.showScreenTime
+            implicitHeight: 24
+            isActive: ScreenTimeState.isOpen
+            onClicked: ScreenTimeState.toggle()
+
+            RowLayout {
+                spacing: 5
+                Text {
+                    text: "󰔟"
+                    color: ScreenTimeState.goalReached ? Theme.danger : Theme.accent
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+                Text {
+                    text: ScreenTimeState.fmtCompact(ScreenTimeState.activeToday)
+                    color: Theme.textPrimary
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.bold: true
+                }
+            }
+        }
+
         // Bildirim Merkezi
         NotificationWidget {
             id: notificationWidget

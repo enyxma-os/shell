@@ -19,6 +19,7 @@ import "./modules/bluetooth"
 import "./modules/containers"
 import "./modules/session"
 import "./modules/kit"
+import "./modules/screentime"
 
 /**
  * Enyxma Shell — kök katman.
@@ -85,6 +86,14 @@ ShellRoot {
     }
 
     // ── 4. Kontrol Merkezi (odaklı ekran) ─────────────────────────────
+    Variants {
+        model: ScreenState.overlayScreens
+        ScreenTimePanel {
+            property var modelData
+            screen: modelData
+        }
+    }
+
     Variants {
         model: ScreenState.overlayScreens
         ControlCenter {

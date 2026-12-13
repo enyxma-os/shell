@@ -20,7 +20,7 @@ Item {
         var _l = I18n.lang
         return [
             { key: "overview",   icon: "󰋜", label: I18n.t("Genel Bakış", "Overview"),         title: I18n.t("Sistem Genel Bakış", "System Overview"),           subtitle: I18n.t("Donanım telemetrisi, aktif ekran ve hızlı ayar kısayolları", "Hardware telemetry, active display, and quick settings") },
-            { key: "usage",      icon: "󰄪", label: I18n.t("Kullanım", "Usage"),               title: I18n.t("Ekran Süresi ve Kullanım", "Screen Time & Usage"),   subtitle: I18n.t("Günlük aktif süre, sistem çalışma süresi ve uygulama dağılımı", "Daily active time, system uptime, and application breakdown") },
+            { key: "usage",      icon: "󰔟", label: I18n.t("Ekran Süresi", "Screen Time"),       title: I18n.t("Enyxma Time · Ekran Süresi", "Enyxma Time · Screen Time"), subtitle: I18n.t("Günlük aktif süre, sistem çalışma süresi ve uygulama dağılımı", "Daily active time, system uptime, and application breakdown") },
             { key: "appearance", icon: "󰏘", label: I18n.t("Görünüm", "Appearance"),           title: I18n.t("Görünüm ve Pencere", "Appearance & Window"),       subtitle: I18n.t("Tasarım kimliği, canlı önizleme ve Hyprland pencere geometrisi", "Visual identity, live preview, and Hyprland window geometry") },
             { key: "bar",        icon: "󰕮", label: I18n.t("Üst Çubuk", "Top Bar"),             title: I18n.t("Üst Çubuk Modülleri", "Top Bar Modules"),          subtitle: I18n.t("Panelde görünecek bileşenleri canlı olarak yönetin", "Toggle top bar components live") },
             { key: "display",    icon: "󰍹", label: I18n.t("Ekran", "Display"),                title: I18n.t("Ekran ve Monitörler", "Display & Monitors"),       subtitle: I18n.t("Çözünürlük, yenileme hızı ve görüntü ölçeklendirme", "Resolution, refresh rate, and display scaling") },
@@ -43,6 +43,7 @@ Item {
         ]
         var right = [
             { prop: "showSystemStats",   orderKey: "systemStats",   icon: "󰍛", label: I18n.t("Sistem Telemetri", "System Telemetry"), desc: I18n.t("CPU, bellek ve disk kullanım özeti", "CPU, memory, and disk usage summary") },
+            { prop: "showScreenTime",    orderKey: "screenTime",    icon: "󰔟", label: I18n.t("Enyxma Time · Ekran Süresi", "Enyxma Time · Screen Time"), desc: I18n.t("Halka grafikli canlı ekran süresi ve haftalık trend paneli", "Live screen time donut chart and weekly trend panel") },
             { prop: "showNetwork",       orderKey: "network",       icon: "󰖩", label: I18n.t("Ağ ve Wi-Fi", "Network & Wi-Fi"),       desc: I18n.t("Bağlantı durumu, VPN ve hız göstergesi", "Connection status, VPN, and speed indicator") },
             { prop: "showVolume",        orderKey: "volume",        icon: "󰕾", label: I18n.t("Ses Düzeyi", "Volume"),                 desc: I18n.t("Ses karıştırıcı ve hızlı susturma", "Audio mixer and quick mute") },
             { prop: "showPower",         orderKey: "power",         icon: "󰐥", label: I18n.t("Güç ve Kontrol", "Power & Control"),    desc: I18n.t("Kontrol merkezi ve oturum eylemleri", "Control center and session actions") },

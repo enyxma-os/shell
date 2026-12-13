@@ -79,6 +79,7 @@ Singleton {
     readonly property color secondary: root.hasGen ? root.gen.secondary : "#818CF8"
     readonly property color danger: root.hasGen ? root.gen.danger : "#F43F5E"
     readonly property color success: "#10B981"
+    readonly property var chartPalette: [root.accent, root.secondary, root.success, "#F59E0B", "#EC4899", root.danger]
 
     // ── Geometry & Spacing ────────────────────────────────────────────
     readonly property int radiusPanel: root.isGotham ? 0 : 14

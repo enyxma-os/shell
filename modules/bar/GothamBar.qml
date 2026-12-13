@@ -630,6 +630,63 @@ Rectangle {
             }
         }
 
+        // Dikey Izgara Ayirici (Enyxma Time)
+        Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("screenTime") + 1) * 2
+            visible: SettingsState.showScreenTime
+            Layout.fillHeight: true
+            Layout.preferredWidth: 1
+            color: Theme.borderSubtle
+        }
+
+        // Enyxma Time (Ekran Suresi) Hucresi
+        Rectangle {
+            Layout.column: (SettingsState.barOrderIndex("screenTime") + 1) * 2 + 1
+            visible: SettingsState.showScreenTime
+            Layout.fillHeight: true
+            implicitWidth: stBarRow.implicitWidth + root.cellPad
+            radius: 0
+            color: ScreenTimeState.isOpen
+                ? Theme.surfaceActive
+                : (stBarMa.containsMouse ? Theme.surfaceHover : "transparent")
+
+            Rectangle {
+                visible: ScreenTimeState.isOpen
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                height: 2
+                color: Theme.accent
+            }
+
+            RowLayout {
+                id: stBarRow
+                anchors.centerIn: parent
+                spacing: 5
+
+                Text {
+                    text: "󰔟"
+                    color: ScreenTimeState.goalReached ? Theme.danger : Theme.accent
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+
+                Text {
+                    text: ScreenTimeState.fmtCompact(ScreenTimeState.activeToday)
+                    color: Theme.textPrimary
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.bold: true
+                }
+            }
+
+            MouseArea {
+                id: stBarMa
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: ScreenTimeState.toggle()
+            }
+        }
+
         // Dikey Izgara Ayirici
         Rectangle {
             Layout.column: (SettingsState.barOrderIndex("notifications") + 1) * 2

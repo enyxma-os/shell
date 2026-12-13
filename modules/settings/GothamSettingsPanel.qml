@@ -20,7 +20,7 @@ Item {
         var _l = I18n.lang
         return [
             { key: "overview",   icon: "󰋜", label: I18n.t("GENEL BAKIŞ", "OVERVIEW"),         title: I18n.t("SİSTEM GENEL BAKIŞ", "SYSTEM OVERVIEW"),           subtitle: I18n.t("Donanım telemetrisi, aktif ekran ve hızlı ayar kısayolları", "Hardware telemetry, active display, and quick settings") },
-            { key: "usage",      icon: "󰄪", label: I18n.t("KULLANIM", "USAGE"),               title: I18n.t("EKRAN SÜRESİ VE KULLANIM", "SCREEN TIME & USAGE"),   subtitle: I18n.t("Günlük aktif süre, sistem çalışma süresi ve uygulama dağılımı", "Daily active time, system uptime, and application breakdown") },
+            { key: "usage",      icon: "󰔟", label: I18n.t("EKRAN SÜRESİ", "SCREEN TIME"),       title: I18n.t("ENYXMA TIME · EKRAN SÜRESİ", "ENYXMA TIME · SCREEN TIME"), subtitle: I18n.t("Günlük aktif süre, sistem çalışma süresi ve uygulama dağılımı", "Daily active time, system uptime, and application breakdown") },
             { key: "appearance", icon: "󰏘", label: I18n.t("GÖRÜNÜM", "APPEARANCE"),           title: I18n.t("GÖRÜNÜM VE PENCERE", "APPEARANCE & WINDOW"),       subtitle: I18n.t("Tasarım kimliği, canlı önizleme ve Hyprland pencere geometrisi", "Visual identity, live preview, and Hyprland window geometry") },
             { key: "bar",        icon: "󰕮", label: I18n.t("ÜST ÇUBUK", "TOP BAR"),             title: I18n.t("ÜST ÇUBUK MODÜLLERİ", "TOP BAR MODULES"),          subtitle: I18n.t("Panelde görünecek bileşenleri canlı olarak yönetin", "Toggle top bar components live") },
             { key: "display",    icon: "󰍹", label: I18n.t("EKRAN", "DISPLAY"),                title: I18n.t("EKRAN VE MONİTÖRLER", "DISPLAY & MONITORS"),       subtitle: I18n.t("Çözünürlük, yenileme hızı ve görüntü ölçeklendirme", "Resolution, refresh rate, and display scaling") },
@@ -43,6 +43,7 @@ Item {
         ]
         var right = [
             { prop: "showSystemStats",   orderKey: "systemStats",   icon: "󰍛", label: I18n.t("SİSTEM TELEMETRİ", "SYSTEM TELEMETRY"), desc: I18n.t("CPU, bellek ve disk kullanım özeti", "CPU, memory, and disk usage summary") },
+            { prop: "showScreenTime",    orderKey: "screenTime",    icon: "󰔟", label: I18n.t("ENYXMA TIME · EKRAN SÜRESİ", "ENYXMA TIME · SCREEN TIME"), desc: I18n.t("Halka grafikli canlı ekran süresi ve haftalık trend paneli", "Live screen time donut chart and weekly trend panel") },
             { prop: "showNetwork",       orderKey: "network",       icon: "󰖩", label: I18n.t("AĞ VE WI-FI", "NETWORK & WI-FI"),       desc: I18n.t("Bağlantı durumu, VPN ve hız göstergesi", "Connection status, VPN, and speed indicator") },
             { prop: "showVolume",        orderKey: "volume",        icon: "󰕾", label: I18n.t("SES DÜZEYİ", "VOLUME"),                 desc: I18n.t("Ses karıştırıcı ve hızlı susturma", "Audio mixer and quick mute") },
             { prop: "showPower",         orderKey: "power",         icon: "󰐥", label: I18n.t("GÜÇ VE KONTROL", "POWER & CONTROL"),    desc: I18n.t("Kontrol merkezi ve oturum eylemleri", "Control center and session actions") },

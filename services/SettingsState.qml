@@ -121,8 +121,9 @@ Singleton {
     property bool unifiedSystemCapsule: true
     property bool showAi: true
     property bool showNotifications: true
+    property bool showScreenTime: true
     property bool showTray: true
-    readonly property var defaultBarRightOrder: ["systemStats", "tray", "volume", "power", "plugins", "notifications", "network", "focus", "containers"]
+    readonly property var defaultBarRightOrder: ["systemStats", "screenTime", "tray", "volume", "power", "plugins", "notifications", "network", "focus", "containers"]
     property var barRightOrder: defaultBarRightOrder.slice()
 
     function barOrderIndex(key) {
@@ -345,6 +346,7 @@ Singleton {
             unifiedSystemCapsule: root.unifiedSystemCapsule,
             showAi: root.showAi,
             showNotifications: root.showNotifications,
+            showScreenTime: root.showScreenTime,
             showTray: root.showTray,
             barRightOrder: root.barRightOrder,
             enableAudioMixer: root.enableAudioMixer,
@@ -836,6 +838,7 @@ Singleton {
         unifiedSystemCapsule = true
         showAi = true
         showNotifications = true
+        showScreenTime = true
         showTray = true
         barRightOrder = defaultBarRightOrder.slice()
         enableAudioMixer = true
@@ -935,6 +938,7 @@ Singleton {
             if (typeof d.unifiedSystemCapsule === "boolean") root.unifiedSystemCapsule = d.unifiedSystemCapsule
             if (typeof d.showAi === "boolean") root.showAi = d.showAi
             if (typeof d.showNotifications === "boolean") root.showNotifications = d.showNotifications
+            if (typeof d.showScreenTime === "boolean") root.showScreenTime = d.showScreenTime
             if (typeof d.showTray === "boolean") root.showTray = d.showTray
             if (Array.isArray(d.barRightOrder) && d.barRightOrder.length > 0) {
                 var cleanOrder = []

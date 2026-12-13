@@ -6,11 +6,11 @@ import QtQuick
 import "."
 
 /**
- * ScreenTimeState — yerel ekran süresi ve sistem çalışma süresi servisi.
+ * ScreenTimeState — Enyxma Time yerel ekran süresi ve aktivite analitiği servisi.
  *
  * - Yalnızca gerçek uygulama sınıfı olan aktif pencere sayılır.
  * - Wayland appId boşsa XWayland / lastIpcObject.class yedeğine düşer.
- * - /proc/uptime doğrudan okunur (harici süreç yok).
+ * - /proc/uptime doğrudan okunur (sıfır harici süreç).
  * - Kalıcı veri: ${XDG_STATE_HOME:-~/.local/state}/enyxma/screentime.json
  */
 Singleton {
@@ -24,13 +24,39 @@ Singleton {
     }
     readonly property string statePath: root.stateDir + "/screentime.json"
 
+    // ── Panel Durumu ──────────────────────────────────────────────────
+    property bool isOpen: false
+    property string viewMode: "today"   // "today" | "year" | "settings"
+    property int weekOffset: 0          // 0 = bu hafta, -1 = geçen hafta ...
+
+    // ── Veri Durumu ───────────────────────────────────────────────────
     property var days: ({})
     property string today: ""
     property string selectedDayKey: ""
+    property int dailyGoalHours: 0      // 0 = kapalı, 4 / 6 / 8 saat
     property int uptimeSeconds: 0
     property bool dirty: false
     property bool _migratedLegacy: false
 
+    function open() {
+        ScreenState.closeOverlays()
+        root.viewMode = "today"
+        root.isOpen = true
+    }
+
+    function close() {
+        root.isOpen = false
+    }
+
+    function toggle() {
+        if (root.isOpen) root.close()
+        else root.open()
+    }
+
+    function prevWeek() { root.weekOffset = Math.max(-51, root.weekOffset - 1) }
+    function nextWeek() { root.weekOffset = Math.min(0, root.weekOffset + 1) }
+
+    // ── Türetilmiş Bugün / Seçili Gün Verileri ────────────────────────
     readonly property string activeKey: root.selectedDayKey || root.today
     readonly property var todayEntry: root.days[root.today] || null
     readonly property int activeToday: root.todayEntry ? (root.todayEntry.total || 0) : 0
@@ -39,10 +65,28 @@ Singleton {
     readonly property int selectedTotal: root.selectedEntry ? (root.selectedEntry.total || 0) : 0
     readonly property bool isViewingToday: root.activeKey === root.today || root.selectedDayKey === ""
 
+    readonly property int dailyGoalSeconds: root.dailyGoalHours * 3600
+    readonly property real goalProgress: root.dailyGoalSeconds > 0
+        ? Math.min(1.0, root.activeToday / root.dailyGoalSeconds)
+        : 0.0
+    readonly property bool goalReached: root.dailyGoalSeconds > 0 && root.activeToday >= root.dailyGoalSeconds
+
+    readonly property string selectedShortDate: {
+        var _l = I18n.lang
+        if (!root.activeKey) return ""
+        const parts = root.activeKey.split("-")
+        if (parts.length !== 3) return root.activeKey
+        const months = I18n.isEn
+            ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+            : ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
+        const mi = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1))
+        return parseInt(parts[2], 10) + " " + months[mi]
+    }
+
     readonly property string selectedDateLabel: {
         var _l = I18n.lang
-        if (root.isViewingToday) return I18n.t("Bugün", "Today")
-        return root.activeKey
+        if (root.isViewingToday) return I18n.t("Bugün · ", "Today · ") + root.selectedShortDate
+        return root.selectedShortDate + " " + (root.activeKey.split("-")[0] || "")
     }
 
     readonly property var selectedApps: {
@@ -54,7 +98,7 @@ Singleton {
         }
         arr.sort((a, b) => b.seconds - a.seconds)
         const total = Math.max(1, root.selectedTotal)
-        return arr.slice(0, 8).map(function(item) {
+        return arr.slice(0, 6).map(function(item) {
             const resolved = root.lookupApp(item.cls)
             return {
                 cls: item.cls,
@@ -67,30 +111,57 @@ Singleton {
     }
 
     readonly property int selectedTopSeconds: root.selectedApps.length > 0 ? Math.max(1, root.selectedApps[0].seconds) : 1
-
-    // Geriye dönük uyumluluk
     readonly property var topApps: root.selectedApps
     readonly property int topSeconds: root.selectedTopSeconds
 
+    // ── Düne Göre Fark (Seçili Güne Göre Bir Önceki Gün) ──────────────
+    readonly property int vsPreviousDay: {
+        if (!root.activeKey) return 0
+        const parts = root.activeKey.split("-")
+        if (parts.length !== 3) return 0
+        const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10) - 1)
+        const prevEntry = root.days[root.dateKey(d)]
+        const prevSec = prevEntry ? (prevEntry.total || 0) : 0
+        return root.selectedTotal - prevSec
+    }
+
+    // ── Sayfalanabilir Haftalık Seri (Pzt..Paz) ───────────────────────
     readonly property var weekly: {
         var _l = I18n.lang
         const out = []
         const now = new Date()
-        const dow = I18n.isEn ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
-        for (let i = 6; i >= 0; i--) {
-            const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)
+        const mondayDelta = (now.getDay() + 6) % 7 // Pzt = 0 .. Paz = 6
+        const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayDelta + (root.weekOffset * 7))
+        const dow = I18n.isEn ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
+        const todayStr = root.dateKey(now)
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i)
             const key = root.dateKey(d)
             const entry = root.days[key]
             out.push({
                 key: key,
-                label: dow[d.getDay()],
+                label: dow[i],
                 dayNum: ("0" + d.getDate()).slice(-2),
                 total: entry ? (entry.total || 0) : 0,
-                isToday: i === 0,
+                isToday: key === todayStr,
                 isSelected: key === root.activeKey
             })
         }
         return out
+    }
+
+    readonly property string weekRangeLabel: {
+        var _l = I18n.lang
+        if (root.weekly.length < 7) return ""
+        const months = I18n.isEn
+            ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+            : ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
+        const a = root.weekly[0].key.split("-")
+        const b = root.weekly[6].key.split("-")
+        const am = months[Math.max(0, Math.min(11, parseInt(a[1], 10) - 1))]
+        const bm = months[Math.max(0, Math.min(11, parseInt(b[1], 10) - 1))]
+        const startLbl = parseInt(a[2], 10) + (am === bm ? "" : (" " + am))
+        return startLbl + " – " + parseInt(b[2], 10) + " " + bm
     }
 
     readonly property int weeklyMax: {
@@ -105,9 +176,100 @@ Singleton {
         return sum
     }
 
+    readonly property var busiestWeekDay: {
+        let best = null
+        for (let i = 0; i < root.weekly.length; i++) {
+            if (root.weekly[i].total > 0 && (!best || root.weekly[i].total > best.total)) {
+                best = root.weekly[i]
+            }
+        }
+        return best
+    }
+
+    // ── Yıllık ve Aylık Özetler ───────────────────────────────────────
+    readonly property int currentYear: (new Date()).getFullYear()
+
+    readonly property var monthlyTotals: {
+        var _l = I18n.lang
+        const yrPrefix = root.currentYear + "-"
+        const sums = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        for (const k in root.days) {
+            if (k.indexOf(yrPrefix) !== 0) continue
+            const m = parseInt(k.substring(5, 7), 10) - 1
+            if (m >= 0 && m < 12) sums[m] += (root.days[k].total || 0)
+        }
+        const names = I18n.isEn
+            ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+            : ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
+        let maxVal = 1
+        for (let i = 0; i < 12; i++) maxVal = Math.max(maxVal, sums[i])
+        const curM = (new Date()).getMonth()
+        const out = []
+        for (let i = 0; i < 12; i++) {
+            if (sums[i] > 0 || i === curM) {
+                out.push({ month: i, label: names[i], total: sums[i], ratio: sums[i] / maxVal, isCurrent: i === curM })
+            }
+        }
+        return out
+    }
+
+    readonly property int yearlyTotal: {
+        const yrPrefix = root.currentYear + "-"
+        let sum = 0
+        for (const k in root.days) {
+            if (k.indexOf(yrPrefix) === 0) sum += (root.days[k].total || 0)
+        }
+        return sum
+    }
+
+    readonly property int activeDayCount: {
+        const yrPrefix = root.currentYear + "-"
+        let c = 0
+        for (const k in root.days) {
+            if (k.indexOf(yrPrefix) === 0 && (root.days[k].total || 0) > 0) c++
+        }
+        return c
+    }
+
+    readonly property int dailyAverage: root.activeDayCount > 0 ? Math.round(root.yearlyTotal / root.activeDayCount) : 0
+
+    readonly property int longestStreak: {
+        const keys = []
+        for (const k in root.days) {
+            if ((root.days[k].total || 0) > 0) keys.push(k)
+        }
+        if (keys.length === 0) return 0
+        keys.sort()
+        let best = 1
+        let cur = 1
+        for (let i = 1; i < keys.length; i++) {
+            const p = keys[i - 1].split("-")
+            const c = keys[i].split("-")
+            const prevD = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10))
+            const curD = new Date(parseInt(c[0], 10), parseInt(c[1], 10) - 1, parseInt(c[2], 10))
+            const diffDays = Math.round((curD - prevD) / 86400000)
+            if (diffDays === 1) {
+                cur++
+                if (cur > best) best = cur
+            } else if (diffDays > 1) {
+                cur = 1
+            }
+        }
+        return best
+    }
+
+    // ── Yardımcı Fonksiyonlar ─────────────────────────────────────────
     function selectDay(key) {
         if (!key) return
         root.selectedDayKey = key
+    }
+
+    function setDailyGoal(hours) {
+        const h = parseInt(hours, 10)
+        if (isNaN(h) || h < 0 || h > 24) return
+        root.dailyGoalHours = h
+        root.dirty = true
+        root.persist()
     }
 
     function dateKey(d) {
@@ -128,6 +290,15 @@ Singleton {
         if (h > 0) return h + "s " + m + "d"
         if (m > 0) return m + "d"
         return sec + "sn"
+    }
+
+    function fmtCompact(sec) {
+        sec = Math.max(0, Math.floor(sec))
+        const h = Math.floor(sec / 3600)
+        const m = Math.floor((sec % 3600) / 60)
+        if (h > 0) return h + (I18n.isEn ? "h" : "s") + (m > 0 ? (" " + m + (I18n.isEn ? "m" : "d")) : "")
+        if (m > 0) return m + (I18n.isEn ? "m" : "d")
+        return sec + (I18n.isEn ? "s" : "sn")
     }
 
     function lookupApp(cls) {
@@ -210,6 +381,7 @@ Singleton {
         root.days = fresh
         root.today = key
         root.selectedDayKey = key
+        root.weekOffset = 0
         root.dirty = true
         root.persist()
     }
@@ -217,7 +389,7 @@ Singleton {
     function persist() {
         if (!root.dirty) return
         try {
-            dataFile.setText(JSON.stringify({ days: root.days }, null, 2))
+            dataFile.setText(JSON.stringify({ days: root.days, dailyGoalHours: root.dailyGoalHours }, null, 2))
             root.dirty = false
         } catch (e) {
             console.warn("ScreenTimeState: Kaydedilemedi:", e)
@@ -229,9 +401,10 @@ Singleton {
         try {
             const j = JSON.parse(text || "{}")
             if (j && j.days && typeof j.days === "object") root.days = j.days
-        } catch (e) {
-            console.warn("ScreenTimeState: Veri okunamadı, boş geçmişle başlanıyor:", e)
-        }
+            if (j && typeof j.dailyGoalHours === "number" && j.dailyGoalHours >= 0 && j.dailyGoalHours <= 24) {
+                root.dailyGoalHours = Math.floor(j.dailyGoalHours)
+            }
+        } catch (e) {}
 
         const key = root.dateKey(new Date())
         root.today = key
@@ -249,7 +422,15 @@ Singleton {
         if (!isNaN(val) && val >= 0) root.uptimeSeconds = Math.floor(val)
     }
 
-    // ── /proc/uptime okuyucu (sifir harici surec) ────────────────────
+    // ── IPC Arayüzü ───────────────────────────────────────────────────
+    IpcHandler {
+        target: "screentime"
+        function toggle(): void { root.toggle() }
+        function open(): void { root.open() }
+        function close(): void { root.close() }
+        function resetToday(): void { root.resetSelectedDay() }
+    }
+
     FileView {
         id: uptimeFile
         path: "/proc/uptime"
@@ -292,7 +473,6 @@ Singleton {
         }
     }
 
-    // Eski by-shell/<hash>/screentime.json dosyasindan tek seferlik gecis
     FileView {
         id: legacyFile
         path: Quickshell.statePath("screentime.json")
