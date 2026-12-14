@@ -123,7 +123,7 @@ Singleton {
     property bool showNotifications: true
     property bool showScreenTime: true
     property bool showTray: true
-    readonly property var defaultBarRightOrder: ["systemStats", "screenTime", "tray", "volume", "power", "plugins", "notifications", "network", "focus", "containers"]
+    readonly property var defaultBarRightOrder: ["systemStats", "screenTime", "plugins", "volume", "power", "tray", "notifications", "network", "focus", "containers"]
     property var barRightOrder: defaultBarRightOrder.slice()
 
     function barOrderIndex(key) {

@@ -1,16 +1,17 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
+import Quickshell
 import Quickshell.Services.SystemTray
 import "../../services"
 
 /**
- * Tray — Çift temalı StatusNotifierItem sistem tepsisi.
+ * Tray — Evrensel StatusNotifierItem (SNI) sistem tepsisi.
  *
- * - `hasItems` doğrudan `SystemTray.items.values.length` üzerinden okunur;
- *   `implicitWidth > 0` kilitlenmesinden kaynaklanan kaybolma hatasını giderir.
- * - Gotham 2.0: Tam boy kokpit hücresi + tek renk/kehribar hover uyumu.
- * - Dynamic: Tüm tepsi ikonları tek birleşik hap içinde, Matugen uyumlu yumuşak ton.
+ * - İkonları özgün durum renkleriyle çizer; aktif/pasif/dikkat durumlarını
+ *   (örn. Bluetooth açık/kapalı, okunmamış rozet) bozmaz.
+ * - SNI standardına uygun sol tık (onlyMenu desteği), sağ tık menü,
+ *   orta tık ikincil eylem ve fare tekerleği (scroll) desteği sunar.
+ * - Üzerine gelindiğinde hafif tek paylaşımlı PopupWindow ile uygulama ipucu gösterir.
  */
 Item {
     id: root
@@ -19,6 +20,25 @@ Item {
         ? SystemTray.items.values.length
         : 0
     readonly property bool hasItems: itemCount > 0
+
+    property Item hoveredCell: null
+    property var hoveredItem: null
+
+    readonly property string tooltipHeading: {
+        if (!hoveredItem) return ""
+        var t = String(hoveredItem.tooltipTitle || "").trim()
+        if (t.length > 0) return t
+        var title = String(hoveredItem.title || "").trim()
+        if (title.length > 0) return title
+        return String(hoveredItem.id || "").trim()
+    }
+
+    readonly property string tooltipBody: {
+        if (!hoveredItem) return ""
+        var desc = String(hoveredItem.tooltipDescription || "").trim()
+        if (desc.length === 0 || desc === tooltipHeading) return ""
+        return desc
+    }
 
     implicitWidth: hasItems ? trayContainer.implicitWidth : 0
     implicitHeight: Theme.isGotham ? (parent ? parent.height : (Theme.barHeight - 1)) : Math.max(24, Theme.barHeight - 8)
@@ -36,7 +56,7 @@ Item {
         RowLayout {
             id: trayRow
             anchors.centerIn: parent
-            spacing: Theme.isGotham ? 4 : 6
+            spacing: Theme.isGotham ? 2 : 6
 
             Repeater {
                 model: SystemTray.items
@@ -46,6 +66,8 @@ Item {
                     required property var modelData
 
                     readonly property bool hovered: cellMa.containsMouse
+                    readonly property bool isPassive: !!(trayCell.modelData && trayCell.modelData.status === Status.Passive)
+                    readonly property bool needsAttention: !!(trayCell.modelData && trayCell.modelData.status === Status.NeedsAttention)
 
                     Layout.preferredWidth: Theme.isGotham ? 28 : 22
                     Layout.fillHeight: Theme.isGotham
@@ -69,29 +91,28 @@ Item {
                         color: Theme.accent
                     }
 
+                    // Özgün renkli SNI ikonu (durum renklerini korur)
                     Image {
                         id: trayIcon
                         anchors.centerIn: parent
-                        width: 15
-                        height: 15
-                        sourceSize.width: 30
-                        sourceSize.height: 30
+                        width: 16
+                        height: 16
+                        sourceSize.width: 32
+                        sourceSize.height: 32
                         source: trayCell.modelData?.icon ?? ""
                         fillMode: Image.PreserveAspectFit
                         smooth: true
-                        visible: false
+                        mipmap: true
+                        visible: status === Image.Ready
+                        opacity: (trayCell.isPassive && !trayCell.hovered) ? 0.55 : 1.0
+
+                        Behavior on opacity {
+                            enabled: !Theme.reduceMotion
+                            NumberAnimation { duration: Theme.animFast }
+                        }
                     }
 
-                    MultiEffect {
-                        anchors.fill: trayIcon
-                        source: trayIcon
-                        visible: trayIcon.status === Image.Ready
-                        saturation: Theme.isGotham ? -1.0 : (trayCell.hovered ? 0.0 : -0.65)
-                        brightness: Theme.isGotham ? (trayCell.hovered ? 0.12 : 0.0) : 0.0
-                        colorization: Theme.isGotham ? (trayCell.hovered ? 0.65 : 0.20) : 0.0
-                        colorizationColor: trayCell.hovered ? Theme.accent : Theme.textPrimary
-                    }
-
+                    // Yedek gösterge (ikon yüklenemezse)
                     Text {
                         anchors.centerIn: parent
                         visible: !!(trayCell.modelData && trayIcon.status !== Image.Ready)
@@ -101,23 +122,120 @@ Item {
                         font.pixelSize: Theme.fontSizeSmall
                     }
 
+                    // SNI NeedsAttention rozeti
+                    Rectangle {
+                        visible: trayCell.needsAttention
+                        anchors.top: parent.top
+                        anchors.right: parent.right
+                        anchors.topMargin: Theme.isGotham ? 6 : 2
+                        anchors.rightMargin: Theme.isGotham ? 5 : 2
+                        width: 5
+                        height: 5
+                        radius: Theme.isGotham ? 0 : 3
+                        color: Theme.accent
+                    }
+
                     MouseArea {
                         id: cellMa
                         anchors.fill: parent
                         hoverEnabled: true
                         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                         cursorShape: Qt.PointingHandCursor
+
+                        onEntered: {
+                            root.hoveredCell = trayCell
+                            root.hoveredItem = trayCell.modelData
+                        }
+
+                        onExited: {
+                            if (root.hoveredCell === trayCell) {
+                                root.hoveredCell = null
+                                root.hoveredItem = null
+                            }
+                        }
+
                         onClicked: (mouse) => {
                             if (!trayCell.modelData) return
                             if (mouse.button === Qt.RightButton) {
-                                trayCell.modelData.display(trayCell, 0, trayCell.height)
+                                if (trayCell.modelData.hasMenu) {
+                                    trayCell.modelData.display(trayCell, 0, trayCell.height)
+                                } else {
+                                    trayCell.modelData.activate()
+                                }
                             } else if (mouse.button === Qt.MiddleButton) {
                                 trayCell.modelData.secondaryActivate()
                             } else {
-                                trayCell.modelData.activate()
+                                if (trayCell.modelData.onlyMenu && trayCell.modelData.hasMenu) {
+                                    trayCell.modelData.display(trayCell, 0, trayCell.height)
+                                } else {
+                                    trayCell.modelData.activate()
+                                }
                             }
                         }
+
+                        onWheel: (wheel) => {
+                            if (!trayCell.modelData) return
+                            var delta = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x
+                            var horizontal = wheel.angleDelta.y === 0
+                            if (delta !== 0) trayCell.modelData.scroll(delta, horizontal)
+                        }
                     }
+
+                    Component.onDestruction: {
+                        if (root.hoveredCell === trayCell) {
+                            root.hoveredCell = null
+                            root.hoveredItem = null
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Paylaşımlı hafif SNI ipucu penceresi
+    PopupWindow {
+        id: trayTooltip
+        visible: root.hoveredCell !== null && root.tooltipHeading.length > 0
+        color: "transparent"
+
+        anchor.item: root.hoveredCell
+        anchor.edges: Edges.Bottom
+        anchor.gravity: Edges.Bottom
+
+        implicitWidth: Math.min(260, tipCol.implicitWidth + 20)
+        implicitHeight: tipCol.implicitHeight + 12
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.topMargin: 4
+            color: Theme.bgGlass
+            radius: Theme.isGotham ? 0 : Theme.radiusSmall
+            border.color: Theme.borderSubtle
+            border.width: 1
+
+            ColumnLayout {
+                id: tipCol
+                anchors.centerIn: parent
+                spacing: 2
+
+                Text {
+                    text: root.tooltipHeading
+                    color: Theme.textPrimary
+                    font.family: Theme.fontDisplay
+                    font.pixelSize: Theme.fontSizeXS
+                    font.bold: true
+                    elide: Text.ElideRight
+                    Layout.maximumWidth: 236
+                }
+
+                Text {
+                    visible: root.tooltipBody.length > 0
+                    text: root.tooltipBody
+                    color: Theme.textSecondary
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.fontSizeXS
+                    elide: Text.ElideRight
+                    Layout.maximumWidth: 236
                 }
             }
         }
