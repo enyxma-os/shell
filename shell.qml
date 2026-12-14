@@ -192,14 +192,8 @@ ShellRoot {
         }
     }
 
-    // ── 17. Enyxma Ayarlar Penceresi (odaklı ekran) ───────────────────
-    Variants {
-        model: ScreenState.overlayScreens
-        SettingsPanel {
-            property var modelData
-            screen: modelData
-        }
-    }
+    // ── 17. Enyxma Ayarlar Penceresi (gerçek Wayland FloatingWindow) ──
+    SettingsPanel {}
 
     // ── 19. Ses Karıştırıcı Paneli (odaklı ekran) ─────────────────────
     Variants {

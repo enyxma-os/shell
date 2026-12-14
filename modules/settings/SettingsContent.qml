@@ -12,6 +12,7 @@ import "../../widgets"
 Item {
     id: root
 
+    property var hostWindow: null
     property string globalFilter: ""
 
     readonly property int r: Theme.isGotham ? 0 : Theme.radiusSmall
@@ -53,19 +54,12 @@ Item {
 
     Rectangle {
         id: card
-        anchors.centerIn: parent
-        width: Math.min(parent.width - 48, 920)
-        height: Math.min(parent.height - 72, 600)
+        anchors.fill: parent
         color: Theme.bgPanel
-        radius: Theme.isGotham ? 0 : Theme.radiusPanel
-        border.color: Theme.isGotham ? Theme.borderFocus : Theme.borderSubtle
+        radius: 0
+        border.color: Theme.borderSubtle
         border.width: 1
         clip: true
-
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {}
-        }
 
         // Gotham 2.0 ust vurgu seridi
         Rectangle {
@@ -80,8 +74,17 @@ Item {
         Rectangle {
             id: sidebar
             anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.left: parent.left
-            width: 236
+            width: Math.max(216, Math.min(260, Math.round(card.width * 0.24)))
             color: Theme.bgDark
+
+            // Sol ust basliktan pencere surukleme
+            MouseArea {
+                anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
+                height: 64
+                onPressed: {
+                    if (root.hostWindow) root.hostWindow.startSystemMove()
+                }
+            }
 
             Rectangle {
                 anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.right: parent.right
@@ -364,11 +367,21 @@ Item {
                 onTriggered: contentArea.confirmReset = false
             }
 
-            // Baslik seridi (sabit yukseklik: asla kayma yapmaz, kalici Geri Al ve guvenli Sifirla)
+            // Baslik seridi (sabit yukseklik: suruklenebilir pencere basligi, kalici Geri Al ve guvenli Sifirla)
             Item {
                 id: headerBar
                 anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
                 height: 64
+
+                MouseArea {
+                    anchors.fill: parent
+                    onPressed: {
+                        if (root.hostWindow) root.hostWindow.startSystemMove()
+                    }
+                    onDoubleClicked: {
+                        if (root.hostWindow) root.hostWindow.maximized = !root.hostWindow.maximized
+                    }
+                }
 
                 RowLayout {
                     anchors.fill: parent
@@ -469,6 +482,30 @@ Item {
                                     contentArea.confirmReset = true
                                     resetConfirmTimer.restart()
                                 }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        width: 28; height: 28
+                        radius: root.r
+                        color: maxMa.containsMouse ? Theme.surfaceHover : Theme.surface1
+                        border.color: maxMa.containsMouse ? Theme.accent : Theme.borderSubtle
+                        border.width: 1
+                        Text {
+                            anchors.centerIn: parent
+                            text: (root.hostWindow && root.hostWindow.maximized) ? "❐" : "□"
+                            color: Theme.textPrimary
+                            font.family: Theme.fontMono
+                            font.pixelSize: 11
+                        }
+                        MouseArea {
+                            id: maxMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (root.hostWindow) root.hostWindow.maximized = !root.hostWindow.maximized
                             }
                         }
                     }

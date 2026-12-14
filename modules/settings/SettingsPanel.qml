@@ -1,27 +1,47 @@
 import QtQuick
+import Quickshell
 import "../../services"
-import "../../widgets"
 
 /**
- * SettingsPanel — Enyxma Ayarlar Penceresi Yonlendiricisi.
+ * SettingsPanel — Enyxma Ayarlar gercek Wayland xdg_toplevel penceresi.
+ *
+ * LazyLoader ile kapaliyken bellekten tamamen bosaltilir; acildiginda
+ * arka plani karartmayan, tasinabilir ve boyutlandirilabilir bir
+ * FloatingWindow olarak calisir.
  */
-EnyxmaOverlayWindow {
+LazyLoader {
     id: root
+    active: SettingsState.isOpen
 
-    panelNamespace: "enyxma-settings"
-    isOpen: SettingsState.isOpen
-    scrimOpacity: 0.52
-    onCloseRequested: SettingsState.close()
+    FloatingWindow {
+        id: settingsWindow
+        title: I18n.t("Enyxma Ayarlar", "Enyxma Settings")
+        implicitWidth: 1040
+        implicitHeight: 680
+        minimumSize: Qt.size(760, 500)
+        color: Theme.bgPanel
+        visible: true
 
-    dynamicComponent: Component {
-        SettingsContent {
-            anchors.fill: parent
+        // Pencere yoneticisinden kapatildiginda (SUPER+Q vb.) durumu esitle
+        onVisibleChanged: {
+            if (!visible && SettingsState.isOpen) {
+                SettingsState.close()
+            }
         }
-    }
 
-    gothamComponent: Component {
-        SettingsContent {
+        Item {
+            id: focusRoot
             anchors.fill: parent
+            focus: true
+
+            Component.onCompleted: forceActiveFocus()
+
+            Keys.onEscapePressed: SettingsState.close()
+
+            SettingsContent {
+                anchors.fill: parent
+                hostWindow: settingsWindow
+            }
         }
     }
 }
