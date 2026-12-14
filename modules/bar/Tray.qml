@@ -135,6 +135,14 @@ Item {
                         color: Theme.accent
                     }
 
+                    QsMenuAnchor {
+                        id: menuAnchor
+                        menu: trayCell.modelData ? trayCell.modelData.menu : null
+                        anchor.item: trayCell
+                        anchor.edges: Edges.Bottom
+                        anchor.gravity: Edges.Bottom
+                    }
+
                     MouseArea {
                         id: cellMa
                         anchors.fill: parent
@@ -156,9 +164,11 @@ Item {
 
                         onClicked: (mouse) => {
                             if (!trayCell.modelData) return
+                            root.hoveredCell = null
+                            root.hoveredItem = null
                             if (mouse.button === Qt.RightButton) {
                                 if (trayCell.modelData.hasMenu) {
-                                    trayCell.modelData.display(trayCell, 0, trayCell.height)
+                                    menuAnchor.open()
                                 } else {
                                     trayCell.modelData.activate()
                                 }
@@ -166,7 +176,7 @@ Item {
                                 trayCell.modelData.secondaryActivate()
                             } else {
                                 if (trayCell.modelData.onlyMenu && trayCell.modelData.hasMenu) {
-                                    trayCell.modelData.display(trayCell, 0, trayCell.height)
+                                    menuAnchor.open()
                                 } else {
                                     trayCell.modelData.activate()
                                 }
