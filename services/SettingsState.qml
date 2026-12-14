@@ -14,8 +14,17 @@ Singleton {
     id: root
 
     property bool isOpen: false
-    property string activeTab: "overview" // overview | usage | appearance | bar | display | input | nixos | system
-    readonly property var validTabs: ["overview", "usage", "appearance", "bar", "display", "input", "nixos", "system"]
+    property string activeTab: "appearance" // appearance | bar | display | power | plugins | system
+    readonly property var validTabs: ["appearance", "bar", "display", "power", "plugins", "system"]
+
+    function normalizeTab(tab) {
+        var t = String(tab || "")
+        if (root.validTabs.indexOf(t) >= 0) return t
+        if (t === "overview" || t === "nixos") return "system"
+        if (t === "input") return "display"
+        if (t === "usage") return "plugins"
+        return "appearance"
+    }
 
     readonly property string _sysLocale: String(Quickshell.env("LC_ALL") || Quickshell.env("LANG") || "en_US.UTF-8").toLowerCase()
     readonly property string defaultLanguage: _sysLocale.indexOf("tr") === 0 ? "tr" : "en"
@@ -165,8 +174,7 @@ Singleton {
     }
 
     function setActiveTab(tab) {
-        var t = String(tab || "")
-        if (root.validTabs.indexOf(t) < 0) return
+        var t = root.normalizeTab(tab)
         if (root.activeTab === t) return
         root.activeTab = t
         if (root._loaded) {
@@ -212,29 +220,37 @@ Singleton {
 
     // ── Global Ayar Arama Dizini ─────────────────────────────────────
     readonly property var searchEntries: root.language === "en" ? [
-        { tab: "overview",   title: "Overview",                  keywords: "system hardware cpu gpu ram disk summary network" },
-        { tab: "appearance", title: "Theme — Dynamic / Gotham",  keywords: "theme matugen gotham brutalist appearance colors" },
-        { tab: "appearance", title: "Wallpaper Gallery",         keywords: "wallpaper background gallery" },
-        { tab: "appearance", title: "Hyprland Window Style",     keywords: "rounding gaps border blur opacity shadow animations" },
-        { tab: "appearance", title: "Motion and Bar Height",     keywords: "animation reduce motion top bar height" },
-        { tab: "bar",        title: "Top Bar Modules",           keywords: "workspaces clock telemetry network audio power ai notifications tray" },
-        { tab: "display",    title: "Display, VRR & Night Light",keywords: "resolution refresh rate hz scale monitor vrr adaptive sync night light hyprsunset kelvin" },
-        { tab: "display",    title: "Auto Lock & Sleep",         keywords: "hypridle lock screen off suspend timeout power" },
-        { tab: "input",      title: "Keyboard & Mouse",          keywords: "keyboard layout tr us de repeat rate delay mouse sensitivity scroll" },
-        { tab: "nixos",      title: "NixOS & Maintenance",       keywords: "nixos generation kernel nh switch boot rollback flake config settings.json reset kit" },
-        { tab: "system",     title: "System, Language & Apps",   keywords: "language english turkish audio mixer bluetooth qr focus container notification timeout dnd terminal" }
+        { tab: "appearance", title: "Theme — Dynamic / Gotham",      keywords: "theme matugen gotham brutalist appearance colors" },
+        { tab: "appearance", title: "Wallpaper Gallery",             keywords: "wallpaper background gallery" },
+        { tab: "appearance", title: "Hyprland Window Geometry",      keywords: "rounding gaps border blur opacity shadow animations" },
+        { tab: "appearance", title: "Low Power & Reduce Motion",     keywords: "animation reduce motion low power performance vm battery" },
+        { tab: "bar",        title: "Top Bar Visibility & Height",   keywords: "top bar height visible hide show" },
+        { tab: "bar",        title: "Top Bar Modules & Order",       keywords: "workspaces window title clock seconds quick shelf telemetry capsule network audio power screentime notifications tray" },
+        { tab: "display",    title: "Monitors, VRR & Night Light",   keywords: "resolution refresh rate hz scale monitor vrr adaptive sync hdr night light hyprsunset kelvin" },
+        { tab: "display",    title: "Keyboard & Pointer",            keywords: "keyboard layout tr us de repeat rate delay mouse sensitivity natural scroll touchpad" },
+        { tab: "power",      title: "Auto Lock, Screen Off & Sleep", keywords: "hypridle lock screen off suspend timeout idle power" },
+        { tab: "power",      title: "Notifications & Do Not Disturb",keywords: "notification timeout dnd do not disturb alerts" },
+        { tab: "plugins",    title: "Built-in Modules & Enyxma Time",keywords: "audio mixer bluetooth qr focus timer container monitor screentime" },
+        { tab: "plugins",    title: "Local Plugin Slot",             keywords: "plugin record local slot folder" },
+        { tab: "system",     title: "Hardware & System Overview",    keywords: "hardware cpu gpu ram disk network freshness update status" },
+        { tab: "system",     title: "Language & Default Apps",       keywords: "language english turkish terminal kitty foot file manager nautilus yazi thunar" },
+        { tab: "system",     title: "NixOS, Maintenance & Reset",    keywords: "nixos generation kernel nh switch boot rollback flake config settings.json reset kit" }
     ] : [
-        { tab: "overview",   title: "Genel Bakış",               keywords: "sistem donanım cpu gpu ram disk özet ağ" },
-        { tab: "appearance", title: "Tema — Dinamik / Gotham",   keywords: "tema matugen gotham brutalist görünüm renk" },
-        { tab: "appearance", title: "Duvar Kağıdı Galerisi",     keywords: "wallpaper duvar kağıdı arka plan" },
-        { tab: "appearance", title: "Hyprland Pencere Stili",    keywords: "köşe yuvarlaklık rounding boşluk gaps kenarlık border bulanıklık blur opaklık opacity gölge shadow animasyon" },
-        { tab: "appearance", title: "Hareket ve Bar Yüksekliği", keywords: "animasyon reduce motion üst çubuk yükseklik" },
-        { tab: "bar",        title: "Üst Çubuk Modülleri",       keywords: "çalışma alanları saat telemetri ağ ses güç ai bildirim tepsi" },
-        { tab: "display",    title: "Ekran, VRR ve Gece Işığı",  keywords: "çözünürlük yenileme hızı hz ölçek scale monitör vrr adaptive sync gece ışığı hyprsunset kelvin" },
-        { tab: "display",    title: "Otomatik Kilit ve Uyku",    keywords: "hypridle kilit ekran kapat uyku suspend timeout güç" },
-        { tab: "input",      title: "Klavye ve Fare",            keywords: "klavye düzeni tr us de tekrar hızı gecikme fare hassasiyet kaydırma" },
-        { tab: "nixos",      title: "NixOS ve Bakım",            keywords: "nixos nesil kernel nh switch boot rollback flake ayar settings.json sıfırla kit" },
-        { tab: "system",     title: "Sistem, Dil ve Uygulamalar", keywords: "dil türkçe ingilizce ses karıştırıcı bluetooth qr odak konteyner bildirim süresi dnd varsayılan terminal" }
+        { tab: "appearance", title: "Tema — Dinamik / Gotham",       keywords: "tema matugen gotham brutalist görünüm renk" },
+        { tab: "appearance", title: "Duvar Kağıdı Galerisi",         keywords: "wallpaper duvar kağıdı arka plan" },
+        { tab: "appearance", title: "Hyprland Pencere Geometrisi",   keywords: "köşe yuvarlaklık rounding boşluk gaps kenarlık border bulanıklık blur opaklık opacity gölge shadow animasyon" },
+        { tab: "appearance", title: "Düşük Güç ve Hareket Azalt",    keywords: "animasyon reduce motion düşük güç performans vm pil" },
+        { tab: "bar",        title: "Üst Çubuk Görünürlük ve Boyut", keywords: "üst çubuk yükseklik görünür gizle göster" },
+        { tab: "bar",        title: "Üst Çubuk Modülleri ve Sıra",   keywords: "çalışma alanları pencere adı saat saniye hızlı raf telemetri kapsül ağ ses güç ekran süresi bildirim tepsi" },
+        { tab: "display",    title: "Monitör, VRR ve Gece Işığı",    keywords: "çözünürlük yenileme hızı hz ölçek scale monitör vrr adaptive sync hdr gece ışığı hyprsunset kelvin" },
+        { tab: "display",    title: "Klavye ve Fare",                keywords: "klavye düzeni tr us de tekrar hızı gecikme fare hassasiyet doğal kaydırma" },
+        { tab: "power",      title: "Otomatik Kilit ve Uyku",        keywords: "hypridle kilit ekran kapat uyku suspend timeout boşta güç" },
+        { tab: "power",      title: "Bildirimler ve Rahatsız Etme",  keywords: "bildirim süresi dnd rahatsız etme uyarı" },
+        { tab: "plugins",    title: "Yerleşik Modüller ve Enyxma Time", keywords: "ses karıştırıcı bluetooth qr odak konteyner ekran süresi" },
+        { tab: "plugins",    title: "Yerel Eklenti Yuvası",          keywords: "eklenti plugin kayıt record klasör" },
+        { tab: "system",     title: "Donanım ve Sistem Özeti",       keywords: "donanım cpu gpu ram disk ağ güncellik durum" },
+        { tab: "system",     title: "Dil ve Varsayılan Uygulamalar", keywords: "dil türkçe ingilizce terminal kitty foot dosya yöneticisi nautilus yazi thunar" },
+        { tab: "system",     title: "NixOS, Bakım ve Sıfırlama",     keywords: "nixos nesil kernel nh switch boot rollback flake ayar settings.json sıfırla kit" }
     ]
 
     // ── Kisayol Rehberi ──────────────────────────────────────────────
@@ -280,7 +296,7 @@ Singleton {
     }
 
     function open(tab) {
-        if (tab && String(tab).length > 0) activeTab = String(tab)
+        if (tab && String(tab).length > 0) activeTab = root.normalizeTab(tab)
         isOpen = true
         refreshMonitors()
         refreshNixosInfo()
@@ -890,8 +906,8 @@ Singleton {
             if (!s) { root.save(); return }
             var d = JSON.parse(s)
             if (!d || typeof d !== "object") return
-            if (typeof d.activeTab === "string" && root.validTabs.indexOf(d.activeTab) >= 0) {
-                root.activeTab = d.activeTab
+            if (typeof d.activeTab === "string" && d.activeTab.length > 0) {
+                root.activeTab = root.normalizeTab(d.activeTab)
             }
             if (d.language === "en" || d.language === "tr") root.language = d.language
             if (typeof d.reduceMotion === "boolean") root.reduceMotion = d.reduceMotion

@@ -3,7 +3,7 @@ import "../../services"
 import "../../widgets"
 
 /**
- * SettingsPanel — Enyxma Ayarlar Penceresi Yönlendiricisi.
+ * SettingsPanel — Enyxma Ayarlar Penceresi Yonlendiricisi.
  */
 EnyxmaOverlayWindow {
     id: root
@@ -14,13 +14,13 @@ EnyxmaOverlayWindow {
     onCloseRequested: SettingsState.close()
 
     dynamicComponent: Component {
-        DynamicSettingsPanel {
+        SettingsContent {
             anchors.fill: parent
         }
     }
 
     gothamComponent: Component {
-        GothamSettingsPanel {
+        SettingsContent {
             anchors.fill: parent
         }
     }
