@@ -197,25 +197,19 @@ Singleton {
     // ── Geri Al / Undo ve Otomatik Kayit Göstergesi ──────────────────
     property string undoLabel: ""
     property var _undoSnapshot: null
+    readonly property bool canUndo: _undoSnapshot !== null
     property bool justSaved: false
 
     Timer {
-        id: undoTimer
-        interval: 2500
-        repeat: false
-        onTriggered: root.undoLabel = ""
-    }
-
-    Timer {
         id: savedTimer
-        interval: 1800
+        interval: 2200
         repeat: false
         onTriggered: root.justSaved = false
     }
 
     function dismissUndo() {
         root.undoLabel = ""
-        undoTimer.stop()
+        root._undoSnapshot = null
     }
 
     // ── Global Ayar Arama Dizini ─────────────────────────────────────
@@ -376,7 +370,6 @@ Singleton {
     function recordUndo(label) {
         root._undoSnapshot = snapshotPayload()
         root.undoLabel = String(label || I18n.t("Ayar güncellendi", "Setting updated"))
-        undoTimer.restart()
     }
 
     function undoLast() {
@@ -384,7 +377,6 @@ Singleton {
         var snap = root._undoSnapshot
         root._undoSnapshot = null
         root.undoLabel = ""
-        undoTimer.stop()
         loadFromJson(JSON.stringify(snap))
         if (root.customHyprStyle) applyHyprStyle()
         else Quickshell.execDetached(["hyprctl", "reload"])

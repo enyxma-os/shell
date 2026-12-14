@@ -355,7 +355,16 @@ Item {
             anchors.top: parent.top; anchors.bottom: parent.bottom
             anchors.left: sidebar.right; anchors.right: parent.right
 
-            // Baslik seridi (sade ve net: gereksiz OTO KAYIT ve ust SIFIRLA kaldirildi)
+            property bool confirmReset: false
+
+            Timer {
+                id: resetConfirmTimer
+                interval: 3000
+                repeat: false
+                onTriggered: contentArea.confirmReset = false
+            }
+
+            // Baslik seridi (sabit yukseklik: asla kayma yapmaz, kalici Geri Al ve guvenli Sifirla)
             Item {
                 id: headerBar
                 anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
@@ -364,7 +373,7 @@ Item {
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: 22; anchors.rightMargin: 18
-                    spacing: 12
+                    spacing: 8
 
                     Column {
                         Layout.fillWidth: true
@@ -378,8 +387,12 @@ Item {
                             font.letterSpacing: Theme.isGotham ? 0.6 : 0
                         }
                         Text {
-                            text: root.currentNav.subtitle
-                            color: Theme.textSecondary
+                            text: (SettingsState.justSaved && SettingsState.undoLabel !== "")
+                                ? ("✓ " + SettingsState.undoLabel)
+                                : root.currentNav.subtitle
+                            color: (SettingsState.justSaved && SettingsState.undoLabel !== "")
+                                ? Theme.success
+                                : Theme.textSecondary
                             font.family: Theme.fontFamily
                             font.pixelSize: 11
                             elide: Text.ElideRight
@@ -387,14 +400,77 @@ Item {
                         }
                     }
 
-                    // Yalnizca kayit aninda kisaca beliren temiz bildirim
-                    Text {
-                        visible: SettingsState.justSaved
-                        text: "✓ " + I18n.t("Kaydedildi", "Saved")
-                        color: Theme.success
-                        font.family: Theme.fontMono
-                        font.pixelSize: 10
-                        font.bold: true
+                    // Kalici Geri Al butonu (son degisikligi her an geri alir)
+                    Rectangle {
+                        implicitWidth: undoBtnTxt.implicitWidth + 16
+                        height: 28
+                        radius: root.r
+                        opacity: SettingsState.canUndo ? 1.0 : 0.35
+                        color: (SettingsState.canUndo && undoBtnMa.containsMouse) ? Theme.surfaceActive : Theme.surface1
+                        border.color: SettingsState.canUndo ? Theme.accent : Theme.borderSubtle
+                        border.width: 1
+
+                        Text {
+                            id: undoBtnTxt
+                            anchors.centerIn: parent
+                            text: "↩ " + I18n.t("GERİ AL", "UNDO")
+                            color: SettingsState.canUndo ? Theme.accent : Theme.textMuted
+                            font.family: Theme.fontMono
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+
+                        MouseArea {
+                            id: undoBtnMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            enabled: SettingsState.canUndo
+                            cursorShape: SettingsState.canUndo ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onClicked: SettingsState.undoLast()
+                        }
+                    }
+
+                    // 2 tikli guvenli Sifirla butonu
+                    Rectangle {
+                        implicitWidth: resetBtnTxt.implicitWidth + 16
+                        height: 28
+                        radius: root.r
+                        color: contentArea.confirmReset
+                            ? Theme.danger
+                            : (resetBtnMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
+                        border.color: (contentArea.confirmReset || resetBtnMa.containsMouse) ? Theme.danger : Theme.borderSubtle
+                        border.width: 1
+
+                        Text {
+                            id: resetBtnTxt
+                            anchors.centerIn: parent
+                            text: contentArea.confirmReset
+                                ? I18n.t("EMİN MİSİN?", "CONFIRM?")
+                                : I18n.t("SIFIRLA", "RESET")
+                            color: contentArea.confirmReset
+                                ? Theme.accentOn
+                                : (resetBtnMa.containsMouse ? Theme.danger : Theme.textSecondary)
+                            font.family: Theme.fontMono
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+
+                        MouseArea {
+                            id: resetBtnMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (contentArea.confirmReset) {
+                                    contentArea.confirmReset = false
+                                    resetConfirmTimer.stop()
+                                    SettingsState.resetDefaults()
+                                } else {
+                                    contentArea.confirmReset = true
+                                    resetConfirmTimer.restart()
+                                }
+                            }
+                        }
                     }
 
                     Rectangle {
@@ -415,38 +491,9 @@ Item {
                 }
             }
 
-            // Tek tikla Geri Al seridi
-            Rectangle {
-                id: undoBar
-                visible: SettingsState.undoLabel !== ""
-                anchors.top: headerBar.bottom; anchors.topMargin: visible ? 10 : 0
-                anchors.left: parent.left; anchors.right: parent.right
-                anchors.leftMargin: 22; anchors.rightMargin: 22
-                height: visible ? 34 : 0
-                radius: root.r
-                color: Theme.surfaceActive
-                border.color: Theme.accent
-                border.width: 1
-
-                RowLayout {
-                    anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 10; spacing: 10
-                    Text { Layout.fillWidth: true; text: SettingsState.undoLabel; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 11; elide: Text.ElideRight }
-                    Rectangle {
-                        implicitWidth: undoTxt.implicitWidth + 16; implicitHeight: 22; radius: Theme.isGotham ? 0 : 6
-                        color: Theme.accent
-                        Text { id: undoTxt; anchors.centerIn: parent; text: I18n.t("GERİ AL", "UNDO"); color: Theme.accentOn; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.undo() }
-                    }
-                    Text {
-                        text: "✕"; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 10
-                        MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.dismissUndo() }
-                    }
-                }
-            }
-
-            // Sekme icerik alani
+            // Sekme icerik alani (sabit konum, sifir kayma)
             Item {
-                anchors.top: undoBar.bottom; anchors.topMargin: 14
+                anchors.top: headerBar.bottom; anchors.topMargin: 14
                 anchors.bottom: parent.bottom; anchors.bottomMargin: 14
                 anchors.left: parent.left; anchors.leftMargin: 22
                 anchors.right: parent.right; anchors.rightMargin: 22
