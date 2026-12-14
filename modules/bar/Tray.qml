@@ -138,6 +138,7 @@ Item {
                     QsMenuAnchor {
                         id: menuAnchor
                         menu: trayCell.modelData ? trayCell.modelData.menu : null
+                        anchor.window: trayCell.QsWindow.window
                         anchor.item: trayCell
                         anchor.edges: Edges.Bottom
                         anchor.gravity: Edges.Bottom
@@ -208,6 +209,7 @@ Item {
         visible: root.hoveredCell !== null && root.tooltipHeading.length > 0
         color: "transparent"
 
+        anchor.window: root.QsWindow.window
         anchor.item: root.hoveredCell
         anchor.edges: Edges.Bottom
         anchor.gravity: Edges.Bottom
