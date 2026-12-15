@@ -61,8 +61,9 @@ Flickable {
             }
 
             EnyxmaStepperRow {
+                flat: true
                 gotham: Theme.isGotham
-                title: I18n.t("ÜST ÇUBUK YÜKSEKLİĞİ", "TOP BAR HEIGHT")
+                title: I18n.t("Üst Çubuk Yüksekliği", "Top Bar Height")
                 subtitle: I18n.t("Üst panelin dikey kalınlığı", "Vertical height offset")
                 valueText: Theme.barHeight + " px"
                 onDecrement: SettingsState.adjustBarHeight(-1)
@@ -120,9 +121,12 @@ Flickable {
                     width: parent.width
                     height: 48
                     radius: root.r
-                    color: barRowMa.containsMouse ? Theme.surfaceHover : Theme.surface2
-                    border.color: Theme.borderSubtle
-                    border.width: 1
+                    color: barRowMa.containsMouse ? Theme.surfaceHover : "transparent"
+
+                    Rectangle {
+                        anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+                        height: 1; color: Theme.borderSubtle; opacity: 0.35
+                    }
 
                     MouseArea {
                         id: barRowMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor

@@ -14,16 +14,17 @@ Singleton {
     id: root
 
     property bool isOpen: false
-    property string activeTab: "appearance" // appearance | bar | display | power | plugins | system
-    readonly property var validTabs: ["appearance", "bar", "display", "power", "plugins", "system"]
+    property string activeTab: "profile" // profile | appearance | bar | plugins | display | power | system
+    readonly property var validTabs: ["profile", "appearance", "bar", "plugins", "display", "power", "system"]
 
     function normalizeTab(tab) {
         var t = String(tab || "")
         if (root.validTabs.indexOf(t) >= 0) return t
-        if (t === "overview" || t === "nixos") return "system"
+        if (t === "overview") return "profile"
+        if (t === "nixos") return "system"
         if (t === "input") return "display"
         if (t === "usage") return "plugins"
-        return "appearance"
+        return "profile"
     }
 
     readonly property string _sysLocale: String(Quickshell.env("LC_ALL") || Quickshell.env("LANG") || "en_US.UTF-8").toLowerCase()
@@ -214,6 +215,7 @@ Singleton {
 
     // ── Global Ayar Arama Dizini ─────────────────────────────────────
     readonly property var searchEntries: root.language === "en" ? [
+        { tab: "profile",    title: "Profile & System Dossier",      keywords: "profile overview user host cpu gpu ram uptime palette" },
         { tab: "appearance", title: "Theme — Dynamic / Gotham",      keywords: "theme matugen gotham brutalist appearance colors" },
         { tab: "appearance", title: "Wallpaper Gallery",             keywords: "wallpaper background gallery" },
         { tab: "appearance", title: "Hyprland Window Geometry",      keywords: "rounding gaps border blur opacity shadow animations" },
@@ -230,6 +232,7 @@ Singleton {
         { tab: "system",     title: "Language & Default Apps",       keywords: "language english turkish terminal kitty foot file manager nautilus yazi thunar" },
         { tab: "system",     title: "NixOS, Maintenance & Reset",    keywords: "nixos generation kernel nh switch boot rollback flake config settings.json reset kit" }
     ] : [
+        { tab: "profile",    title: "Profil ve Sistem Dosyası",      keywords: "profil genel bakış kullanıcı host cpu gpu ram açık süre palet" },
         { tab: "appearance", title: "Tema — Dinamik / Gotham",       keywords: "tema matugen gotham brutalist görünüm renk" },
         { tab: "appearance", title: "Duvar Kağıdı Galerisi",         keywords: "wallpaper duvar kağıdı arka plan" },
         { tab: "appearance", title: "Hyprland Pencere Geometrisi",   keywords: "köşe yuvarlaklık rounding boşluk gaps kenarlık border bulanıklık blur opaklık opacity gölge shadow animasyon" },

@@ -6,8 +6,8 @@ import "../../widgets"
 /**
  * SettingsContent — Enyxma OS birlesik cift temali Masaustu Kontrol Merkezi.
  *
- * Gotham 2.0 ve Dinamik Matugen temalarina tek ortak iskeletten uyum saglar;
- * 6 temiz kategori, canli global arama ve tek tikla Geri Al seridi sunar.
+ * 3 gruplu modern sol menu, 7 temiz kategori, hafif Profil acilis ekrani,
+ * canli global arama ve kalici Geri Al / guvenli Sifirla ust seridi.
  */
 Item {
     id: root
@@ -17,17 +17,42 @@ Item {
 
     readonly property int r: Theme.isGotham ? 0 : Theme.radiusSmall
 
-    readonly property var navItems: {
+    readonly property var navGroups: {
         var _l = I18n.lang
         var up = Theme.isGotham
         return [
-            { key: "appearance", icon: "󰏘", label: up ? I18n.t("GÖRÜNÜM", "APPEARANCE")             : I18n.t("Görünüm", "Appearance"),             title: I18n.t("Görünüm ve Pencere", "Appearance & Window"),         subtitle: I18n.t("Tasarım kimliği, duvar kağıdı ve Hyprland pencere geometrisi", "Design identity, wallpaper, and Hyprland window geometry") },
-            { key: "bar",        icon: "󰕮", label: up ? I18n.t("ÜST ÇUBUK", "TOP BAR")               : I18n.t("Üst Çubuk", "Top Bar"),               title: I18n.t("Üst Çubuk", "Top Bar"),                               subtitle: I18n.t("Çubuk yüksekliği, sol/orta bileşenler ve sağ küme sıralaması", "Bar height, left/center modules, and right cluster order") },
-            { key: "display",    icon: "󰍹", label: up ? I18n.t("EKRAN VE GİRİŞ", "DISPLAY & INPUT")  : I18n.t("Ekran ve Giriş", "Display & Input"),  title: I18n.t("Ekran ve Giriş", "Display & Input"),                     subtitle: I18n.t("Monitörler, VRR, Gece Işığı, klavye ve işaretçi ayarları", "Monitors, VRR, Night Light, keyboard, and pointer settings") },
-            { key: "power",      icon: "󰐥", label: up ? I18n.t("GÜÇ VE BİLDİRİM", "POWER & ALERTS")  : I18n.t("Güç ve Bildirim", "Power & Alerts"),  title: I18n.t("Güç ve Bildirimler", "Power & Notifications"),           subtitle: I18n.t("Otomatik kilit, uyku zamanlayıcıları ve bildirim tercihleri", "Auto-lock, sleep timers, and notification preferences") },
-            { key: "plugins",    icon: "󰏗", label: up ? I18n.t("EKLENTİLER", "PLUGINS")              : I18n.t("Eklentiler", "Plugins"),              title: I18n.t("Eklentiler ve Modüller", "Plugins & Modules"),           subtitle: I18n.t("Enyxma Time, yerleşik modüller ve yerel eklenti yuvası", "Enyxma Time, built-in modules, and local plugin slot") },
-            { key: "system",     icon: "󰒓", label: up ? I18n.t("SİSTEM", "SYSTEM")                   : I18n.t("Sistem", "System"),                   title: I18n.t("Sistem ve Bakım", "System & Maintenance"),               subtitle: I18n.t("Donanım özeti, dil, varsayılan uygulamalar ve bakım komutları", "Hardware overview, language, default apps, and maintenance") }
+            {
+                heading: I18n.t("01 · GENEL", "01 · OVERVIEW"),
+                items: [
+                    { key: "profile",    icon: "󰀄", label: up ? I18n.t("PROFİL", "PROFILE")                 : I18n.t("Profil", "Profile"),                 title: I18n.t("Sistem Dosyası", "System Dossier"),              subtitle: I18n.t("Canlı telemetri, sistem kimliği ve hızlı erişim", "Live telemetry, system identity, and quick access") }
+                ]
+            },
+            {
+                heading: I18n.t("02 · MASAÜSTÜ", "02 · DESKTOP"),
+                items: [
+                    { key: "appearance", icon: "󰏘", label: up ? I18n.t("GÖRÜNÜM", "APPEARANCE")             : I18n.t("Görünüm", "Appearance"),             title: I18n.t("Görünüm ve Pencere", "Appearance & Window"),     subtitle: I18n.t("Tasarım kimliği, duvar kağıdı ve Hyprland pencere geometrisi", "Design identity, wallpaper, and Hyprland geometry") },
+                    { key: "bar",        icon: "󰕮", label: up ? I18n.t("ÜST ÇUBUK", "TOP BAR")               : I18n.t("Üst Çubuk", "Top Bar"),               title: I18n.t("Üst Çubuk", "Top Bar"),                           subtitle: I18n.t("Çubuk yüksekliği, sol/orta bileşenler ve sağ küme sıralaması", "Bar height, left/center modules, and right cluster order") },
+                    { key: "plugins",    icon: "󰏗", label: up ? I18n.t("EKLENTİLER", "PLUGINS")              : I18n.t("Eklentiler", "Plugins"),              title: I18n.t("Eklentiler ve Modüller", "Plugins & Modules"),       subtitle: I18n.t("Enyxma Time, yerleşik modüller ve yerel eklenti yuvası", "Enyxma Time, built-in modules, and local plugin slot") }
+                ]
+            },
+            {
+                heading: I18n.t("03 · SİSTEM", "03 · SYSTEM"),
+                items: [
+                    { key: "display",    icon: "󰍹", label: up ? I18n.t("EKRAN VE GİRİŞ", "DISPLAY & INPUT")  : I18n.t("Ekran ve Giriş", "Display & Input"),  title: I18n.t("Ekran ve Giriş", "Display & Input"),                 subtitle: I18n.t("Monitörler, VRR, Gece Işığı, klavye ve işaretçi ayarları", "Monitors, VRR, Night Light, keyboard, and pointer settings") },
+                    { key: "power",      icon: "󰐥", label: up ? I18n.t("GÜÇ VE BİLDİRİM", "POWER & ALERTS")  : I18n.t("Güç ve Bildirim", "Power & Alerts"),  title: I18n.t("Güç ve Bildirimler", "Power & Notifications"),       subtitle: I18n.t("Otomatik kilit, uyku zamanlayıcıları ve bildirim tercihleri", "Auto-lock, sleep timers, and notification preferences") },
+                    { key: "system",     icon: "󰒓", label: up ? I18n.t("SİSTEM VE BAKIM", "SYSTEM")          : I18n.t("Sistem ve Bakım", "System"),          title: I18n.t("Sistem ve Bakım", "System & Maintenance"),           subtitle: I18n.t("Dil, varsayılan uygulamalar, yapılandırma ve bakım komutları", "Language, default apps, config file, and maintenance") }
+                ]
+            }
         ]
+    }
+
+    readonly property var navItems: {
+        var flat = []
+        for (var g = 0; g < navGroups.length; g++) {
+            var list = navGroups[g].items
+            for (var i = 0; i < list.length; i++) flat.push(list[i])
+        }
+        return flat
     }
 
     readonly property var currentNav: {
@@ -57,7 +82,7 @@ Item {
         anchors.fill: parent
         color: Theme.bgPanel
         radius: 0
-        border.color: Theme.borderSubtle
+        border.color: Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.7)
         border.width: 1
         clip: true
 
@@ -74,10 +99,9 @@ Item {
         Rectangle {
             id: sidebar
             anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.left: parent.left
-            width: Math.max(216, Math.min(260, Math.round(card.width * 0.24)))
+            width: Math.max(216, Math.min(252, Math.round(card.width * 0.22)))
             color: Theme.bgDark
 
-            // Sol ust basliktan pencere surukleme
             MouseArea {
                 anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
                 height: 64
@@ -90,33 +114,43 @@ Item {
                 anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.right: parent.right
                 width: 1
                 color: Theme.borderSubtle
+                opacity: 0.45
             }
 
-            Column {
+            // Marka basligi
+            RowLayout {
                 id: brandHeader
                 anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
-                anchors.topMargin: 18; anchors.leftMargin: 16; anchors.rightMargin: 16
-                spacing: 3
+                anchors.topMargin: 16; anchors.leftMargin: 14; anchors.rightMargin: 14
+                spacing: 10
 
-                Text {
-                    text: Theme.isGotham
-                        ? I18n.t("ENYXMA // AYARLAR", "ENYXMA // SETTINGS")
-                        : I18n.t("Enyxma Ayarlar", "Enyxma Settings")
-                    color: Theme.isGotham ? Theme.accent : Theme.textPrimary
-                    font.family: Theme.fontDisplay
-                    font.pixelSize: Theme.isGotham ? 13 : 16
-                    font.bold: true
-                    font.letterSpacing: Theme.isGotham ? 1.2 : 0.2
+                Rectangle {
+                    width: 30; height: 30
+                    radius: root.r
+                    color: Theme.surface1
+                    border.color: Theme.accent
+                    border.width: 1
+                    Text { anchors.centerIn: parent; text: "󰈈"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 15 }
                 }
 
-                Text {
-                    text: Theme.isGotham
-                        ? I18n.t("MASAÜSTÜ KONTROL MERKEZİ", "DESKTOP CONTROL CENTER")
-                        : I18n.t("Masaüstü Kontrol Merkezi", "Desktop Control Center")
-                    color: Theme.textSecondary
-                    font.family: Theme.isGotham ? Theme.fontMono : Theme.fontFamily
-                    font.pixelSize: Theme.isGotham ? 9 : 11
-                    font.letterSpacing: Theme.isGotham ? 0.6 : 0
+                Column {
+                    Layout.fillWidth: true
+                    spacing: 1
+                    Text {
+                        text: Theme.isGotham ? "ENYXMA" : "Enyxma"
+                        color: Theme.textPrimary
+                        font.family: Theme.fontDisplay
+                        font.pixelSize: Theme.isGotham ? 13 : 15
+                        font.bold: true
+                        font.letterSpacing: Theme.isGotham ? 1.4 : 0.2
+                    }
+                    Text {
+                        text: I18n.t("AYARLAR", "SETTINGS")
+                        color: Theme.textMuted
+                        font.family: Theme.fontMono
+                        font.pixelSize: 9
+                        font.letterSpacing: 1.0
+                    }
                 }
             }
 
@@ -129,7 +163,7 @@ Item {
                 height: 32
                 radius: root.r
                 color: Theme.surface1
-                border.color: searchInput.activeFocus ? Theme.accent : Theme.borderSubtle
+                border.color: searchInput.activeFocus ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.45)
                 border.width: 1
 
                 RowLayout {
@@ -204,59 +238,91 @@ Item {
                 }
             }
 
-            // Navigasyon listesi
-            Column {
+            // 3 Gruplu Temiz Navigasyon
+            Flickable {
                 visible: root.globalFilter.trim() === ""
                 anchors.top: searchBox.bottom; anchors.topMargin: 12
+                anchors.bottom: sideFooter.top; anchors.bottomMargin: 8
                 anchors.left: parent.left; anchors.right: parent.right
                 anchors.leftMargin: 12; anchors.rightMargin: 12
-                spacing: 4
+                contentWidth: width
+                contentHeight: navGroupsCol.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
 
-                Repeater {
-                    model: root.navItems
-                    delegate: Rectangle {
-                        id: navBtn
-                        required property var modelData
-                        readonly property bool active: SettingsState.activeTab === modelData.key
-                        width: parent.width
-                        height: 36
-                        radius: root.r
-                        color: active ? Theme.surfaceActive : (navMa.containsMouse ? Theme.surfaceHover : "transparent")
-                        border.color: active ? Theme.accent : "transparent"
-                        border.width: active ? 1 : 0
+                Column {
+                    id: navGroupsCol
+                    width: parent.width
+                    spacing: 14
 
-                        Rectangle {
-                            visible: Theme.isGotham && navBtn.active
-                            anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
-                            width: 3
-                            color: Theme.accent
-                        }
+                    Repeater {
+                        model: root.navGroups
+                        delegate: Column {
+                            id: grpCol
+                            required property var modelData
+                            width: parent.width
+                            spacing: 3
 
-                        RowLayout {
-                            anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 10; spacing: 10
                             Text {
-                                text: navBtn.modelData.icon
-                                color: navBtn.active ? Theme.accent : Theme.textSecondary
+                                leftPadding: 8
+                                bottomPadding: 2
+                                text: grpCol.modelData.heading
+                                color: Theme.textMuted
                                 font.family: Theme.fontMono
-                                font.pixelSize: 14
+                                font.pixelSize: 9
+                                font.bold: true
+                                font.letterSpacing: 1.0
                             }
-                            Text {
-                                Layout.fillWidth: true
-                                text: navBtn.modelData.label
-                                color: navBtn.active ? Theme.textPrimary : Theme.textSecondary
-                                font.family: Theme.isGotham ? Theme.fontMono : Theme.fontFamily
-                                font.pixelSize: Theme.isGotham ? 11 : 12
-                                font.bold: navBtn.active
-                                elide: Text.ElideRight
-                            }
-                        }
 
-                        MouseArea {
-                            id: navMa
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: SettingsState.setActiveTab(navBtn.modelData.key)
+                            Repeater {
+                                model: grpCol.modelData.items
+                                delegate: Rectangle {
+                                    id: navBtn
+                                    required property var modelData
+                                    readonly property bool active: SettingsState.activeTab === modelData.key
+                                    width: parent.width
+                                    height: 34
+                                    radius: root.r
+                                    color: active ? Theme.surfaceActive : (navMa.containsMouse ? Theme.surfaceHover : "transparent")
+
+                                    Rectangle {
+                                        visible: navBtn.active
+                                        anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
+                                        anchors.topMargin: Theme.isGotham ? 0 : 6
+                                        anchors.bottomMargin: Theme.isGotham ? 0 : 6
+                                        width: 3
+                                        radius: Theme.isGotham ? 0 : 2
+                                        color: Theme.accent
+                                    }
+
+                                    RowLayout {
+                                        anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 10; spacing: 10
+                                        Text {
+                                            text: navBtn.modelData.icon
+                                            color: navBtn.active ? Theme.accent : Theme.textSecondary
+                                            font.family: Theme.fontMono
+                                            font.pixelSize: 14
+                                        }
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: navBtn.modelData.label
+                                            color: navBtn.active ? Theme.textPrimary : Theme.textSecondary
+                                            font.family: Theme.isGotham ? Theme.fontMono : Theme.fontFamily
+                                            font.pixelSize: Theme.isGotham ? 11 : 12
+                                            font.bold: navBtn.active
+                                            elide: Text.ElideRight
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: navMa
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: SettingsState.setActiveTab(navBtn.modelData.key)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -278,9 +344,7 @@ Item {
                         width: parent.width
                         height: 32
                         radius: root.r
-                        color: srMa.containsMouse ? Theme.surfaceHover : Theme.surface1
-                        border.color: srMa.containsMouse ? Theme.accent : Theme.borderSubtle
-                        border.width: 1
+                        color: srMa.containsMouse ? Theme.surfaceHover : "transparent"
 
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
@@ -319,32 +383,23 @@ Item {
 
             // Alt durum seridi
             RowLayout {
+                id: sideFooter
                 anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right
                 anchors.margins: 14
                 spacing: 6
 
-                Rectangle {
-                    implicitWidth: modeBadge.implicitWidth + 12
-                    implicitHeight: 20
-                    radius: Theme.isGotham ? 0 : 6
-                    color: Theme.surface1
-                    border.color: Theme.borderSubtle
-                    border.width: 1
-                    Text {
-                        id: modeBadge
-                        anchors.centerIn: parent
-                        text: Theme.isGotham ? "GOTHAM 2.0" : I18n.t("DİNAMİK", "DYNAMIC")
-                        color: Theme.accent
-                        font.family: Theme.fontMono
-                        font.pixelSize: 9
-                        font.bold: true
-                    }
+                Text {
+                    text: Theme.isGotham ? "GOTHAM 2.0" : I18n.t("DİNAMİK", "DYNAMIC")
+                    color: Theme.accent
+                    font.family: Theme.fontMono
+                    font.pixelSize: 9
+                    font.bold: true
                 }
 
                 Item { Layout.fillWidth: true }
 
                 Text {
-                    text: I18n.t("ESC İLE KAPAT", "ESC TO CLOSE")
+                    text: I18n.t("ESC KAPAT", "ESC CLOSE")
                     color: Theme.textMuted
                     font.family: Theme.fontMono
                     font.pixelSize: 9
@@ -367,25 +422,22 @@ Item {
                 onTriggered: contentArea.confirmReset = false
             }
 
-            // Baslik seridi (sabit yukseklik: suruklenebilir pencere basligi, kalici Geri Al ve guvenli Sifirla)
+            // Sabit baslik seridi
             Item {
                 id: headerBar
                 anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
-                height: 64
+                height: 60
 
                 MouseArea {
                     anchors.fill: parent
                     onPressed: {
                         if (root.hostWindow) root.hostWindow.startSystemMove()
                     }
-                    onDoubleClicked: {
-                        if (root.hostWindow) root.hostWindow.maximized = !root.hostWindow.maximized
-                    }
                 }
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 22; anchors.rightMargin: 18
+                    anchors.leftMargin: 24; anchors.rightMargin: 20
                     spacing: 8
 
                     Column {
@@ -413,21 +465,21 @@ Item {
                         }
                     }
 
-                    // Kalici Geri Al butonu (son degisikligi her an geri alir)
+                    // Kalici Geri Al
                     Rectangle {
+                        visible: SettingsState.canUndo
                         implicitWidth: undoBtnTxt.implicitWidth + 16
                         height: 28
                         radius: root.r
-                        opacity: SettingsState.canUndo ? 1.0 : 0.35
-                        color: (SettingsState.canUndo && undoBtnMa.containsMouse) ? Theme.surfaceActive : Theme.surface1
-                        border.color: SettingsState.canUndo ? Theme.accent : Theme.borderSubtle
+                        color: undoBtnMa.containsMouse ? Theme.surfaceActive : Theme.surface1
+                        border.color: Theme.accent
                         border.width: 1
 
                         Text {
                             id: undoBtnTxt
                             anchors.centerIn: parent
                             text: "↩ " + I18n.t("GERİ AL", "UNDO")
-                            color: SettingsState.canUndo ? Theme.accent : Theme.textMuted
+                            color: Theme.accent
                             font.family: Theme.fontMono
                             font.pixelSize: 10
                             font.bold: true
@@ -437,21 +489,20 @@ Item {
                             id: undoBtnMa
                             anchors.fill: parent
                             hoverEnabled: true
-                            enabled: SettingsState.canUndo
-                            cursorShape: SettingsState.canUndo ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            cursorShape: Qt.PointingHandCursor
                             onClicked: SettingsState.undoLast()
                         }
                     }
 
-                    // 2 tikli guvenli Sifirla butonu
+                    // 2 tikli guvenli Sifirla
                     Rectangle {
                         implicitWidth: resetBtnTxt.implicitWidth + 16
                         height: 28
                         radius: root.r
                         color: contentArea.confirmReset
                             ? Theme.danger
-                            : (resetBtnMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
-                        border.color: (contentArea.confirmReset || resetBtnMa.containsMouse) ? Theme.danger : Theme.borderSubtle
+                            : (resetBtnMa.containsMouse ? Theme.surfaceHover : "transparent")
+                        border.color: (contentArea.confirmReset || resetBtnMa.containsMouse) ? Theme.danger : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.5)
                         border.width: 1
 
                         Text {
@@ -489,10 +540,8 @@ Item {
                     Rectangle {
                         width: 28; height: 28
                         radius: root.r
-                        color: closeMa.containsMouse ? Theme.surfaceHover : Theme.surface1
-                        border.color: closeMa.containsMouse ? Theme.accent : Theme.borderSubtle
-                        border.width: 1
-                        Text { anchors.centerIn: parent; text: "✕"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 11 }
+                        color: closeMa.containsMouse ? Theme.surfaceHover : "transparent"
+                        Text { anchors.centerIn: parent; text: "✕"; color: closeMa.containsMouse ? Theme.textPrimary : Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 12 }
                         MouseArea { id: closeMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.close() }
                     }
                 }
@@ -501,15 +550,21 @@ Item {
                     anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right
                     height: 1
                     color: Theme.borderSubtle
+                    opacity: 0.4
                 }
             }
 
-            // Sekme icerik alani (sabit konum, sifir kayma)
+            // Sekme icerik alani
             Item {
-                anchors.top: headerBar.bottom; anchors.topMargin: 14
-                anchors.bottom: parent.bottom; anchors.bottomMargin: 14
-                anchors.left: parent.left; anchors.leftMargin: 22
-                anchors.right: parent.right; anchors.rightMargin: 22
+                anchors.top: headerBar.bottom; anchors.topMargin: 16
+                anchors.bottom: parent.bottom; anchors.bottomMargin: 16
+                anchors.left: parent.left; anchors.leftMargin: 24
+                anchors.right: parent.right; anchors.rightMargin: 24
+
+                ProfileTab {
+                    anchors.fill: parent
+                    visible: SettingsState.activeTab === "profile"
+                }
 
                 AppearanceTab {
                     anchors.fill: parent

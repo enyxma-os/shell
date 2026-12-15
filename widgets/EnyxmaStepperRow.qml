@@ -9,21 +9,33 @@ Rectangle {
     property string subtitle: ""
     property string valueText: ""
     property bool gotham: Theme.isGotham
+    property bool flat: false
+    property bool showDivider: true
 
     signal decrement()
     signal increment()
 
     width: parent ? parent.width : 0
-    height: 52
-    radius: gotham ? 0 : Theme.radiusButton
-    color: Theme.surface1
+    height: 50
+    radius: flat ? 0 : (gotham ? 0 : Theme.radiusButton)
+    color: flat ? "transparent" : Theme.surface1
     border.color: Theme.borderSubtle
-    border.width: 1
+    border.width: flat ? 0 : 1
+
+    Rectangle {
+        visible: stp.flat && stp.showDivider
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: 1
+        color: Theme.borderSubtle
+        opacity: 0.35
+    }
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 14
-        anchors.rightMargin: 14
+        anchors.leftMargin: stp.flat ? 6 : 14
+        anchors.rightMargin: stp.flat ? 6 : 14
         spacing: 10
 
         Column {

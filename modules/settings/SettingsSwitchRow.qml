@@ -4,7 +4,7 @@ import "../../services"
 import "../../widgets"
 
 /**
- * SettingsSwitchRow — Cift temali standart ayar anahtari satiri.
+ * SettingsSwitchRow — Cizgisiz, hafif ve cift temali ayar anahtari satiri.
  */
 Rectangle {
     id: root
@@ -14,20 +14,29 @@ Rectangle {
     property string subtitle: ""
     property bool checked: false
     property bool accentBorder: false
+    property bool showDivider: true
 
     signal toggled()
 
     width: parent ? parent.width : 0
     height: subtitle.length > 0 ? 50 : 42
     radius: Theme.isGotham ? 0 : Theme.radiusSmall
-    color: rowMa.containsMouse ? Theme.surfaceHover : Theme.surface2
-    border.color: (accentBorder && checked) ? Theme.accent : Theme.borderSubtle
-    border.width: 1
+    color: rowMa.containsMouse ? Theme.surfaceHover : "transparent"
+
+    Rectangle {
+        visible: root.showDivider
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: 1
+        color: Theme.borderSubtle
+        opacity: 0.35
+    }
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 12
-        anchors.rightMargin: 12
+        anchors.leftMargin: 6
+        anchors.rightMargin: 6
         spacing: 10
 
         Text {
@@ -44,9 +53,9 @@ Rectangle {
 
             Text {
                 width: parent.width
-                text: Theme.isGotham ? root.title.toUpperCase() : root.title
-                color: Theme.textPrimary
-                font.family: Theme.isGotham ? Theme.fontMono : Theme.fontFamily
+                text: root.title
+                color: (root.accentBorder && root.checked) ? Theme.accent : Theme.textPrimary
+                font.family: Theme.fontFamily
                 font.pixelSize: 12
                 font.bold: true
                 elide: Text.ElideRight
