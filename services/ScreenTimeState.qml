@@ -40,6 +40,10 @@ Singleton {
 
     function open() {
         ScreenState.closeOverlays()
+        const key = root.dateKey(new Date())
+        root.today = key
+        root.selectedDayKey = key
+        root.weekOffset = 0
         root.viewMode = "today"
         root.isOpen = true
     }

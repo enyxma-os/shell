@@ -73,7 +73,6 @@ Singleton {
         ContainerState?.close()
         WallpaperState?.closePicker()
         MediaBrowserState?.close()
-        SettingsState?.close()
         KitState?.close()
     }
 }

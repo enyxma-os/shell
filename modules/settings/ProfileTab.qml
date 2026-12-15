@@ -26,13 +26,14 @@ Flickable {
         x: Math.max(0, Math.floor((root.width - width) / 2))
         spacing: 20
 
-        // ── 1. Ust Kimlik ve Hizli Eylemler ──────────────────────────
+        // ── 1. Ust Kimlik ────────────────────────────────────────────
         RowLayout {
             width: parent.width
             spacing: 16
 
             Column {
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
                 spacing: 4
 
                 Text {
@@ -66,8 +67,8 @@ Flickable {
 
             // Profil avatari (~/.face varsa onu, yoksa saf QML Enyxma amblemini gosterir)
             Rectangle {
-                width: 84
-                height: 84
+                width: 80
+                height: 80
                 radius: Theme.isGotham ? 0 : 14
                 color: Theme.surface1
                 border.color: Theme.accent
@@ -102,56 +103,6 @@ Flickable {
                         font.pixelSize: 8
                         font.bold: true
                         font.letterSpacing: 1.2
-                    }
-                }
-            }
-        }
-
-        // Hizli Eylem Seridi
-        RowLayout {
-            width: parent.width
-            spacing: 8
-
-            Repeater {
-                model: [
-                    { icon: "󰉋", label: I18n.t("DOSYALAR", "FILES"),       act: "files" },
-                    { icon: "󰸉", label: I18n.t("DUVAR KAĞIDI", "WALLPAPER"), act: "wallpaper" },
-                    { icon: "󰔟", label: "ENYXMA TIME",                     act: "time" },
-                    { icon: "󰚰", label: UpdateState.staleCount > 0 ? (I18n.t("GÜNCELLİK · ", "UPDATES · ") + UpdateState.staleCount) : I18n.t("GÜNCELLİK", "UPDATES"), act: "updates" }
-                ]
-                delegate: Rectangle {
-                    id: qaChip
-                    required property var modelData
-                    Layout.fillWidth: true
-                    implicitHeight: 34
-                    radius: root.r
-                    color: qaMa.containsMouse ? Theme.surfaceHover : Theme.surface1
-                    border.color: (qaChip.modelData.act === "updates" && UpdateState.staleCount > 0) ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.55)
-                    border.width: 1
-
-                    Row {
-                        anchors.centerIn: parent
-                        spacing: 6
-                        Text { text: qaChip.modelData.icon; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 13 }
-                        Text { text: qaChip.modelData.label; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true }
-                    }
-
-                    MouseArea {
-                        id: qaMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (qaChip.modelData.act === "files") {
-                                Quickshell.execDetached(["xdg-open", Quickshell.env("HOME") || "/"])
-                            } else if (qaChip.modelData.act === "wallpaper") {
-                                SettingsState.close()
-                                WallpaperState.openPicker()
-                            } else if (qaChip.modelData.act === "time") {
-                                SettingsState.close()
-                                ScreenTimeState.open()
-                            } else if (qaChip.modelData.act === "updates") {
-                                UpdateState.refresh()
-                                SettingsState.setActiveTab("system")
-                            }
-                        }
                     }
                 }
             }

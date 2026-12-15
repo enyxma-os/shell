@@ -24,23 +24,23 @@ Item {
             {
                 heading: I18n.t("01 · GENEL", "01 · OVERVIEW"),
                 items: [
-                    { key: "profile",    icon: "󰀄", label: up ? I18n.t("PROFİL", "PROFILE")                 : I18n.t("Profil", "Profile"),                 title: I18n.t("Sistem Dosyası", "System Dossier"),              subtitle: I18n.t("Canlı telemetri, sistem kimliği ve hızlı erişim", "Live telemetry, system identity, and quick access") }
+                    { key: "profile",    icon: "󰀄", label: up ? I18n.t("SİSTEM ÖZETİ", "SYSTEM OVERVIEW")      : I18n.t("Sistem Özeti", "System Overview"),      title: I18n.t("Sistem Özeti", "System Overview"),          subtitle: I18n.t("Donanım durumu, kimlik ve aktif renk paleti", "Hardware status, identity, and active color palette") }
                 ]
             },
             {
                 heading: I18n.t("02 · MASAÜSTÜ", "02 · DESKTOP"),
                 items: [
-                    { key: "appearance", icon: "󰏘", label: up ? I18n.t("GÖRÜNÜM", "APPEARANCE")             : I18n.t("Görünüm", "Appearance"),             title: I18n.t("Görünüm ve Pencere", "Appearance & Window"),     subtitle: I18n.t("Tasarım kimliği, duvar kağıdı ve Hyprland pencere geometrisi", "Design identity, wallpaper, and Hyprland geometry") },
-                    { key: "bar",        icon: "󰕮", label: up ? I18n.t("ÜST ÇUBUK", "TOP BAR")               : I18n.t("Üst Çubuk", "Top Bar"),               title: I18n.t("Üst Çubuk", "Top Bar"),                           subtitle: I18n.t("Çubuk yüksekliği, sol/orta bileşenler ve sağ küme sıralaması", "Bar height, left/center modules, and right cluster order") },
-                    { key: "plugins",    icon: "󰏗", label: up ? I18n.t("EKLENTİLER", "PLUGINS")              : I18n.t("Eklentiler", "Plugins"),              title: I18n.t("Eklentiler ve Modüller", "Plugins & Modules"),       subtitle: I18n.t("Enyxma Time, yerleşik modüller ve yerel eklenti yuvası", "Enyxma Time, built-in modules, and local plugin slot") }
+                    { key: "appearance", icon: "󰏘", label: up ? I18n.t("GÖRÜNÜM", "APPEARANCE")                : I18n.t("Görünüm", "Appearance"),                title: I18n.t("Görünüm", "Appearance"),                     subtitle: I18n.t("Tema, pencere boşlukları ve görsel efektler", "Theme, window geometry, and visual effects") },
+                    { key: "bar",        icon: "󰕮", label: up ? I18n.t("ÜST ÇUBUK", "TOP BAR")                  : I18n.t("Üst Çubuk", "Top Bar"),                  title: I18n.t("Üst Çubuk", "Top Bar"),                       subtitle: I18n.t("Görünürlük, yükseklik, modüller ve sıralama", "Visibility, height, modules, and order") },
+                    { key: "plugins",    icon: "󰏗", label: up ? I18n.t("EKLENTİLER", "PLUGINS")                 : I18n.t("Eklentiler", "Plugins"),                 title: I18n.t("Eklentiler", "Plugins"),                      subtitle: I18n.t("Yerleşik modüller ve yerel eklenti dizini", "Built-in modules and local plugin directory") }
                 ]
             },
             {
-                heading: I18n.t("03 · SİSTEM", "03 · SYSTEM"),
+                heading: I18n.t("03 · CİHAZLAR VE SİSTEM", "03 · DEVICES & SYSTEM"),
                 items: [
-                    { key: "display",    icon: "󰍹", label: up ? I18n.t("EKRAN VE GİRİŞ", "DISPLAY & INPUT")  : I18n.t("Ekran ve Giriş", "Display & Input"),  title: I18n.t("Ekran ve Giriş", "Display & Input"),                 subtitle: I18n.t("Monitörler, VRR, Gece Işığı, klavye ve işaretçi ayarları", "Monitors, VRR, Night Light, keyboard, and pointer settings") },
-                    { key: "power",      icon: "󰐥", label: up ? I18n.t("GÜÇ VE BİLDİRİM", "POWER & ALERTS")  : I18n.t("Güç ve Bildirim", "Power & Alerts"),  title: I18n.t("Güç ve Bildirimler", "Power & Notifications"),       subtitle: I18n.t("Otomatik kilit, uyku zamanlayıcıları ve bildirim tercihleri", "Auto-lock, sleep timers, and notification preferences") },
-                    { key: "system",     icon: "󰒓", label: up ? I18n.t("SİSTEM VE BAKIM", "SYSTEM")          : I18n.t("Sistem ve Bakım", "System"),          title: I18n.t("Sistem ve Bakım", "System & Maintenance"),           subtitle: I18n.t("Dil, varsayılan uygulamalar, yapılandırma ve bakım komutları", "Language, default apps, config file, and maintenance") }
+                    { key: "display",    icon: "󰍹", label: up ? I18n.t("EKRAN VE GİRİŞ", "DISPLAY & INPUT")     : I18n.t("Ekran ve Giriş", "Display & Input"),     title: I18n.t("Ekran ve Giriş", "Display & Input"),          subtitle: I18n.t("Monitörler, yenileme hızı, Gece Işığı, klavye ve fare", "Monitors, refresh rate, Night Light, keyboard, and pointer") },
+                    { key: "power",      icon: "󰐥", label: up ? I18n.t("GÜÇ VE BİLDİRİM", "POWER & ALERTS")     : I18n.t("Güç ve Bildirim", "Power & Alerts"),     title: I18n.t("Güç ve Bildirim", "Power & Alerts"),          subtitle: I18n.t("Performans modu, uyku zamanlayıcıları ve bildirimler", "Performance mode, idle timers, and notifications") },
+                    { key: "system",     icon: "󰒓", label: up ? I18n.t("SİSTEM", "SYSTEM")                      : I18n.t("Sistem", "System"),                      title: I18n.t("Sistem", "System"),                           subtitle: I18n.t("Dil, varsayılan uygulamalar ve bakım komutları", "Language, default apps, and maintenance commands") }
                 ]
             }
         ]
@@ -442,14 +442,18 @@ Item {
 
                     Column {
                         Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        clip: true
                         spacing: 2
                         Text {
-                            text: Theme.isGotham ? root.currentNav.title.toUpperCase() : root.currentNav.title
+                            width: parent.width
+                            text: Theme.isGotham ? root.currentNav.title.toLocaleUpperCase("tr-TR") : root.currentNav.title
                             color: Theme.textPrimary
-                            font.family: Theme.fontDisplay
+                            font.family: Theme.isGotham ? Theme.fontMono : Theme.fontDisplay
                             font.pixelSize: Theme.isGotham ? 15 : 17
                             font.bold: true
-                            font.letterSpacing: Theme.isGotham ? 0.6 : 0
+                            font.letterSpacing: Theme.isGotham ? 0.8 : 0
+                            elide: Text.ElideRight
                         }
                         Text {
                             text: (SettingsState.justSaved && SettingsState.undoLabel !== "")
@@ -468,6 +472,7 @@ Item {
                     // Kalici Geri Al
                     Rectangle {
                         visible: SettingsState.canUndo
+                        Layout.alignment: Qt.AlignVCenter
                         implicitWidth: undoBtnTxt.implicitWidth + 16
                         height: 28
                         radius: root.r
@@ -496,6 +501,7 @@ Item {
 
                     // 2 tikli guvenli Sifirla
                     Rectangle {
+                        Layout.alignment: Qt.AlignVCenter
                         implicitWidth: resetBtnTxt.implicitWidth + 16
                         height: 28
                         radius: root.r
@@ -538,6 +544,7 @@ Item {
                     }
 
                     Rectangle {
+                        Layout.alignment: Qt.AlignVCenter
                         width: 28; height: 28
                         radius: root.r
                         color: closeMa.containsMouse ? Theme.surfaceHover : "transparent"

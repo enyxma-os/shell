@@ -13,6 +13,7 @@ Flickable {
     clip: true
     boundsBehavior: Flickable.StopAtBounds
 
+    property int subTab: 0
     readonly property int r: Theme.isGotham ? 0 : Theme.radiusSmall
 
     readonly property var leftCenterModules: {
@@ -21,8 +22,6 @@ Flickable {
             { prop: "showWorkspaces",   icon: "󰍹", label: I18n.t("Çalışma Alanları", "Workspaces"),          desc: I18n.t("Aktif ve dolu masaüstü numaraları", "Active and occupied workspace indicators") },
             { prop: "showWindowTitle",  icon: "󰖯", label: I18n.t("Aktif Pencere Adı", "Active Window Title"), desc: I18n.t("Odaktaki pencere başlığını gösterir", "Shows the focused window title") },
             { prop: "showClock",        icon: "󰥔", label: I18n.t("Saat ve Hava Durumu", "Clock & Weather"),  desc: I18n.t("Tarih, saat ve canlı sıcaklık bilgisi", "Date, time, and live weather") },
-            { prop: "showClockSeconds", icon: "󱎫", label: I18n.t("Saniye Göster", "Show Seconds"),           desc: I18n.t("Üst çubuk saatinde saniyeyi gösterir", "Display seconds on the clock") },
-            { prop: "clock24h",         icon: "󰥔", label: I18n.t("24 Saat Biçimi", "24-Hour Clock"),         desc: I18n.t("Kapalıysa 12 saatlik AM/PM kullanılır", "Uses 12-hour AM/PM when disabled") },
             { prop: "centerQuickShelf", icon: "󰅶", label: I18n.t("Merkez Hızlı Raf", "Center Quick Shelf"),  desc: I18n.t("Saat üzerine gelince hızlı araç rafını açar", "Reveal quick tools on clock hover") }
         ]
     }
@@ -30,8 +29,8 @@ Flickable {
     readonly property var rightModules: {
         var _l = I18n.lang
         var list = [
-            { prop: "showSystemStats",   orderKey: "systemStats",   icon: "󰍛", label: I18n.t("Sistem Telemetri", "System Telemetry"),      desc: I18n.t("CPU, bellek ve disk özeti", "CPU, memory, and disk summary") },
-            { prop: "showScreenTime",    orderKey: "screenTime",    icon: "󰔟", label: I18n.t("Enyxma Time · Ekran Süresi", "Enyxma Time"), desc: I18n.t("Canlı ekran süresi paneli", "Live screen time panel") },
+            { prop: "showSystemStats",   orderKey: "systemStats",   icon: "󰍛", label: I18n.t("Sistem Göstergesi", "System Monitor"),     desc: I18n.t("CPU, bellek ve disk özeti", "CPU, memory, and disk summary") },
+            { prop: "showScreenTime",    orderKey: "screenTime",    icon: "󰔟", label: I18n.t("Ekran Süresi", "Screen Time"),             desc: I18n.t("Günlük aktif ekran süresi sayacı", "Daily active screen time counter") },
             { prop: "showPower",         orderKey: "power",         icon: "󰐥", label: I18n.t("Kontrol Merkezi ve Güç", "Control & Power"), desc: I18n.t("Kontrol merkezi ve oturum eylemleri", "Control center and session") },
             { prop: "showTray",          orderKey: "tray",          icon: "󰀻", label: I18n.t("Sistem Tepsisi", "System Tray"),             desc: I18n.t("Arka plan uygulama simgeleri", "Background application icons") },
             { prop: "showNotifications", orderKey: "notifications", icon: "󰂚", label: I18n.t("Bildirimler", "Notifications"),              desc: I18n.t("Okunmamış uyarı sayacı ve geçmişi", "Unread alert counter and history") }
@@ -47,10 +46,18 @@ Flickable {
     SettingsGrid {
         id: grid
 
-        // Kart 1: Cubuk Govdesi
+        SettingsSubTabs {
+            width: grid.colWidth
+            tabs: [I18n.t("Genel", "General"), I18n.t("Modüller ve Sıra", "Modules & Order")]
+            currentIndex: root.subTab
+            onCurrentIndexChanged: root.subTab = currentIndex
+        }
+
+        // Alt sekme 0: Genel Ust Cubuk Ayarlari
         SettingsCard {
-            title: I18n.t("Çubuk Gövdesi", "Bar Geometry")
-            subtitle: I18n.t("Görünürlük, yükseklik ve birleşik kapsül", "Visibility, height, and unified capsule")
+            visible: root.subTab === 0
+            title: I18n.t("Üst Çubuk Ayarları", "Top Bar Settings")
+            subtitle: I18n.t("Görünürlük, yükseklik, saat biçimi ve kapsül düzeni", "Visibility, height, clock format, and capsule layout")
 
             SettingsSwitchRow {
                 icon: "󰕮"
@@ -71,6 +78,23 @@ Flickable {
             }
 
             SettingsSwitchRow {
+                icon: "󰥔"
+                title: I18n.t("24 Saat Biçimi", "24-Hour Clock")
+                subtitle: I18n.t("Kapalıysa 12 saatlik AM/PM kullanılır", "Uses 12-hour AM/PM when disabled")
+                checked: SettingsState.clock24h
+                onToggled: SettingsState.toggleBoolSetting("clock24h", I18n.t("Saat biçimi güncellendi", "Clock format updated"))
+            }
+
+            SettingsSwitchRow {
+                icon: "󱎫"
+                title: I18n.t("Saatte Saniye Göster", "Show Seconds on Clock")
+                subtitle: I18n.t("Üst çubuk saatinde saniyeyi gösterir", "Display seconds on the top bar clock")
+                checked: SettingsState.showClockSeconds
+                onToggled: SettingsState.toggleBoolSetting("showClockSeconds", I18n.t("Saniye görünümü güncellendi", "Clock seconds updated"))
+            }
+
+            SettingsSwitchRow {
+                showDivider: false
                 icon: "󰒓"
                 title: I18n.t("Birleşik Sistem Kapsülü", "Unified System Capsule")
                 subtitle: I18n.t("Ağ, ses ve güç göstergelerini tek hücrede toplar", "Combines network, audio, and power into one cell")
@@ -80,16 +104,19 @@ Flickable {
             }
         }
 
-        // Kart 2: Sol ve Orta Bilesenler
+        // Alt sekme 1: Sol ve Orta Moduller
         SettingsCard {
-            title: I18n.t("Sol ve Orta Bileşenler", "Left & Center Modules")
+            visible: root.subTab === 1
+            title: I18n.t("Sol ve Orta Modüller", "Left & Center Modules")
             subtitle: I18n.t("Çalışma alanları, pencere adı ve saat", "Workspaces, window title, and clock")
 
             Repeater {
                 model: root.leftCenterModules
                 delegate: SettingsSwitchRow {
                     required property var modelData
+                    required property int index
                     width: parent.width
+                    showDivider: index < root.leftCenterModules.length - 1
                     icon: modelData.icon
                     title: modelData.label
                     subtitle: modelData.desc
@@ -99,15 +126,16 @@ Flickable {
             }
         }
 
-        // Kart 3: Sag Kume ve Siralama
+        // Alt sekme 1: Sag Moduller ve Sira
         SettingsCard {
-            title: I18n.t("Sağ Küme ve Sıralama", "Right Cluster & Order")
+            visible: root.subTab === 1
+            title: I18n.t("Sağ Modüller ve Sıra", "Right Modules & Order")
             subtitle: I18n.t("Sağdaki göstergeleri açıp kapatın ve sıralayın", "Toggle and reorder right-side modules")
 
             headerRight: Rectangle {
                 implicitWidth: resetBarTxt.implicitWidth + 14; height: 22; radius: Theme.isGotham ? 0 : 6
                 color: resetBarMa.containsMouse ? Theme.surfaceHover : Theme.surface2
-                border.color: resetBarMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
+                border.color: resetBarMa.containsMouse ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.4); border.width: 1
                 Text { id: resetBarTxt; anchors.centerIn: parent; text: I18n.t("SIRAYI SIFIRLA", "RESET ORDER"); color: resetBarMa.containsMouse ? Theme.accent : Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
                 MouseArea { id: resetBarMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.resetBarOrder() }
             }
@@ -117,6 +145,7 @@ Flickable {
                 delegate: Rectangle {
                     id: barRow
                     required property var modelData
+                    required property int index
                     readonly property bool isOn: !!SettingsState[modelData.prop]
                     width: parent.width
                     height: 48
@@ -124,8 +153,9 @@ Flickable {
                     color: barRowMa.containsMouse ? Theme.surfaceHover : "transparent"
 
                     Rectangle {
+                        visible: barRow.index < root.rightModules.length - 1
                         anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-                        height: 1; color: Theme.borderSubtle; opacity: 0.35
+                        height: 1; color: Theme.borderSubtle; opacity: 0.3
                     }
 
                     MouseArea {
@@ -140,7 +170,7 @@ Flickable {
                             Layout.fillWidth: true; spacing: 2
                             Text {
                                 width: parent.width
-                                text: Theme.isGotham ? barRow.modelData.label.toUpperCase() : barRow.modelData.label
+                                text: Theme.isGotham ? barRow.modelData.label.toLocaleUpperCase("tr-TR") : barRow.modelData.label
                                 color: Theme.textPrimary; font.family: Theme.isGotham ? Theme.fontMono : Theme.fontFamily; font.pixelSize: 12; font.bold: true; elide: Text.ElideRight
                             }
                             Text { width: parent.width; text: barRow.modelData.desc; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; elide: Text.ElideRight }
@@ -149,15 +179,15 @@ Flickable {
                             spacing: 4
                             Rectangle {
                                 width: 24; height: 24; radius: Theme.isGotham ? 0 : 6
-                                color: upMa.containsMouse ? Theme.surfaceActive : Theme.surface1
-                                border.color: upMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
+                                color: upMa.containsMouse ? Theme.surfaceActive : Theme.bgDark
+                                border.color: upMa.containsMouse ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35); border.width: 1
                                 Text { anchors.centerIn: parent; text: "↑"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
                                 MouseArea { id: upMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: (mouse) => { mouse.accepted = true; SettingsState.moveBarModule(barRow.modelData.orderKey, -1) } }
                             }
                             Rectangle {
                                 width: 24; height: 24; radius: Theme.isGotham ? 0 : 6
-                                color: dnMa.containsMouse ? Theme.surfaceActive : Theme.surface1
-                                border.color: dnMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
+                                color: dnMa.containsMouse ? Theme.surfaceActive : Theme.bgDark
+                                border.color: dnMa.containsMouse ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35); border.width: 1
                                 Text { anchors.centerIn: parent; text: "↓"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
                                 MouseArea { id: dnMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: (mouse) => { mouse.accepted = true; SettingsState.moveBarModule(barRow.modelData.orderKey, 1) } }
                             }

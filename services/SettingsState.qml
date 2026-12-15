@@ -62,6 +62,8 @@ Singleton {
     property string nixosHost: "—"
     property string nixosFlakePath: "/etc/nixos"
     property string detectedTerminal: ""
+    property var availableTerminals: []
+    property var availableFileManagers: []
     readonly property string resolvedTerminal: {
         if (root.detectedTerminal && root.detectedTerminal.length > 0) return root.detectedTerminal
         return (root.defaultTerminal === "foot") ? "foot" : "kitty"
@@ -867,6 +869,31 @@ Singleton {
     function openConfigFile() {
         save()
         Quickshell.execDetached(["enyxma-launch", "xdg-open", root.configPath])
+    }
+
+    // Kurulu terminal ve dosya yoneticilerini otomatik algila (evrensel: NixOS/Fedora/Arch)
+    Process {
+        id: detectAppsProc
+        command: ["which", "kitty", "foot", "alacritty", "wezterm", "ghostty", "dolphin", "nautilus", "thunar", "nemo", "yazi"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var termSet = ["kitty", "foot", "alacritty", "wezterm", "ghostty"]
+                var fmSet = ["dolphin", "nautilus", "thunar", "nemo", "yazi"]
+                var terms = []
+                var fms = []
+                var lines = String(text || "").split("\n")
+                for (var i = 0; i < lines.length; i++) {
+                    var l = lines[i].trim()
+                    if (!l || l.indexOf("/") !== 0) continue
+                    var base = l.slice(l.lastIndexOf("/") + 1)
+                    if (termSet.indexOf(base) >= 0 && terms.indexOf(base) < 0) terms.push(base)
+                    else if (fmSet.indexOf(base) >= 0 && fms.indexOf(base) < 0) fms.push(base)
+                }
+                root.availableTerminals = terms
+                root.availableFileManagers = fms
+            }
+        }
     }
 
     // Dizin hazirligi

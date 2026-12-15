@@ -21,7 +21,7 @@ Rectangle {
     height: implicitHeight
     radius: root.r
     color: Theme.surface1
-    border.color: Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.55)
+    border.color: Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.38)
     border.width: 1
 
     ColumnLayout {
@@ -43,7 +43,7 @@ Rectangle {
 
                 Text {
                     Layout.fillWidth: true
-                    text: Theme.isGotham ? root.title.toUpperCase() : root.title
+                    text: Theme.isGotham ? root.title.toLocaleUpperCase("tr-TR") : root.title
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
                     font.pixelSize: 10

@@ -21,16 +21,16 @@ Flickable {
 
         SettingsSubTabs {
             width: grid.colWidth
-            tabs: [I18n.t("Tema", "Theme"), I18n.t("Pencere", "Windows"), I18n.t("Efektler", "Effects")]
+            tabs: [I18n.t("Tema ve Stil", "Theme & Style"), I18n.t("Pencere ve Efektler", "Windows & Effects")]
             currentIndex: root.subTab
             onCurrentIndexChanged: root.subTab = currentIndex
         }
 
-        // Alt sekme 0: Tasarim Kimligi ve Duvar Kagidi
+        // Alt sekme 0: Tema ve Stil
         SettingsCard {
             visible: root.subTab === 0
-            title: I18n.t("Tasarım Kimliği", "Design Identity")
-            subtitle: I18n.t("Tema modu ve duvar kağıdı renk paleti", "Theme preset and wallpaper color palette")
+            title: I18n.t("Tema Seçimi", "Theme Preset")
+            subtitle: I18n.t("Masaüstü renk paleti ve arayüz dili", "Desktop color palette and interface style")
 
             RowLayout {
                 width: parent.width
@@ -52,7 +52,7 @@ Flickable {
                         clip: true
                         radius: root.r
                         color: active ? Theme.surfaceActive : (themeMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
-                        border.color: active ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.5)
+                        border.color: active ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35)
                         border.width: 1
 
                         Column {
@@ -82,40 +82,26 @@ Flickable {
                 }
             }
 
-            Rectangle {
-                width: parent.width; height: 50; radius: root.r
-                color: wpMa.containsMouse ? Theme.surfaceHover : "transparent"
-
-                RowLayout {
-                    anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6; spacing: 10
-                    Text { text: "󰸉"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 17 }
-                    Column {
-                        Layout.fillWidth: true; spacing: 2
-                        Text { text: I18n.t("Duvar Kağıdı Galerisi", "Wallpaper Gallery"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true }
-                        Text { text: I18n.t("Arka plan görselini değiştir ve renk paletini yenile", "Change wallpaper and refresh color palette"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; elide: Text.ElideRight; width: parent.width }
-                    }
-                    Rectangle {
-                        implicitWidth: 64; implicitHeight: 26; radius: Theme.isGotham ? 0 : 6
-                        color: Theme.surface2; border.color: wpMa.containsMouse ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.5); border.width: 1
-                        Text { anchors.centerIn: parent; text: I18n.t("AÇ →", "OPEN →"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true }
-                    }
-                }
-
-                MouseArea { id: wpMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { SettingsState.close(); WallpaperState.openPicker() } }
+            SettingsSwitchRow {
+                showDivider: false
+                title: I18n.t("Hareket ve Animasyonları Azalt", "Reduce Motion")
+                subtitle: I18n.t("Panel geçişlerini anlık hale getirir", "Make panel transitions instant")
+                checked: SettingsState.reduceMotion
+                onToggled: SettingsState.toggleBoolSetting("reduceMotion", I18n.t("Hareket tercihi güncellendi", "Motion preference updated"))
             }
         }
 
         // Alt sekme 1: Hyprland Pencere Geometrisi
         SettingsCard {
             visible: root.subTab === 1
-            title: I18n.t("Hyprland Pencere Geometrisi", "Hyprland Window Geometry")
+            title: I18n.t("Pencere Geometrisi", "Window Geometry")
             subtitle: I18n.t("Köşe, boşluk, kenarlık ve opaklık değerleri", "Rounding, gaps, border width, and opacity")
 
             headerRight: Rectangle {
                 visible: SettingsState.customHyprStyle
                 implicitWidth: 112; implicitHeight: 22; radius: Theme.isGotham ? 0 : 6
                 color: rstHyprMa.containsMouse ? Theme.surfaceHover : Theme.surface2
-                border.color: rstHyprMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
+                border.color: rstHyprMa.containsMouse ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.4); border.width: 1
                 Text { anchors.centerIn: parent; text: I18n.t("TEMA VARSAYILANI", "THEME DEFAULT"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
                 MouseArea { id: rstHyprMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.resetHyprStyle() }
             }
@@ -175,11 +161,11 @@ Flickable {
             }
         }
 
-        // Alt sekme 2: Efektler ve Performans
+        // Alt sekme 1: Gorsel Efektler
         SettingsCard {
-            visible: root.subTab === 2
-            title: I18n.t("Efektler ve Performans", "Effects & Performance")
-            subtitle: I18n.t("Bulanıklık, gölge, animasyon ve düşük güç modu", "Blur, shadows, animations, and low power mode")
+            visible: root.subTab === 1
+            title: I18n.t("Görsel Efektler", "Visual Effects")
+            subtitle: I18n.t("Bulanıklık, gölge ve pencere geçişleri", "Blur, shadows, and window transitions")
 
             SettingsSwitchRow {
                 title: I18n.t("Pencere Bulanıklığı", "Window Blur")
@@ -196,26 +182,11 @@ Flickable {
             }
 
             SettingsSwitchRow {
+                showDivider: false
                 title: I18n.t("Hyprland Animasyonları", "Hyprland Animations")
                 subtitle: I18n.t("Pencere ve çalışma alanı geçiş efektleri", "Window and workspace transition animations")
                 checked: SettingsState.hyprAnimations
                 onToggled: SettingsState.setHyprSetting("hyprAnimations", !SettingsState.hyprAnimations, I18n.t("Hyprland animasyonları güncellendi", "Hyprland animations updated"))
-            }
-
-            SettingsSwitchRow {
-                title: I18n.t("Düşük Güç / Performans Modu", "Low Power / Performance Mode")
-                subtitle: I18n.t("Bulanıklık, gölge ve animasyonları tek tıkla kapatır", "Disables blur, shadows, and animations at once")
-                checked: SettingsState.lowPowerMode
-                accentBorder: true
-                onToggled: SettingsState.toggleLowPowerMode()
-            }
-
-            SettingsSwitchRow {
-                showDivider: false
-                title: I18n.t("Hareket ve Animasyonları Azalt", "Reduce Motion")
-                subtitle: I18n.t("Panel geçişlerini anlık hale getirir", "Make panel transitions instant")
-                checked: SettingsState.reduceMotion
-                onToggled: SettingsState.toggleBoolSetting("reduceMotion", I18n.t("Hareket tercihi güncellendi", "Motion preference updated"))
             }
         }
     }
