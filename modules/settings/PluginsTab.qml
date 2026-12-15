@@ -8,7 +8,7 @@ import "../../widgets"
  */
 Flickable {
     id: root
-    contentHeight: col.height + 16
+    contentHeight: grid.height + 16
     clip: true
     boundsBehavior: Flickable.StopAtBounds
 
@@ -25,142 +25,109 @@ Flickable {
         ]
     }
 
-    Column {
-        id: col
+    SettingsGrid {
+        id: grid
         width: parent.width
-        spacing: 12
 
-        // 1. Enyxma Time hizli erisim karti
-        Rectangle {
-            width: parent.width
-            height: 54
-            radius: root.r
-            color: stOpenMa.containsMouse ? Theme.surfaceHover : Theme.surface1
-            border.color: stOpenMa.containsMouse ? Theme.accent : Theme.borderSubtle
-            border.width: 1
+        // Kart 1: Yerlesik Moduller ve Enyxma Time
+        SettingsCard {
+            title: I18n.t("Yerleşik Eklenti Modülleri", "Built-in Module Toggles")
+            subtitle: I18n.t("Enyxma Time ve yerleşik masaüstü modülleri", "Enyxma Time and built-in desktop modules")
 
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 14
-                anchors.rightMargin: 14
-                spacing: 12
+            Rectangle {
+                width: parent.width
+                height: 54
+                radius: root.r
+                color: stOpenMa.containsMouse ? Theme.surfaceHover : Theme.surface2
+                border.color: stOpenMa.containsMouse ? Theme.accent : Theme.borderSubtle
+                border.width: 1
 
-                Text { text: "󰔟"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 18 }
-
-                Column {
-                    Layout.fillWidth: true
-                    spacing: 2
-                    Text {
-                        text: Theme.isGotham ? I18n.t("ENYXMA TIME · EKRAN SÜRESİ", "ENYXMA TIME · SCREEN TIME") : I18n.t("Enyxma Time · Ekran Süresi", "Enyxma Time · Screen Time")
-                        color: Theme.textPrimary
-                        font.family: Theme.isGotham ? Theme.fontMono : Theme.fontFamily
-                        font.pixelSize: Theme.isGotham ? 11 : 12
-                        font.bold: true
+                RowLayout {
+                    anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12; spacing: 10
+                    Text { text: "󰔟"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 18 }
+                    Column {
+                        Layout.fillWidth: true; spacing: 2
+                        Text {
+                            text: Theme.isGotham ? I18n.t("ENYXMA TIME · EKRAN SÜRESİ", "ENYXMA TIME · SCREEN TIME") : I18n.t("Enyxma Time · Ekran Süresi", "Enyxma Time · Screen Time")
+                            color: Theme.textPrimary; font.family: Theme.isGotham ? Theme.fontMono : Theme.fontFamily; font.pixelSize: 12; font.bold: true
+                        }
+                        Text {
+                            text: I18n.t("Bugün aktif: ", "Active today: ") + ScreenTimeState.fmtCompact(ScreenTimeState.activeToday) + I18n.t(" · Halka grafik ve trend", " · Donut chart & trend")
+                            color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; elide: Text.ElideRight; width: parent.width
+                        }
                     }
-                    Text {
-                        text: I18n.t("Bugün aktif: ", "Active today: ") + ScreenTimeState.fmtCompact(ScreenTimeState.activeToday) + I18n.t(" · Halka grafik ve haftalık trend", " · Donut chart & weekly trend")
-                        color: Theme.textSecondary
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 11
-                        elide: Text.ElideRight
+                    Rectangle {
+                        implicitWidth: 58; implicitHeight: 26; radius: Theme.isGotham ? 0 : 6
+                        color: Theme.surface1; border.color: stOpenMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
+                        Text { anchors.centerIn: parent; text: I18n.t("AÇ →", "OPEN →"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true }
                     }
                 }
 
+                MouseArea {
+                    id: stOpenMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                    onClicked: { SettingsState.close(); ScreenTimeState.open() }
+                }
+            }
+
+            Repeater {
+                model: root.builtinModules
+                delegate: SettingsSwitchRow {
+                    required property var modelData
+                    width: parent.width
+                    icon: modelData.icon
+                    title: modelData.label
+                    subtitle: modelData.desc
+                    checked: !!SettingsState[modelData.prop]
+                    onToggled: SettingsState.toggleBoolSetting(modelData.prop, modelData.label + I18n.t(" güncellendi", " updated"))
+                }
+            }
+        }
+
+        // Kart 2: Yerel Eklenti Yuvasi
+        SettingsCard {
+            title: I18n.t("Yerel Eklenti Yuvası", "Local Plugin Slot")
+            subtitle: PluginState.pluginsDir
+
+            headerRight: Row {
+                spacing: 6
                 Rectangle {
-                    implicitWidth: 68; implicitHeight: 26; radius: Theme.isGotham ? 0 : 6
-                    color: Theme.surface2
-                    border.color: stOpenMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
-                    Text { anchors.centerIn: parent; text: I18n.t("AÇ →", "OPEN →"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true }
+                    implicitWidth: 84; implicitHeight: 22; radius: Theme.isGotham ? 0 : 6
+                    color: plOpenMa.containsMouse ? Theme.surfaceHover : Theme.surface2
+                    border.color: plOpenMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
+                    Text { anchors.centerIn: parent; text: I18n.t("KLASÖRÜ AÇ", "OPEN FOLDER"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                    MouseArea { id: plOpenMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: PluginState.openPluginsDir() }
+                }
+                Rectangle {
+                    implicitWidth: 58; implicitHeight: 22; radius: Theme.isGotham ? 0 : 6
+                    color: plRefMa.containsMouse ? Theme.surfaceHover : Theme.surface2
+                    border.color: plRefMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
+                    Text { anchors.centerIn: parent; text: I18n.t("YENİLE", "REFRESH"); color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                    MouseArea { id: plRefMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: PluginState.refresh() }
                 }
             }
 
-            MouseArea {
-                id: stOpenMa
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: { SettingsState.close(); ScreenTimeState.open() }
-            }
-        }
-
-        Rectangle { width: parent.width; height: 1; color: Theme.borderSubtle }
-
-        // 2. Yerlesik Moduller
-        Text {
-            text: I18n.t("YERLEŞİK EKLENTİ MODÜLLERİ", "BUILT-IN MODULE TOGGLES")
-            color: Theme.textSecondary
-            font.family: Theme.fontMono
-            font.pixelSize: 10
-            font.bold: true
-            font.letterSpacing: 0.8
-        }
-
-        Repeater {
-            model: root.builtinModules
-            delegate: SettingsSwitchRow {
-                required property var modelData
-                width: col.width
-                icon: modelData.icon
-                title: modelData.label
-                subtitle: modelData.desc
-                checked: !!SettingsState[modelData.prop]
-                onToggled: SettingsState.toggleBoolSetting(modelData.prop, modelData.label + I18n.t(" güncellendi", " updated"))
-            }
-        }
-
-        Rectangle { width: parent.width; height: 1; color: Theme.borderSubtle }
-
-        // 3. Yerel Eklenti Yuvasi
-        RowLayout {
-            width: parent.width
-            spacing: 6
-            Text {
-                text: I18n.t("YEREL EKLENTİ YUVASI", "LOCAL PLUGIN SLOT")
-                color: Theme.textSecondary
-                font.family: Theme.fontMono
-                font.pixelSize: 10
-                font.bold: true
-                font.letterSpacing: 0.8
-                Layout.fillWidth: true
-            }
             Rectangle {
-                implicitWidth: 92; implicitHeight: 24; radius: Theme.isGotham ? 0 : 6
-                color: plOpenMa.containsMouse ? Theme.surfaceHover : Theme.surface1
-                border.color: plOpenMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
-                Text { anchors.centerIn: parent; text: I18n.t("KLASÖRÜ AÇ", "OPEN FOLDER"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
-                MouseArea { id: plOpenMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: PluginState.openPluginsDir() }
+                width: parent.width; height: 48; radius: root.r
+                visible: PluginState.plugins.length === 0
+                color: Theme.surface2; border.color: Theme.borderSubtle; border.width: 1
+                Text {
+                    anchors.centerIn: parent
+                    text: I18n.t("Özel eklenti bulunamadı", "No local plugins found")
+                    color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 11
+                }
             }
-            Rectangle {
-                implicitWidth: 64; implicitHeight: 24; radius: Theme.isGotham ? 0 : 6
-                color: plRefMa.containsMouse ? Theme.surfaceHover : Theme.surface1
-                border.color: plRefMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
-                Text { anchors.centerIn: parent; text: I18n.t("YENİLE", "REFRESH"); color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
-                MouseArea { id: plRefMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: PluginState.refresh() }
-            }
-        }
 
-        Rectangle {
-            width: parent.width; height: 42; radius: root.r
-            visible: PluginState.plugins.length === 0
-            color: Theme.surface1; border.color: Theme.borderSubtle; border.width: 1
-            Text {
-                anchors.centerIn: parent
-                text: I18n.t("Özel eklenti bulunamadı · ", "No local plugins found · ") + PluginState.pluginsDir
-                color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 10
-                elide: Text.ElideMiddle; width: parent.width - 20; horizontalAlignment: Text.AlignHCenter
-            }
-        }
-
-        Repeater {
-            model: PluginState.plugins
-            delegate: SettingsSwitchRow {
-                required property var modelData
-                width: col.width
-                icon: "󰏗"
-                title: modelData.name
-                subtitle: (I18n.isEn && modelData.descriptionEn) ? modelData.descriptionEn : modelData.description
-                checked: SettingsState.isPluginEnabled(modelData.id)
-                onToggled: SettingsState.togglePluginEnabled(modelData.id, modelData.name)
+            Repeater {
+                model: PluginState.plugins
+                delegate: SettingsSwitchRow {
+                    required property var modelData
+                    width: parent.width
+                    icon: "󰏗"
+                    title: modelData.name
+                    subtitle: (I18n.isEn && modelData.descriptionEn) ? modelData.descriptionEn : modelData.description
+                    checked: SettingsState.isPluginEnabled(modelData.id)
+                    onToggled: SettingsState.togglePluginEnabled(modelData.id, modelData.name)
+                }
             }
         }
     }

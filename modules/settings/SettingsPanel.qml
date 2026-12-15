@@ -23,6 +23,9 @@ LazyLoader {
         visible: true
 
         // Pencere yoneticisinden kapatildiginda (SUPER+Q vb.) durumu esitle
+        onClosed: {
+            if (SettingsState.isOpen) SettingsState.close()
+        }
         onVisibleChanged: {
             if (!visible && SettingsState.isOpen) {
                 SettingsState.close()

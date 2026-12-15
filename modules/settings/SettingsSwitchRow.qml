@@ -20,15 +20,15 @@ Rectangle {
     width: parent ? parent.width : 0
     height: subtitle.length > 0 ? 50 : 42
     radius: Theme.isGotham ? 0 : Theme.radiusSmall
-    color: rowMa.containsMouse ? Theme.surfaceHover : Theme.surface1
+    color: rowMa.containsMouse ? Theme.surfaceHover : Theme.surface2
     border.color: (accentBorder && checked) ? Theme.accent : Theme.borderSubtle
     border.width: 1
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 14
-        anchors.rightMargin: 14
-        spacing: 12
+        anchors.leftMargin: 12
+        anchors.rightMargin: 12
+        spacing: 10
 
         Text {
             visible: root.icon.length > 0
@@ -47,7 +47,7 @@ Rectangle {
                 text: Theme.isGotham ? root.title.toUpperCase() : root.title
                 color: Theme.textPrimary
                 font.family: Theme.isGotham ? Theme.fontMono : Theme.fontFamily
-                font.pixelSize: Theme.isGotham ? 11 : 12
+                font.pixelSize: 12
                 font.bold: true
                 elide: Text.ElideRight
             }
