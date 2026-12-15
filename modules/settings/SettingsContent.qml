@@ -489,30 +489,6 @@ Item {
                     Rectangle {
                         width: 28; height: 28
                         radius: root.r
-                        color: maxMa.containsMouse ? Theme.surfaceHover : Theme.surface1
-                        border.color: maxMa.containsMouse ? Theme.accent : Theme.borderSubtle
-                        border.width: 1
-                        Text {
-                            anchors.centerIn: parent
-                            text: (root.hostWindow && root.hostWindow.maximized) ? "❐" : "□"
-                            color: Theme.textPrimary
-                            font.family: Theme.fontMono
-                            font.pixelSize: 11
-                        }
-                        MouseArea {
-                            id: maxMa
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (root.hostWindow) root.hostWindow.maximized = !root.hostWindow.maximized
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        width: 28; height: 28
-                        radius: root.r
                         color: closeMa.containsMouse ? Theme.surfaceHover : Theme.surface1
                         border.color: closeMa.containsMouse ? Theme.accent : Theme.borderSubtle
                         border.width: 1
