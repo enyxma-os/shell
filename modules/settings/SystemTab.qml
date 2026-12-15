@@ -8,7 +8,8 @@ import "../../services"
  */
 Flickable {
     id: root
-    contentHeight: grid.height + 16
+    contentWidth: width
+    contentHeight: grid.implicitHeight + 16
     clip: true
     boundsBehavior: Flickable.StopAtBounds
 
@@ -16,7 +17,6 @@ Flickable {
 
     SettingsGrid {
         id: grid
-        width: parent.width
 
         // Kart 1: Donanim ve Sistem Kimligi
         SettingsCard {

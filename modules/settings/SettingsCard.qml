@@ -5,8 +5,8 @@ import "../../services"
 /**
  * SettingsCard — Cift temali grup karti.
  *
- * Ilgili ayarlari tek bir cerceveli blokta toplar; SettingsGrid tarafindan
- * pencere genisligine gore 1, 2 veya 3 sutuna yerlestirilir.
+ * Ilgili ayarlari tek bir cerceveli blokta toplar; SettingsGrid icinde
+ * pencere genisligine gore 1, 2 veya 3 sutuna temizce yerlesir.
  */
 Rectangle {
     id: root
@@ -18,6 +18,8 @@ Rectangle {
 
     readonly property int r: Theme.isGotham ? 0 : Theme.radiusSmall
 
+    width: (parent && parent.colWidth > 0) ? parent.colWidth : 480
+    implicitWidth: width
     implicitHeight: innerCol.implicitHeight + 28
     height: implicitHeight
     radius: root.r
@@ -25,7 +27,7 @@ Rectangle {
     border.color: Theme.borderSubtle
     border.width: 1
 
-    Column {
+    ColumnLayout {
         id: innerCol
         anchors.top: parent.top
         anchors.left: parent.left
@@ -35,15 +37,15 @@ Rectangle {
 
         RowLayout {
             visible: root.title.length > 0
-            width: parent.width
+            Layout.fillWidth: true
             spacing: 8
 
-            Column {
+            ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
 
                 Text {
-                    width: parent.width
+                    Layout.fillWidth: true
                     text: Theme.isGotham ? root.title.toUpperCase() : root.title
                     color: Theme.accent
                     font.family: Theme.fontMono
@@ -55,7 +57,7 @@ Rectangle {
 
                 Text {
                     visible: root.subtitle.length > 0
-                    width: parent.width
+                    Layout.fillWidth: true
                     text: root.subtitle
                     color: Theme.textSecondary
                     font.family: Theme.fontFamily
@@ -73,14 +75,14 @@ Rectangle {
 
         Rectangle {
             visible: root.title.length > 0
-            width: parent.width
-            height: 1
+            Layout.fillWidth: true
+            implicitHeight: 1
             color: Theme.borderSubtle
         }
 
         Column {
             id: bodyCol
-            width: parent.width
+            Layout.fillWidth: true
             spacing: 8
         }
     }
