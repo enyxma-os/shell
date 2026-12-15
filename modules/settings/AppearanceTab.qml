@@ -46,7 +46,10 @@ Flickable {
                         required property var modelData
                         readonly property bool active: (modelData.key === "gotham") ? Theme.isGotham : !Theme.isGotham
                         Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.minimumWidth: 0
                         implicitHeight: 68
+                        clip: true
                         radius: root.r
                         color: active ? Theme.surfaceActive : (themeMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
                         border.color: active ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.5)

@@ -22,8 +22,8 @@ Flickable {
 
     Column {
         id: outerCol
-        width: Math.min(parent.width, 780)
-        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(root.width, 960)
+        x: Math.max(0, Math.floor((root.width - width) / 2))
         spacing: 20
 
         // ── 1. Ust Kimlik ve Hizli Eylemler ──────────────────────────
@@ -140,7 +140,7 @@ Flickable {
                         id: qaMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             if (qaChip.modelData.act === "files") {
-                                Quickshell.execDetached([SettingsState.defaultFileManager || "nautilus"])
+                                Quickshell.execDetached(["xdg-open", Quickshell.env("HOME") || "/"])
                             } else if (qaChip.modelData.act === "wallpaper") {
                                 SettingsState.close()
                                 WallpaperState.openPicker()
@@ -174,6 +174,9 @@ Flickable {
                 delegate: Column {
                     required property var modelData
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    Layout.minimumWidth: 0
+                    clip: true
                     spacing: 2
 
                     Text { text: modelData.label; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true; font.letterSpacing: 0.8 }
@@ -197,7 +200,7 @@ Flickable {
                     { k: I18n.t("KOMPOZİTÖR", "COMPOSITOR"),    v: Quickshell.env("XDG_CURRENT_DESKTOP") || "Hyprland" },
                     { k: I18n.t("ÇEKİRDEK", "KERNEL"),          v: SettingsState.nixosKernel },
                     { k: I18n.t("AĞ", "NETWORK"),               v: NetworkState.isConnected ? ((NetworkState.ssid || NetworkState.connectionName || I18n.t("Bağlı", "Connected")) + " · " + NetworkState.ipAddress) : I18n.t("Çevrimdışı", "Offline") },
-                    { k: I18n.t("SİSTEM AÇIK SÜRESİ", "UPTIME"), v: ScreenTimeState.uptimeText || "—" }
+                    { k: I18n.t("SİSTEM AÇIK SÜRESİ", "UPTIME"), v: ScreenTimeState.uptimeSeconds > 0 ? ScreenTimeState.fmtCompact(ScreenTimeState.uptimeSeconds) : "—" }
                 ]
                 delegate: Item {
                     required property var modelData
