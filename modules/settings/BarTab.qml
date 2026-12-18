@@ -155,7 +155,7 @@ Flickable {
                     Rectangle {
                         visible: barRow.index < root.rightModules.length - 1
                         anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-                        height: 1; color: Theme.borderSubtle; opacity: 0.3
+                        height: 1; color: Theme.borderSubtle; opacity: 0.18
                     }
 
                     MouseArea {

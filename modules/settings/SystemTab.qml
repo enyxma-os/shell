@@ -125,7 +125,7 @@ Flickable {
                 }
             }
 
-            Rectangle { width: parent.width; height: 1; color: Theme.borderSubtle; opacity: 0.3 }
+            Rectangle { width: parent.width; height: 1; color: Theme.borderSubtle; opacity: 0.18 }
 
             RowLayout {
                 width: parent.width; height: 30; spacing: 8
@@ -183,7 +183,7 @@ Flickable {
                 }
             }
 
-            Rectangle { visible: SettingsState.isNixos; width: parent.width; height: 1; color: Theme.borderSubtle; opacity: 0.3 }
+            Rectangle { visible: SettingsState.isNixos; width: parent.width; height: 1; color: Theme.borderSubtle; opacity: 0.18 }
 
             Repeater {
                 model: SettingsState.maintenanceCommands
@@ -197,7 +197,7 @@ Flickable {
                     Rectangle {
                         visible: cmdRow.index < SettingsState.maintenanceCommands.length - 1
                         anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-                        height: 1; color: Theme.borderSubtle; opacity: 0.28
+                        height: 1; color: Theme.borderSubtle; opacity: 0.18
                     }
 
                     RowLayout {

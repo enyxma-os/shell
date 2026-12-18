@@ -30,7 +30,7 @@ Rectangle {
         anchors.bottom: parent.bottom
         height: 1
         color: Theme.borderSubtle
-        opacity: 0.35
+        opacity: 0.18
     }
 
     RowLayout {

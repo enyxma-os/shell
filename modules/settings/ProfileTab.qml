@@ -108,7 +108,7 @@ Flickable {
             }
         }
 
-        Rectangle { width: parent.width; height: 1; color: Theme.borderSubtle; opacity: 0.4 }
+        Rectangle { width: parent.width; height: 1; color: Theme.borderSubtle; opacity: 0.22 }
 
         // ── 2. Kutusuz Canli Telemetri ───────────────────────────────
         RowLayout {
@@ -137,7 +137,7 @@ Flickable {
             }
         }
 
-        Rectangle { width: parent.width; height: 1; color: Theme.borderSubtle; opacity: 0.4 }
+        Rectangle { width: parent.width; height: 1; color: Theme.borderSubtle; opacity: 0.22 }
 
         // ── 3. Teknik Sistem Kimligi (Cercevesiz Temiz Satirlar) ─────
         Column {
@@ -166,7 +166,7 @@ Flickable {
 
                     Rectangle {
                         anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-                        height: 1; color: Theme.borderSubtle; opacity: 0.25
+                        height: 1; color: Theme.borderSubtle; opacity: 0.18
                     }
                 }
             }

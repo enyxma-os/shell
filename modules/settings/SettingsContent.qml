@@ -82,18 +82,8 @@ Item {
         anchors.fill: parent
         color: Theme.bgPanel
         radius: 0
-        border.color: Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.7)
-        border.width: 1
+        border.width: 0
         clip: true
-
-        // Gotham 2.0 ust vurgu seridi
-        Rectangle {
-            visible: Theme.isGotham
-            anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
-            height: 2
-            color: Theme.accent
-            z: 10
-        }
 
         // ── SOL YAN PANEL ────────────────────────────────────────────────────
         Rectangle {
@@ -114,7 +104,7 @@ Item {
                 anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.right: parent.right
                 width: 1
                 color: Theme.borderSubtle
-                opacity: 0.45
+                opacity: 0.22
             }
 
             // Marka basligi
@@ -557,7 +547,7 @@ Item {
                     anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right
                     height: 1
                     color: Theme.borderSubtle
-                    opacity: 0.4
+                    opacity: 0.22
                 }
             }
 

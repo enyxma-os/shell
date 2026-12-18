@@ -21,8 +21,7 @@ Rectangle {
     height: implicitHeight
     radius: root.r
     color: Theme.surface1
-    border.color: Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.38)
-    border.width: 1
+    border.width: 0
 
     ColumnLayout {
         id: innerCol
