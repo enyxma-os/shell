@@ -273,7 +273,6 @@ Singleton {
             { keys: "SUPER + SHIFT + S", action: en ? "Screenshot & annotation studio" : "Ekran alıntısı ve çizim stüdyosu" },
             { keys: "SUPER + ALT + S", action: en ? "Save full-screen capture" : "Tam ekran görüntüsü kaydet" },
             { keys: "SUPER + D", action: en ? "Control Center" : "Kontrol Merkezi" },
-            { keys: "SUPER + S", action: en ? "Enyxma AI sidebar" : "Enyxma AI kenar çubuğu" },
             { keys: "SUPER + N", action: en ? "Notification center" : "Bildirim merkezi" },
             { keys: "SUPER + SHIFT + V", action: en ? "Clipboard history" : "Pano geçmişi" },
             { keys: "SUPER + B", action: en ? "Toggle top bar" : "Üst çubuğu gizle / göster" },
@@ -1056,7 +1055,6 @@ Singleton {
         if (s.indexOf("web_browser") >= 0) return en ? "Web browser" : "Web tarayıcı"
         if (s.indexOf("screen_lock") >= 0) return en ? "Lock screen" : "Ekranı kilitle"
         if (s.indexOf("\"dashboard\"") >= 0) return en ? "Control Center" : "Kontrol Merkezi"
-        if (s.indexOf("\"ai\"") >= 0) return en ? "Enyxma AI sidebar" : "Enyxma AI kenar çubuğu"
         if (s.indexOf("\"notifications\"") >= 0) return en ? "Notification center" : "Bildirim merkezi"
         if (s.indexOf("\"bar\"") >= 0) return en ? "Toggle top bar" : "Üst çubuğu gizle / göster"
         if (s.indexOf("window.close") >= 0) return en ? "Close active window" : "Aktif pencereyi kapat"

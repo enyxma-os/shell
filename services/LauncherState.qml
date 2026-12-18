@@ -319,19 +319,6 @@ Singleton {
     }
 
     Process {
-        id: clipDecodeProc
-        running: false
-        stdout: StdioCollector {
-            onStreamFinished: {
-                if (this.text && this.text.length > 0) {
-                    Quickshell.execDetached(["wl-copy", "--", this.text])
-                    Quickshell.execDetached(["notify-send", "-a", "Enyxma", "-t", "1800", I18n.t("Pano", "Clipboard"), I18n.t("Seçilen öğe panoya kopyalandı", "Selected item copied to clipboard")])
-                }
-            }
-        }
-    }
-
-    Process {
         id: clipWipeProc
         running: false
         onExited: (code) => {

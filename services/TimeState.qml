@@ -13,15 +13,6 @@ Singleton {
     property bool isPanelOpen: false
     property bool isMenuOpen: false
 
-    // Pomodoro / Odak Sayacı
-    property bool pomodoroActive: false
-    property int pomodoroSeconds: 1500
-    readonly property string pomodoroDisplay: {
-        const m = Math.floor(pomodoroSeconds / 60);
-        const s = pomodoroSeconds % 60;
-        return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
-    }
-
     // Canlı Tarih/Saat
     property date now: new Date()
 
@@ -114,16 +105,6 @@ Singleton {
         SettingsState.toggleBoolSetting("showClockSeconds", I18n.t("Saniye görünümü güncellendi", "Clock seconds updated"));
     }
 
-    function togglePomodoro() {
-        pomodoroActive = !pomodoroActive;
-        if (pomodoroSeconds <= 0) pomodoroSeconds = 1500;
-    }
-
-    function resetPomodoro() {
-        pomodoroActive = false;
-        pomodoroSeconds = 1500;
-    }
-
     // IPC Arayüzü (Kısayol ve dış komutlar için)
     IpcHandler {
         target: "time"
@@ -142,13 +123,6 @@ Singleton {
         repeat: true
         onTriggered: {
             root.now = new Date();
-            if (root.pomodoroActive) {
-                if (root.pomodoroSeconds > 0) {
-                    root.pomodoroSeconds--;
-                } else {
-                    root.pomodoroActive = false;
-                }
-            }
         }
     }
 }
