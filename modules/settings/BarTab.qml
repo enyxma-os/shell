@@ -170,7 +170,7 @@ Flickable {
                             Layout.fillWidth: true; spacing: 2
                             Text {
                                 width: parent.width
-                                text: Theme.isGotham ? barRow.modelData.label.toLocaleUpperCase("tr-TR") : barRow.modelData.label
+                                text: Theme.isGotham ? I18n.upper(barRow.modelData.label) : barRow.modelData.label
                                 color: Theme.textPrimary; font.family: Theme.isGotham ? Theme.fontMono : Theme.fontFamily; font.pixelSize: 12; font.bold: true; elide: Text.ElideRight
                             }
                             Text { width: parent.width; text: barRow.modelData.desc; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; elide: Text.ElideRight }

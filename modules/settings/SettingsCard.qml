@@ -42,7 +42,7 @@ Rectangle {
 
                 Text {
                     Layout.fillWidth: true
-                    text: Theme.isGotham ? root.title.toLocaleUpperCase("tr-TR") : root.title
+                    text: Theme.isGotham ? I18n.upper(root.title) : root.title
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
                     font.pixelSize: 10

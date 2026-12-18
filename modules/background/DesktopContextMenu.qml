@@ -119,7 +119,7 @@ PanelWindow {
                             ? I18n.t("ENYXMA // MASAÜSTÜ", "ENYXMA // DESKTOP")
                             : I18n.t("✦ Masaüstü", "✦ Desktop")
                         color: Theme.accent
-                        font.family: Theme.fontDisplay
+                        font.family: Theme.isGotham ? Theme.fontMono : Theme.fontDisplay
                         font.pixelSize: 10
                         font.bold: true
                         font.letterSpacing: Theme.isGotham ? 1.4 : 0.4

@@ -81,10 +81,10 @@ Item {
                 Text {
                     text: I18n.t("GOTHAM // GÖRSEL ARŞİV", "GOTHAM // VISUAL ARCHIVE")
                     color: Theme.textPrimary
-                    font.family: Theme.fontDisplay
+                    font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeSmall
                     font.bold: true
-                    font.letterSpacing: 2
+                    font.letterSpacing: 1.5
                 }
 
                 Item {
@@ -418,7 +418,7 @@ Item {
                         width: 28
                         height: 28
                         radius: Theme.radiusSmall
-                        color: isFav ? Theme.accent : (starPreviewMa.containsMouse ? Theme.surfaceActive : Qt.rgba(0.05, 0.06, 0.09, 0.82))
+                        color: isFav ? Theme.accent : (starPreviewMa.containsMouse ? Theme.surfaceActive : Theme.scrim)
                         border.width: 1
                         border.color: isFav ? Theme.accent : Theme.borderSubtle
 

@@ -16,5 +16,10 @@ Singleton {
     function pct(val) {
         return root.isEn ? (val + "%") : ("%" + val)
     }
+
+    function upper(text) {
+        var s = String(text || "")
+        return root.isEn ? s.toUpperCase() : s.toLocaleUpperCase("tr-TR")
+    }
 }
 

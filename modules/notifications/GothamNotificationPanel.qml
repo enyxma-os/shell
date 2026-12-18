@@ -62,10 +62,10 @@ Item {
                 Text {
                     text: I18n.t("OLAY GÜNLÜĞÜ", "EVENT LOG")
                     color: Theme.textPrimary
-                    font.family: Theme.fontDisplay
+                    font.family: Theme.fontMono
                     font.pixelSize: 12
                     font.bold: true
-                    font.letterSpacing: 1.8
+                    font.letterSpacing: 1.5
                 }
 
                 Text {

@@ -26,7 +26,7 @@ ColumnLayout {
             Text {
                 text: I18n.t("MEDYA İNDİRİCİ", "MEDIA DOWNLOADER")
                 color: Theme.textPrimary
-                font.family: Theme.fontDisplay
+                font.family: Theme.isGotham ? Theme.fontMono : Theme.fontDisplay
                 font.pixelSize: 15
                 font.bold: true
             }

@@ -80,10 +80,10 @@ Item {
                     Text {
                         text: I18n.t("KONTROL MERKEZİ", "CONTROL CENTER")
                         color: Theme.textPrimary
-                        font.family: Theme.fontDisplay
+                        font.family: Theme.fontMono
                         font.pixelSize: Theme.fontSizeNormal
                         font.bold: true
-                        font.letterSpacing: 2
+                        font.letterSpacing: 1.5
                     }
 
                     Text {

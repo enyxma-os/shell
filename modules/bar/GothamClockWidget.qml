@@ -86,7 +86,7 @@ Rectangle {
             spacing: 3
 
             Text {
-                text: TimeState.formattedDate.toUpperCase()
+                text: I18n.upper(TimeState.formattedDate)
                 color: Theme.textSecondary
                 font.family: Theme.fontFamily
                 font.pixelSize: 9
@@ -94,7 +94,7 @@ Rectangle {
             }
 
             Text {
-                text: "· " + TimeState.dayName.toUpperCase()
+                text: "· " + I18n.upper(TimeState.dayName)
                 color: root.isActive ? Theme.accent : Theme.textMuted
                 font.family: Theme.fontFamily
                 font.pixelSize: 9

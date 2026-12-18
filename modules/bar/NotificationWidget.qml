@@ -41,7 +41,7 @@ EnyxmaPill {
             visible: root.notifCount > 0
             implicitHeight: 12
             implicitWidth: Math.max(12, badgeTxt.implicitWidth + 4)
-            radius: Theme.isGotham ? 2 : 6
+            radius: Theme.isGotham ? 0 : 6
             color: Theme.accent
 
             anchors {
@@ -55,7 +55,7 @@ EnyxmaPill {
                 id: badgeTxt
                 anchors.centerIn: parent
                 text: root.notifCount > 99 ? "99" : String(root.notifCount)
-                color: Theme.scrim
+                color: Theme.accentOn
                 font.family: Theme.fontMono
                 font.pixelSize: 7
                 font.bold: true

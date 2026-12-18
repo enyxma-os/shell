@@ -68,7 +68,7 @@ Flickable {
                             Layout.fillWidth: true; implicitHeight: 30; radius: root.r
                             color: active ? Theme.surfaceActive : (termMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
                             border.color: active ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35); border.width: 1
-                            Text { anchors.centerIn: parent; text: termChip.modelData.toLocaleUpperCase("tr-TR"); color: termChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: termChip.active }
+                            Text { anchors.centerIn: parent; text: I18n.upper(termChip.modelData); color: termChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: termChip.active }
                             MouseArea { id: termMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.setDefaultApp("defaultTerminal", termChip.modelData, I18n.t("Varsayılan terminal güncellendi", "Default terminal updated")) }
                         }
                     }
@@ -104,7 +104,7 @@ Flickable {
                             Layout.fillWidth: true; implicitHeight: 30; radius: root.r
                             color: active ? Theme.surfaceActive : (fmMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
                             border.color: active ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35); border.width: 1
-                            Text { anchors.centerIn: parent; text: fmChip.modelData.toLocaleUpperCase("tr-TR"); color: fmChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: fmChip.active }
+                            Text { anchors.centerIn: parent; text: I18n.upper(fmChip.modelData); color: fmChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: fmChip.active }
                             MouseArea { id: fmMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.setDefaultApp("defaultFileManager", fmChip.modelData, I18n.t("Varsayılan dosya yöneticisi güncellendi", "Default file manager updated")) }
                         }
                     }

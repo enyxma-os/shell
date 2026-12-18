@@ -86,10 +86,10 @@ FocusScope {
                 Text {
                     text: I18n.t("ENYXMA // KOMUT TERMİNALİ", "ENYXMA // COMMAND TERMINAL")
                     color: Theme.textPrimary
-                    font.family: Theme.fontDisplay
+                    font.family: Theme.fontMono
                     font.pixelSize: 11
                     font.bold: true
-                    font.letterSpacing: 1.8
+                    font.letterSpacing: 1.4
                     Layout.fillWidth: true
                 }
 

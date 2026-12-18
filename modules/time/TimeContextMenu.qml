@@ -136,7 +136,7 @@ PanelWindow {
                     Rectangle {
                         width: 16
                         height: 16
-                        radius: 4
+                        radius: Theme.isGotham ? 0 : 4
                         color: TimeState.use24h ? Theme.accent : Theme.surface1
                         border.color: TimeState.use24h ? Theme.accent : Theme.borderSubtle
 
@@ -183,7 +183,7 @@ PanelWindow {
                     Rectangle {
                         width: 16
                         height: 16
-                        radius: 4
+                        radius: Theme.isGotham ? 0 : 4
                         color: TimeState.showSeconds ? Theme.accent : Theme.surface1
                         border.color: TimeState.showSeconds ? Theme.accent : Theme.borderSubtle
 

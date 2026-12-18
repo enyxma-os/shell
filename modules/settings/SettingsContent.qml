@@ -437,7 +437,7 @@ Item {
                         spacing: 2
                         Text {
                             width: parent.width
-                            text: Theme.isGotham ? root.currentNav.title.toLocaleUpperCase("tr-TR") : root.currentNav.title
+                            text: Theme.isGotham ? I18n.upper(root.currentNav.title) : root.currentNav.title
                             color: Theme.textPrimary
                             font.family: Theme.isGotham ? Theme.fontMono : Theme.fontDisplay
                             font.pixelSize: Theme.isGotham ? 15 : 17

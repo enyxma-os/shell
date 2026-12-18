@@ -34,7 +34,7 @@ RowLayout {
             Text {
                 id: tabLbl
                 anchors.centerIn: parent
-                text: Theme.isGotham ? tabBtn.modelData.toLocaleUpperCase("tr-TR") : tabBtn.modelData
+                text: Theme.isGotham ? I18n.upper(tabBtn.modelData) : tabBtn.modelData
                 color: tabBtn.active ? Theme.accentOn : Theme.textSecondary
                 font.family: Theme.isGotham ? Theme.fontMono : Theme.fontFamily
                 font.pixelSize: Theme.isGotham ? 10 : 11
