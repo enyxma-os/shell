@@ -759,7 +759,7 @@ Singleton {
 
     Timer {
         interval: 2000
-        running: root.isConnected
+        running: root.isConnected && (root.isPanelOpen || (!SettingsState.unifiedSystemCapsule && SettingsState.showNetwork))
         repeat: true
         onTriggered: netDevFile.reload()
     }

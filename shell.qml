@@ -138,12 +138,16 @@ ShellRoot {
         }
     }
 
-    // ── 11. Medya Paneli (odaklı ekran) ───────────────────────────────
+    // ── 11. Medya Paneli (odaklı ekran, tembel yüklemeli) ─────────────
     Variants {
         model: ScreenState.overlayScreens
-        MediaPanel {
+        LazyLoader {
+            id: mediaPanelLoader
             property var modelData
-            screen: modelData
+            active: MediaState.isPanelOpen
+            MediaPanel {
+                screen: mediaPanelLoader.modelData
+            }
         }
     }
 
@@ -156,12 +160,16 @@ ShellRoot {
         }
     }
 
-    // ── 13. Zaman Sağ Tık Menüsü (odaklı ekran) ───────────────────────
+    // ── 13. Zaman Sağ Tık Menüsü (odaklı ekran, tembel yüklemeli) ─────
     Variants {
         model: ScreenState.overlayScreens
-        TimeContextMenu {
+        LazyLoader {
+            id: timeMenuLoader
             property var modelData
-            screen: modelData
+            active: TimeState.isMenuOpen
+            TimeContextMenu {
+                screen: timeMenuLoader.modelData
+            }
         }
     }
 
@@ -240,12 +248,16 @@ ShellRoot {
         }
     }
 
-    // ── 24. Masaüstü Sağ Tık Menüsü (odaklı ekran) ────────────────────
+    // ── 24. Masaüstü Sağ Tık Menüsü (odaklı ekran, tembel yüklemeli) ──
     Variants {
         model: ScreenState.overlayScreens
-        DesktopContextMenu {
+        LazyLoader {
+            id: desktopMenuLoader
             property var modelData
-            screen: modelData
+            active: SystemState.desktopMenuVisible
+            DesktopContextMenu {
+                screen: desktopMenuLoader.modelData
+            }
         }
     }
 }

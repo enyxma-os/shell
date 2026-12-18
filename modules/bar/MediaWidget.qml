@@ -90,7 +90,7 @@ EnyxmaPill {
             Timer {
                 interval: 120
                 repeat: true
-                running: MediaState.isPlaying
+                running: root.visible && MediaState.isPlaying && !Theme.reduceMotion
                 onTriggered: parent.phase = (parent.phase + 1) % 6
             }
 

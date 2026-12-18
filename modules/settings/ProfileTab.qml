@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import "../../services"
 
 /**
@@ -19,6 +20,15 @@ Flickable {
     readonly property int r: Theme.isGotham ? 0 : Theme.radiusSmall
     readonly property string userName: Quickshell.env("USER") || "user"
     readonly property string facePath: (Quickshell.env("HOME") || "") + "/.face"
+    property bool hasFace: false
+
+    FileView {
+        path: root.facePath
+        printErrors: false
+        blockLoading: false
+        onLoaded: root.hasFace = true
+        onLoadFailed: root.hasFace = false
+    }
 
     Column {
         id: outerCol
@@ -78,9 +88,9 @@ Flickable {
                 Image {
                     id: faceImg
                     anchors.fill: parent
-                    source: "file://" + root.facePath
+                    source: root.hasFace ? ("file://" + root.facePath) : ""
                     fillMode: Image.PreserveAspectCrop
-                    visible: status === Image.Ready
+                    visible: root.hasFace && status === Image.Ready
                 }
 
                 Column {

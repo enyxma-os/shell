@@ -34,7 +34,7 @@ Singleton {
     property string today: ""
     property string selectedDayKey: ""
     property int dailyGoalHours: 0      // 0 = kapalı, 4 / 6 / 8 saat
-    property int uptimeSeconds: 0
+    readonly property int uptimeSeconds: SystemState.uptimeSeconds
     property bool dirty: false
     property bool _migratedLegacy: false
 
@@ -435,13 +435,6 @@ Singleton {
         function resetToday(): void { root.resetSelectedDay() }
     }
 
-    FileView {
-        id: uptimeFile
-        path: "/proc/uptime"
-        printErrors: false
-        onLoaded: root.parseUptime(uptimeFile.text())
-    }
-
     Timer {
         interval: root.sampleSec * 1000
         running: true
@@ -456,10 +449,7 @@ Singleton {
         interval: 20000
         running: true
         repeat: true
-        onTriggered: {
-            root.persist()
-            uptimeFile.reload()
-        }
+        onTriggered: root.persist()
     }
 
     FileView {
@@ -496,7 +486,6 @@ Singleton {
 
     Component.onCompleted: {
         Quickshell.execDetached(["mkdir", "-p", root.stateDir])
-        uptimeFile.reload()
     }
     Component.onDestruction: root.persist()
 }
