@@ -88,12 +88,10 @@ Singleton {
         var payload = JSON.stringify({
             starredIds: root.starredIds,
             activeTab: root.activeTab
-        }, null, 2)
-        Quickshell.execDetached([
-            "sh", "-c",
-            "mkdir -p \"$(dirname \"$1\")\" && printf '%s\n' \"$2\" > \"$1\"",
-            "_", root.statePath, payload
-        ])
+        }, null, 2) + "\n"
+        var dir = root.statePath.substring(0, root.statePath.lastIndexOf("/"))
+        if (dir !== "") Quickshell.execDetached(["mkdir", "-p", dir])
+        kitFile.setText(payload)
     }
 
     function classifyShortcut(keys, action) {

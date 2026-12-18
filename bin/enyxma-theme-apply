@@ -129,7 +129,20 @@ sync_hyprland() {
     return 0
   fi
   local act_a="" act_b="" inact="" rnd="" bsz="" gin="" gout="" c_t="" c_s=""
-  eval "$(awk '
+  local _k="" _v=""
+  while IFS='=' read -r _k _v; do
+    case "$_k" in
+      act_a) act_a="$_v" ;;
+      act_b) act_b="$_v" ;;
+      inact) inact="$_v" ;;
+      rnd)   rnd="$_v" ;;
+      bsz)   bsz="$_v" ;;
+      gin)   gin="$_v" ;;
+      gout)  gout="$_v" ;;
+      c_t)   c_t="$_v" ;;
+      c_s)   c_s="$_v" ;;
+    esac
+  done < <(awk '
     match($0, /^[[:space:]]*(accent|accent_secondary|outline|cursor_theme)[[:space:]]*=[[:space:]]*"([^"]*)"/, m) {
       val[m[1]] = m[2]
     }
@@ -137,17 +150,17 @@ sync_hyprland() {
       val[m[1]] = m[2]
     }
     END {
-      printf "act_a=%s\n",   ("\x27" val["accent"] "\x27")
-      printf "act_b=%s\n",   ("\x27" val["accent_secondary"] "\x27")
-      printf "inact=%s\n",   ("\x27" val["outline"] "\x27")
-      printf "rnd=%s\n",     ("\x27" val["rounding"] "\x27")
-      printf "bsz=%s\n",     ("\x27" val["border_size"] "\x27")
-      printf "gin=%s\n",     ("\x27" val["gaps_in"] "\x27")
-      printf "gout=%s\n",    ("\x27" val["gaps_out"] "\x27")
-      printf "c_t=%s\n",     ("\x27" val["cursor_theme"] "\x27")
-      printf "c_s=%s\n",     ("\x27" val["cursor_size"] "\x27")
+      printf "act_a=%s\n", val["accent"]
+      printf "act_b=%s\n", val["accent_secondary"]
+      printf "inact=%s\n", val["outline"]
+      printf "rnd=%s\n",   val["rounding"]
+      printf "bsz=%s\n",   val["border_size"]
+      printf "gin=%s\n",   val["gaps_in"]
+      printf "gout=%s\n",  val["gaps_out"]
+      printf "c_t=%s\n",   val["cursor_theme"]
+      printf "c_s=%s\n",   val["cursor_size"]
     }
-  ' "$HOME/.config/hypr/colors.lua")"
+  ' "$HOME/.config/hypr/colors.lua")
   [ -n "$c_t" ] && CUR_THEME="$c_t"
   [ -n "$c_s" ] && CUR_SIZE="$c_s"
 

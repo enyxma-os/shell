@@ -99,6 +99,11 @@ Singleton {
 
     function closeWifiQr() {
         qrOpen = false
+        qrImagePath = ""
+        if (qrGenProc._outPath !== "") {
+            Quickshell.execDetached(["rm", "-f", qrGenProc._outPath])
+            qrGenProc._outPath = ""
+        }
     }
 
     Process {
@@ -109,8 +114,9 @@ Singleton {
             var psk = (code === 0 ? (qrPskOut.text || "").trim() : "")
             var auth = psk !== "" ? "WPA" : "nopass"
             var payload = "WIFI:T:" + auth + ";S:" + root.escapeWifiQr(root.qrSsid) + ";" + (psk !== "" ? ("P:" + root.escapeWifiQr(psk) + ";") : "") + ";"
-            var home = Quickshell.env("HOME") || "/tmp"
-            var outPath = home + "/.cache/enyxma-wifi-qr.png"
+            var runtimeDir = Quickshell.env("XDG_RUNTIME_DIR") || ""
+            var outDir = runtimeDir !== "" ? runtimeDir : ((Quickshell.env("HOME") || "/tmp") + "/.cache")
+            var outPath = outDir + "/enyxma-wifi-qr.png"
             qrGenProc._outPath = outPath
             qrGenProc.command = ["qrencode", "-t", "PNG", "-s", "8", "-m", "2", "-o", outPath, "--", payload]
             qrGenProc.running = true
@@ -128,6 +134,7 @@ Singleton {
                 root.qrImagePath = ""
                 return
             }
+            Quickshell.execDetached(["chmod", "600", _outPath])
             root.qrRevision++
             root.qrImagePath = "file://" + _outPath + "?v=" + root.qrRevision
         }

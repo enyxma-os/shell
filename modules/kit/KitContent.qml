@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Io
 import "../../services"
 import "../../widgets"
 
@@ -39,7 +40,25 @@ FocusScope {
     property string hexInput: String(Theme.accent)
     property string chmodInput: "755"
 
-    // ── Yardimci saf JS arac fonksiyonlari ────────────────────────────
+    // ── Yardimci arac fonksiyonlari (/dev/urandom kriptografik kaynak) ─
+    Process {
+        id: urandomPwdProc
+        running: false
+        property string _charset: ""
+        stdout: StdioCollector { id: urandomPwdOut }
+        onExited: (code) => {
+            var chars = urandomPwdProc._charset
+            if (chars.length === 0) chars = "abcdefghijkmnopqrstuvwxyz23456789"
+            var nums = (code === 0 ? (urandomPwdOut.text || "").trim().split(/\s+/) : [])
+            var out = ""
+            for (var i = 0; i < root.pwdLength; i++) {
+                var b = (i < nums.length && nums[i] !== "") ? parseInt(nums[i], 10) : Math.floor(Math.random() * 256)
+                out += chars.charAt(b % chars.length)
+            }
+            root.pwdOutput = out
+        }
+    }
+
     function generatePassword() {
         var chars = ""
         if (root.pwdUpper) chars += root.pwdNoAmbiguous ? "ABCDEFGHJKLMNPQRSTUVWXYZ" : "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -47,12 +66,10 @@ FocusScope {
         if (root.pwdDigits) chars += root.pwdNoAmbiguous ? "23456789" : "0123456789"
         if (root.pwdSymbols) chars += "!@#$%^&*-_=+?"
         if (chars.length === 0) chars = "abcdefghijkmnopqrstuvwxyz23456789"
-        var out = ""
-        for (var i = 0; i < root.pwdLength; i++) {
-            var idx = Math.floor(Math.random() * chars.length)
-            out += chars.charAt(idx)
-        }
-        root.pwdOutput = out
+        urandomPwdProc._charset = chars
+        urandomPwdProc.running = false
+        urandomPwdProc.command = ["od", "-An", "-tu1", "-N", String(Math.max(root.pwdLength, 32)), "/dev/urandom"]
+        urandomPwdProc.running = true
     }
 
     function generateUuid() {
