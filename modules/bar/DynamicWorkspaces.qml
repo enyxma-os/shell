@@ -73,13 +73,13 @@ RowLayout {
             spacing: 3
             Text {
                 text: "✦"
-                color: HyprlandState.magicActive ? Theme.textOnAccent : Theme.accent
+                color: HyprlandState.magicActive ? Theme.accentOn : Theme.accent
                 font.family: Theme.fontMono
                 font.pixelSize: 9
             }
             Text {
                 text: String(HyprlandState.magicWindowCount)
-                color: HyprlandState.magicActive ? Theme.textOnAccent : Theme.textPrimary
+                color: HyprlandState.magicActive ? Theme.accentOn : Theme.textPrimary
                 font.family: Theme.fontMono
                 font.pixelSize: 10
                 font.bold: true

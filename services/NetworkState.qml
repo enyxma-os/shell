@@ -844,7 +844,7 @@ Singleton {
         id: settingsProc
         running: false
         onExited: (code) => {
-            if (code !== 0) Quickshell.execDetached(["enyxma-launch", "foot", "-e", "nmtui"])
+            if (code !== 0) Quickshell.execDetached(["enyxma-launch", SettingsState.resolvedTerminal, "-e", "nmtui"])
         }
     }
 

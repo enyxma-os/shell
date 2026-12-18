@@ -107,11 +107,11 @@ Singleton {
     }
 
     function toggle24h() {
-        use24h = !use24h;
+        SettingsState.toggleBoolSetting("clock24h", I18n.t("Saat biçimi güncellendi", "Clock format updated"));
     }
 
     function toggleSeconds() {
-        showSeconds = !showSeconds;
+        SettingsState.toggleBoolSetting("showClockSeconds", I18n.t("Saniye görünümü güncellendi", "Clock seconds updated"));
     }
 
     function togglePomodoro() {

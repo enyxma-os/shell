@@ -118,7 +118,7 @@ Flickable {
                 subtitle: I18n.t("Açılır bildirimleri susturup yalnızca geçmişe kaydeder", "Silences popup toasts and keeps history")
                 checked: NotificationState.dnd
                 accentBorder: true
-                onToggled: NotificationState.dnd = !NotificationState.dnd
+                onToggled: NotificationState.toggleDnd()
             }
 
             Column {

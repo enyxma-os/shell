@@ -297,13 +297,13 @@ PanelWindow {
                                 spacing: 5
                                 Text {
                                     text: modelData.icon
-                                    color: (pwrMa.containsMouse && modelData.id === "session") ? Theme.textOnAccent : Theme.textSecondary
+                                    color: (pwrMa.containsMouse && modelData.id === "session") ? Theme.accentOn : Theme.textSecondary
                                     font.family: Theme.fontMono
                                     font.pixelSize: 11
                                 }
                                 Text {
                                     text: modelData.label
-                                    color: (pwrMa.containsMouse && modelData.id === "session") ? Theme.textOnAccent : Theme.textPrimary
+                                    color: (pwrMa.containsMouse && modelData.id === "session") ? Theme.accentOn : Theme.textPrimary
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 10
                                     font.bold: true
@@ -318,7 +318,7 @@ PanelWindow {
                                 onClicked: {
                                     SystemState.closeDesktopMenu()
                                     if (modelData.id === "lock") {
-                                        Quickshell.execDetached(["hyprlock"])
+                                        Quickshell.execDetached(["enyxma-lock"])
                                     } else {
                                         SystemState.openSessionMenu()
                                     }

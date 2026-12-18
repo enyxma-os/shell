@@ -841,11 +841,15 @@ Singleton {
         kbRepeatDelay = 250
         mouseSensitivity = 0.0
         naturalScroll = false
+        customHyprRounding = false
         showWorkspaces = true
         showWindowTitle = true
         showClock = true
+        showClockSeconds = false
+        clock24h = true
+        centerQuickShelf = true
         showSystemStats = true
-        showNetwork = true
+        showNetwork = false
         showVolume = true
         showPower = true
         unifiedSystemCapsule = true

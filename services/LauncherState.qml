@@ -115,7 +115,7 @@ Singleton {
             if (cmd && cmd.length > 0) {
                 var argv = ["enyxma-launch"]
                 if (entry.runInTerminal) {
-                    argv.push("kitty", "-e")
+                    argv.push(SettingsState.resolvedTerminal, "-e")
                 }
                 for (var i = 0; i < cmd.length; i++) {
                     argv.push(String(cmd[i]))
@@ -217,7 +217,7 @@ Singleton {
             MediaBrowserState.open("screenshots")
             break
         case "system-update":
-            Quickshell.execDetached(["enyxma-launch", "kitty", "-e", "enyxma", "update"])
+            Quickshell.execDetached(["enyxma-launch", SettingsState.resolvedTerminal, "-e", "enyxma", "update"])
             break
         case "clipboard-wipe":
             clipboardItems = []
@@ -227,7 +227,7 @@ Singleton {
             clipWipeProc.exec(["cliphist", "wipe"])
             break
         case "lock-screen":
-            Quickshell.execDetached(["hyprlock"])
+            Quickshell.execDetached(["enyxma-lock"])
             break
         case "suspend-system":
             Quickshell.execDetached(["systemctl", "suspend"])
