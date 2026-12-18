@@ -64,6 +64,7 @@
               printf '%s\n' "$ENYXMA_DEFAULT_SETTINGS_JSON" > "$HOME/.config/enyxma/settings.json"
             fi
             if [ ! -f "$RUNTIME/.store-source" ] || [ "$(cat "$RUNTIME/.store-source" 2>/dev/null)" != "$SRC" ]; then
+              rm -rf "$RUNTIME"
               mkdir -p "$RUNTIME"
               find "$ROOT" -mindepth 1 -maxdepth 1 -type d ! -name "runtime" \
                 -exec rm -rf {} + 2>/dev/null || true
