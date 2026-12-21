@@ -5,38 +5,44 @@ import QtQuick
 import "."
 
 /**
- * WallpaperState — duvar kağıdı, karartma ve matugen tema zinciri.
+ * WallpaperState — duvar kağıdı galerisi, karartma ve tema motoru tetikleyicisi.
  *
- * P0 DÜZELTMELERİ:
- *  1. `dimLevel` ARTIK DİSKE YAZILMIYOR. Eski kod launcher/AI açıkken
- *     dimLevel=0.3'ü kaydediyordu; shell o anda çökerse sonraki oturum
- *     ekranı %30 siyah örtüyle açıyordu. Yeni oturum daima 0.0 ile başlar.
- *  2. `generateThemeFromImage/Color`: `bash -c` kaldırıldı → argüman dizisi.
- *     matugen yolu `ENYXMA_SHELL_DIR` (paket) veya geliştirme yolu.
- *  3. `scanWallpapers`: `bash -c` + brace expansion yerine `find` dizisi.
- *  4. Durum yükleme tek noktadan (`onLoaded`), çift yükleme yarışı yok.
- *  5. İlk bulunan duvar kağıdı artık körlemesine uygulanmıyor; yalnızca
- *     kullanıcı seçtiğinde tema üretilir (kurulumda gereksiz matugen yok).
+ * Faz 1 Ayrıştırması:
+ *  - Stil profili (`SettingsState.styleProfile`) ile renk paleti
+ *    (`SettingsState.colorSource` / `SettingsState.paletteId`) artık
+ *    tamamen bağımsızdır ve tek otorite olarak `settings.json` içinde saklanır.
+ *  - `wallpaper.json` yalnızca duvar kağıdı ve favori yollarını tutar; eski
+ *    `theme`/`gothamTone`/`activePaletteId` alanları açılışta tek seferlik
+ *    otomatik göç ile `SettingsState`'e aktarılır.
+ *  - Duvar kağıdı taraması artık stil profiline göre kullanıcı duvar
+ *    kağıtlarını gizlemez; tüm dizinler her stilde erişilebilirdir.
  */
 Singleton {
     id: root
 
     property string currentWallpaper: ""
-    property string currentTheme: "dynamic"
-    property string gothamTone: "amber"
-    property var themeWallpapers: ({})
     property var favoriteWallpapers: []
-    property string activePaletteId: "auto"
     property real dimLevel: 0.0
     property bool pickerVisible: false
     property var wallpapers: []
     property bool isScanning: false
-    property string scannedTheme: ""
     property bool stateLoaded: false
+
+    // Eski wallpaper.json'dan okunan tek seferlik göç verileri
+    property string _legacyTheme: "dynamic"
+    property string _legacyTone: "amber"
+    property string _legacyPaletteId: "auto"
+    property string _lastTechnicalTone: "amber"
+
+    // Geriye dönük uyumluluk salt-okunur köprüleri
+    readonly property string currentTheme: (SettingsState.styleProfile === "sharp") ? "gotham" : "dynamic"
+    readonly property string gothamTone: (SettingsState.paletteId === "crimson" || SettingsState.paletteId === "arkham" || SettingsState.paletteId === "amber")
+        ? SettingsState.paletteId
+        : root._lastTechnicalTone
+    readonly property string activePaletteId: SettingsState.paletteId
 
     readonly property string home: Quickshell.env("HOME") || ""
 
-    // Paketlenmiş kurulumda ENYXMA_SHELL_DIR, bağımsız kurulumda mevcut repo dizini kullanılır.
     readonly property string shellDir: {
         const env = Quickshell.env("ENYXMA_SHELL_DIR")
         if (env && env.length > 0) return env
@@ -54,8 +60,9 @@ Singleton {
     readonly property string defaultWallpaper: "file://" + root.shellDir + "/assets/wallpapers/enyxma-obsidian-monolith.jpg"
     readonly property string defaultGothamWallpaper: "file://" + root.shellDir + "/assets/wallpapers/gotham/gotham-dark-city.png"
 
-    readonly property var gothamPalettes: Theme.gothamPalettes
-    readonly property var dynamicPalettes: Theme.dynamicPalettes
+    readonly property var curatedPalettes: ColorPalette.curatedPalettes
+    readonly property var gothamPalettes: ColorPalette.technicalPalettes
+    readonly property var dynamicPalettes: ColorPalette.dynamicPalettes
 
     function isFavorite(path) {
         if (!path) return false
@@ -88,28 +95,13 @@ Singleton {
         }
     }
 
-    function applyDynamicPalette(paletteId, seedHex) {
-        root.activePaletteId = paletteId || "auto"
-        root.saveState()
-        if (root.currentTheme !== "dynamic") {
-            root.setThemePreset("dynamic")
-        }
-        if (!seedHex || seedHex === "") {
-            if (root.currentWallpaper) {
-                root.generateThemeFromImage(String(root.currentWallpaper).replace(/^file:\/\//, ""))
-            }
-        } else {
-            root.generateThemeFromColor(seedHex)
-        }
-    }
-
     function togglePicker() {
         if (pickerVisible) { pickerVisible = false; return }
         openPicker()
     }
     function openPicker() {
         pickerVisible = true
-        if (wallpapers.length === 0 || scannedTheme !== currentTheme) scanWallpapers()
+        if (wallpapers.length === 0) scanWallpapers()
     }
     function closePicker() { pickerVisible = false }
 
@@ -118,6 +110,58 @@ Singleton {
         var name = String(fileName).replace(/\.[^/.]+$/, "")
         name = name.replace(/^enyxma[-_]/i, "")
         return name.replace(/[-_]+/g, " ").replace(/\b\w/g, function(m) { return m.toUpperCase() })
+    }
+
+    function _rawWallpaperPath() {
+        var wp = (root.currentWallpaper && root.currentWallpaper.length > 0)
+            ? root.currentWallpaper
+            : root.defaultWallpaper
+        return String(wp).replace(/^file:\/\//, "")
+    }
+
+    // ── Kanonik Tema Motoru Tetikleyicisi ────────────────────────────
+    function applyCurrentTheme() {
+        var prof = SettingsState.styleProfile || "rounded"
+        var src = SettingsState.colorSource || "wallpaper"
+        var pal = SettingsState.paletteId || "auto"
+
+        if (src === "palette" && pal !== "auto") {
+            runThemeApply([root.themeApplyBin, "palette", pal, prof])
+        } else {
+            var raw = root._rawWallpaperPath()
+            if (raw && raw.length > 0) {
+                runThemeApply([root.themeApplyBin, "image", raw, prof])
+            }
+        }
+    }
+
+    function setStyleProfile(profileId) {
+        var next = SettingsState.normalizeStyleProfile(profileId)
+        SettingsState.setStyleProfile(next, false)
+        root.applyCurrentTheme()
+    }
+
+    function setPalette(paletteId) {
+        var id = SettingsState.normalizePaletteId(paletteId)
+        if (id === "amber" || id === "crimson" || id === "arkham") {
+            root._lastTechnicalTone = id
+        }
+        var src = (id === "auto") ? "wallpaper" : "palette"
+        SettingsState.setColorPalette(src, id, false)
+        root.applyCurrentTheme()
+    }
+
+    function cycleStyleProfile() {
+        var next = (SettingsState.styleProfile === "sharp") ? "rounded" : "sharp"
+        var label = (next === "sharp")
+            ? I18n.t("Keskin Stil — Kenara Yaslı Mimari", "Sharp Style — Docked Architecture")
+            : I18n.t("Yuvarlatılmış Stil — Yüzen Cam", "Rounded Style — Floating Glass")
+        root.setStyleProfile(next)
+        Quickshell.execDetached([
+            "notify-send", "-a", "Enyxma", "-t", "2200",
+            I18n.t("Enyxma Stil Motoru", "Enyxma Style Engine"),
+            label
+        ])
     }
 
     function setWallpaper(path) {
@@ -132,67 +176,48 @@ Singleton {
             p = "file://" + p
         }
         currentWallpaper = p
-        var map = Object.assign({}, root.themeWallpapers || {})
-        map[root.currentTheme] = p
-        root.themeWallpapers = map
         saveState()
-        if (root.currentTheme === "dynamic") {
-            generateThemeFromImage(p.replace(/^file:\/\//, ""))
+        if (SettingsState.colorSource === "wallpaper") {
+            root.applyCurrentTheme()
+        }
+    }
+
+    // ── Geriye Dönük Uyumluluk Metodları (Faz 2-3 boyunca korunur) ──
+    function applyDynamicPalette(paletteId, seedHex) {
+        var id = SettingsState.normalizePaletteId(paletteId || "auto")
+        if (id !== "auto") {
+            root.setPalette(id)
+        } else if (seedHex && String(seedHex).trim().length > 0) {
+            root.generateThemeFromColor(seedHex)
+        } else {
+            root.setPalette("auto")
         }
     }
 
     function setThemePreset(presetName) {
         var name = String(presetName || "").trim().toLowerCase()
-        if (name !== "gotham") name = "dynamic"
-
-        var prevTheme = root.currentTheme || "dynamic"
-        var map = Object.assign({}, root.themeWallpapers || {})
-        if (root.currentWallpaper && root.currentWallpaper.length > 0) {
-            map[prevTheme] = root.currentWallpaper
-        }
-
-        root.currentTheme = name
-        GeneratedColors.setPreset(name)
-        SettingsState.onThemePresetChanged(name)
-        var nextWp = map[name]
-        if (!nextWp || String(nextWp).trim().length === 0) {
-            nextWp = (name === "gotham") ? root.defaultGothamWallpaper : root.defaultWallpaper
-        }
-        map[name] = nextWp
-        root.themeWallpapers = map
-        root.currentWallpaper = nextWp
-        root.saveState()
-        root.scanWallpapers()
-
-        if (name === "gotham") {
-            runThemeApply([root.themeApplyBin, "preset", "gotham", root.gothamTone])
+        if (name === "gotham" || name === "sharp") {
+            SettingsState.setStyleProfile("sharp", false)
+            if (SettingsState.colorSource !== "palette" || !ColorPalette.isFixedTechnicalPalette(SettingsState.paletteId)) {
+                SettingsState.setColorPalette("palette", root._lastTechnicalTone || "amber", true)
+            }
+            root.applyCurrentTheme()
         } else {
-            root.generateThemeFromImage(String(nextWp).replace(/^file:\/\//, ""))
+            SettingsState.setStyleProfile("rounded", false)
+            SettingsState.setColorPalette("wallpaper", "auto", true)
+            root.applyCurrentTheme()
         }
     }
 
     function setGothamTone(tone) {
         var t = String(tone || "").trim().toLowerCase()
         if (t !== "crimson" && t !== "arkham") t = "amber"
-        root.gothamTone = t
-        GeneratedColors.setGothamTone(t)
-        root.saveState()
-        if (root.currentTheme === "gotham") {
-            runThemeApply([root.themeApplyBin, "preset", "gotham", t])
-        }
+        root._lastTechnicalTone = t
+        root.setPalette(t)
     }
 
     function cycleTheme() {
-        var next = (root.currentTheme === "gotham") ? "dynamic" : "gotham"
-        var label = (next === "gotham")
-            ? I18n.t("Gotham — Brutalist Mimari", "Gotham — Brutalist Architecture")
-            : I18n.t("✦ Dinamik — Matugen", "✦ Dynamic — Matugen")
-        setThemePreset(next)
-        Quickshell.execDetached([
-            "notify-send", "-a", "Enyxma", "-t", "2200",
-            I18n.t("Enyxma Tema Motoru", "Enyxma Theme Engine"),
-            label
-        ])
+        root.cycleStyleProfile()
     }
 
     function setDim(level) {
@@ -212,7 +237,7 @@ Singleton {
                 root._pendingThemeArgs = null
                 themeApplyProc.exec(nextArgs)
             } else {
-                GeneratedColors.reload()
+                ColorPalette.reload()
             }
         }
     }
@@ -228,7 +253,7 @@ Singleton {
     function generateThemeFromImage(rawPath) {
         if (!rawPath || rawPath.length === 0) return
         runThemeApply([
-            root.themeApplyBin, "image", rawPath
+            root.themeApplyBin, "image", rawPath, SettingsState.styleProfile || "rounded"
         ])
     }
 
@@ -237,21 +262,33 @@ Singleton {
         var hex = String(hexColor).trim()
         if (!/^#?[0-9a-fA-F]{6}$/.test(hex)) return
         runThemeApply([
-            root.themeApplyBin, "color", hex
+            root.themeApplyBin, "color", hex, SettingsState.styleProfile || "rounded", SettingsState.paletteId || "custom"
         ])
     }
 
     function reloadTheme() {
-        GeneratedColors.reload()
+        ColorPalette.reload()
     }
 
-    // ── Kalıcı durum: yalnızca duvar kağıdı ──────────────────────────
+    // ── Kalıcı durum: duvar kağıdı ve favoriler ──────────────────────
     FileView {
         id: stateFile
         path: Quickshell.statePath("wallpaper.json")
         printErrors: false
         onLoaded: root.loadState()
         onLoadFailed: root.loadState()
+    }
+
+    Connections {
+        target: SettingsState
+        function onThemeMigrationNeeded() {
+            if (root.stateLoaded) {
+                SettingsState.migrateLegacyTheme(root._legacyTheme, root._legacyTone, root._legacyPaletteId)
+            }
+        }
+        function onThemeApplyRequested() {
+            root.applyCurrentTheme()
+        }
     }
 
     function normalizeWallpaperUrl(rawUrl) {
@@ -286,28 +323,15 @@ Singleton {
                 }
                 if (data && typeof data === "object" &&
                     typeof data.theme === "string" && data.theme.trim().length > 0) {
-                    var loadedTheme = data.theme.trim().toLowerCase()
-                    root.currentTheme = (loadedTheme === "gotham") ? "gotham" : "dynamic"
+                    root._legacyTheme = data.theme.trim().toLowerCase()
                 }
                 if (data && typeof data === "object" &&
                     typeof data.gothamTone === "string" && data.gothamTone.trim().length > 0) {
                     var loadedTone = data.gothamTone.trim().toLowerCase()
-                    root.gothamTone = (loadedTone === "crimson" || loadedTone === "arkham") ? loadedTone : "amber"
-                }
-                if (data && typeof data === "object" &&
-                    data.themeWallpapers && typeof data.themeWallpapers === "object") {
-                    var normMap = {}
-                    var keys = Object.keys(data.themeWallpapers)
-                    for (var i = 0; i < keys.length; i++) {
-                        var k = keys[i]
-                        var v = data.themeWallpapers[k]
-                        if (typeof v === "string" && v.trim().length > 0) {
-                            var nv = root.normalizeWallpaperUrl(v)
-                            if (nv !== v) migrated = true
-                            normMap[k] = nv
-                        }
+                    if (loadedTone === "crimson" || loadedTone === "arkham" || loadedTone === "amber") {
+                        root._legacyTone = loadedTone
+                        root._lastTechnicalTone = loadedTone
                     }
-                    root.themeWallpapers = normMap
                 }
                 if (data && typeof data === "object" && Array.isArray(data.favoriteWallpapers)) {
                     var favs = []
@@ -317,15 +341,19 @@ Singleton {
                     }
                     root.favoriteWallpapers = favs
                 }
-                if (data && typeof data === "object" && typeof data.activePaletteId === "string" && data.activePaletteId.length > 0) {
-                    root.activePaletteId = data.activePaletteId
+                if (data && typeof data === "object" &&
+                    typeof data.activePaletteId === "string" && data.activePaletteId.length > 0) {
+                    root._legacyPaletteId = data.activePaletteId
                 }
             }
         } catch (e) {
             console.warn("WallpaperState: Durum yüklenemedi:", e)
         }
+
+        SettingsState.migrateLegacyTheme(root._legacyTheme, root._legacyTone, root._legacyPaletteId)
+
         if (!root.currentWallpaper || root.currentWallpaper.length === 0) {
-            root.currentWallpaper = (root.currentTheme === "gotham")
+            root.currentWallpaper = (SettingsState.styleProfile === "sharp")
                 ? root.defaultGothamWallpaper
                 : root.defaultWallpaper
         } else if (migrated) {
@@ -333,29 +361,21 @@ Singleton {
         }
         // dimLevel bilinçli olarak yüklenmez, kara ekran korumasıdır.
         root.dimLevel = 0.0
-        GeneratedColors.setGothamTone(root.gothamTone)
-        GeneratedColors.setPreset(root.currentTheme)
-        if (root.scannedTheme !== root.currentTheme && !root.isScanning) {
-            root.scanWallpapers()
-        }
+        root.scanWallpapers()
     }
 
     function saveState() {
         try {
             stateFile.setText(JSON.stringify({
                 wallpaper: root.currentWallpaper,
-                theme: root.currentTheme,
-                gothamTone: root.gothamTone,
-                themeWallpapers: root.themeWallpapers,
-                favoriteWallpapers: root.favoriteWallpapers,
-                activePaletteId: root.activePaletteId
+                favoriteWallpapers: root.favoriteWallpapers
             }, null, 2))
         } catch (e) {
             console.warn("WallpaperState: Durum kaydedilemedi:", e)
         }
     }
 
-    // ── Tarama (kabuksuz find) ───────────────────────────────────────
+    // ── Tarama (tüm duvar kağıdı dizinleri, kabuksuz find) ───────────
     Process {
         id: scanProc
         command: []
@@ -364,9 +384,6 @@ Singleton {
         onExited: (code) => {
             root.isScanning = false
             root.consumeScan(scanOut.text)
-            if (root.scannedTheme !== root.currentTheme) {
-                root.scanWallpapers()
-            }
         }
     }
 
@@ -396,14 +413,12 @@ Singleton {
     function scanWallpapers() {
         if (isScanning) return
         isScanning = true
-        root.scannedTheme = root.currentTheme
-        var dirs = (root.currentTheme === "gotham")
-            ? [root.shellDir + "/assets/wallpapers/gotham"]
-            : [
-                root.shellDir + "/assets/wallpapers",
-                root.home + "/Pictures/Wallpapers",
-                root.home + "/.local/share/wallpapers"
-            ]
+        var dirs = [
+            root.shellDir + "/assets/wallpapers",
+            root.shellDir + "/assets/wallpapers/gotham",
+            root.home + "/Pictures/Wallpapers",
+            root.home + "/.local/share/wallpapers"
+        ]
         scanProc.exec(["find"].concat(dirs).concat([
             "-maxdepth", "1", "-type", "f", "(",
             "-iname", "*.jpg", "-o", "-iname", "*.jpeg", "-o",
@@ -425,8 +440,12 @@ Singleton {
         function refresh(): void { root.scanWallpapers() }
     }
 
-    Component.onCompleted: {
-        // Yalnızca duvar kağıdı listesini hazırla; tema üretme.
-        root.scanWallpapers()
+    IpcHandler {
+        target: "theme"
+        function setProfile(id: string): void { root.setStyleProfile(id) }
+        function cycleProfile(): void { root.cycleStyleProfile() }
+        function setPalette(id: string): void { root.setPalette(id) }
+        function setWallpaperStage(id: string): void { SettingsState.setWallpaperStage(id) }
+        function apply(): void { root.applyCurrentTheme() }
     }
 }

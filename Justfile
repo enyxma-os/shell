@@ -26,6 +26,7 @@ check-shell:
 check-leaks:
     @echo "🔍 Kaçak renk / sabit yol taraması..."
     @if rg -n --glob '!services/Theme.qml' \
+        --glob '!services/ColorPalette.qml' \
         --glob '!services/GeneratedColors.qml' \
         --glob '!modules/screenshot/**' \
         --glob '!**/*.md' --glob '!Justfile' \
@@ -91,14 +92,10 @@ doctor:
     bash scripts/doctor.sh
 
 # VM senkronizasyonu
-# NOT: --delete kullanılıyor ama `--exclude` listesi genişletildi; aksi halde
-# matugen'ın ürettiği services/GeneratedColors.qml her deploy'da siliniyor
-# ve tema varsayılana dönüyordu (R1).
 deploy vm="enyxma@localhost":
     @echo "🚀 VM'e senkronize ediliyor: {{vm}}"
     rsync -avz --delete \
         --exclude='.git' \
-        --exclude='services/GeneratedColors.qml' \
         --exclude='*.qmlc' \
         ./ {{vm}}:~/.config/quickshell/
     @echo "🔄 Yeniden başlatılıyor..."

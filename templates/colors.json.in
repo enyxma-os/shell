@@ -1,4 +1,7 @@
 {
+  "styleProfile": "rounded",
+  "colorSource": "wallpaper",
+  "paletteId": "auto",
   "preset": "dynamic",
   "gothamTone": "amber",
   "primary": "{{colors.primary.default.hex}}",
@@ -21,4 +24,3 @@
   "danger": "{{colors.error.default.hex}}",
   "dangerFg": "{{colors.on_error.default.hex}}"
 }
-

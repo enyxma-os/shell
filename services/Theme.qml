@@ -4,108 +4,100 @@ import QtQuick
 import "."
 
 /**
- * Theme — tek renk/ölçü kaynağı.
+ * Theme — StyleTokens (geometri/tipografi) ve ColorPalette (renk)
+ * singleton'larını birleştiren semantik tasarım token cephesi.
  *
- * P0 DÜZELTMESİ: GeneratedColors guard'ı.
- *   Eski kod 20 yerde doğrudan `GeneratedColors.primary` okuyordu. matugen
- *   dosyayı yarım yazdığında, kullanıcı sildiğinde veya şablon hiç
- *   üretilmediğinde singleton çözümlenemiyor ve TÜM kabuk açılmıyordu.
- *   Artık `gen` bir kez çözümlenir; null ise her token kendi sabit
- *   semantik fallback'ine düşer. Tek bir tema dosyası oturumu düşüremez.
+ * Yeni bileşenler doğrudan StyleTokens.*, ColorPalette.* veya buradaki nötr
+ * Theme.* token'larını kullanmalıdır. `preset` / `isGotham` geçiş dönemi köprüsüdür.
  */
 Singleton {
     id: root
 
-    // Dynamic Theming Control
-    property bool dynamicColors: true
+    // ── Geçiş Dönemi Uyumluluk Köprüleri ─────────────────────────────
+    readonly property string styleProfile: StyleTokens.profileId
+    readonly property string colorSource: ColorPalette.colorSource
+    readonly property string paletteId: ColorPalette.paletteId
+    readonly property string preset: StyleTokens.isSharp ? "gotham" : "dynamic"
+    readonly property bool isGotham: StyleTokens.isSharp
 
-    // Tema üreteci hâlâ çalışıyorsa false → UI fallback renklerle açılır,
-    // matugen bitince WallpaperState.reloadTheme() bu bayrağı true yapar.
-    property bool themeReady: true
+    // ── Hareket Kontrolü ─────────────────────────────────────────────
+    readonly property bool reduceMotion: StyleTokens.reduceMotion
+    readonly property int animFast: StyleTokens.animFast
+    readonly property int animNormal: StyleTokens.animNormal
+    readonly property int animSlow: StyleTokens.animSlow
 
-    // GeneratedColors'ın güvenli erişimi: yoksa null.
-    readonly property var gen: (typeof GeneratedColors !== "undefined" && GeneratedColors) ? GeneratedColors : null
-    readonly property bool hasGen: root.gen !== null && root.themeReady
-    readonly property string preset: (root.hasGen && root.gen.preset) ? root.gen.preset : "dynamic"
-    readonly property bool isGotham: root.preset === "gotham"
+    function duration(ms) {
+        return StyleTokens.duration(ms)
+    }
 
-    // Motion Control
-    readonly property bool reduceMotion: SettingsState.reduceMotion
-    readonly property int animFast: 150
-    readonly property int animNormal: 240
-    readonly property int animSlow: 350
-
-    // ── Surfaces & Backgrounds ────────────────────────────────────────
-    readonly property color bgGlass: root.hasGen
-        ? Qt.rgba(root.gen.surface.r, root.gen.surface.g, root.gen.surface.b, 0.82)
-        : Qt.rgba(0.07, 0.07, 0.10, 0.80)
-    readonly property color bgPanel: root.hasGen
-        ? Qt.rgba(root.gen.surfaceContainer.r, root.gen.surfaceContainer.g, root.gen.surfaceContainer.b, 0.95)
-        : Qt.rgba(0.07, 0.08, 0.12, 0.95)
-    readonly property color bgDark: root.hasGen ? root.gen.background : "#0B0F17"
-    readonly property color surface1: root.hasGen
-        ? Qt.rgba(root.gen.surfaceContainer.r, root.gen.surfaceContainer.g, root.gen.surfaceContainer.b, 0.50)
-        : Qt.rgba(1, 1, 1, 0.05)
-    readonly property color surface2: root.hasGen
-        ? Qt.rgba(root.gen.surfaceContainerHigh.r, root.gen.surfaceContainerHigh.g, root.gen.surfaceContainerHigh.b, 0.70)
-        : Qt.rgba(1, 1, 1, 0.08)
-    readonly property color surfaceHover: root.isGotham
-        ? Qt.rgba(0.12, 0.14, 0.20, 0.78)
+    // ── Yüzeyler ve Arka Planlar ─────────────────────────────────────
+    readonly property color bgGlass: Qt.rgba(ColorPalette.surface.r, ColorPalette.surface.g, ColorPalette.surface.b, StyleTokens.glassOpacity)
+    readonly property color bgPanel: Qt.rgba(ColorPalette.surfaceContainer.r, ColorPalette.surfaceContainer.g, ColorPalette.surfaceContainer.b, StyleTokens.panelOpacity)
+    readonly property color bgDark: ColorPalette.background
+    readonly property color surface1: Qt.rgba(ColorPalette.surfaceContainer.r, ColorPalette.surfaceContainer.g, ColorPalette.surfaceContainer.b, StyleTokens.surface1Opacity)
+    readonly property color surface2: Qt.rgba(ColorPalette.surfaceContainerHigh.r, ColorPalette.surfaceContainerHigh.g, ColorPalette.surfaceContainerHigh.b, StyleTokens.surface2Opacity)
+    readonly property color surfaceHover: StyleTokens.isSharp
+        ? Qt.rgba(ColorPalette.surfaceContainerHigh.r, ColorPalette.surfaceContainerHigh.g, ColorPalette.surfaceContainerHigh.b, 0.86)
         : Qt.rgba(1, 1, 1, 0.10)
-    readonly property color surfaceActive: root.isGotham
-        ? Qt.rgba(0.15, 0.18, 0.25, 0.90)
+    readonly property color surfaceActive: StyleTokens.isSharp
+        ? Qt.rgba(ColorPalette.surfaceContainerHigh.r, ColorPalette.surfaceContainerHigh.g, ColorPalette.surfaceContainerHigh.b, 0.98)
         : Qt.rgba(1, 1, 1, 0.16)
-    readonly property color scrim: root.isGotham
-        ? Qt.rgba(0.02, 0.02, 0.03, 0.88)
-        : Qt.rgba(0.0, 0.0, 0.0, 1.0)
+    readonly property color scrim: StyleTokens.isSharp
+        ? Qt.rgba(0.02, 0.02, 0.03, StyleTokens.scrimOpacity)
+        : Qt.rgba(0.0, 0.0, 0.0, StyleTokens.scrimOpacity)
 
-    // ── Borders ───────────────────────────────────────────────────────
-    readonly property int borderWidth: 1
-    readonly property color borderSubtle: root.isGotham
-        ? Qt.rgba(0.20, 0.24, 0.30, 0.65)
-        : (root.hasGen
-            ? Qt.rgba(root.gen.outline.r, root.gen.outline.g, root.gen.outline.b, 0.20)
-            : Qt.rgba(1, 1, 1, 0.08))
-    readonly property color borderFocus: root.hasGen
-        ? Qt.rgba(root.gen.primary.r, root.gen.primary.g, root.gen.primary.b, 0.60)
-        : Qt.rgba(0.22, 0.74, 0.97, 0.45)
+    // ── Kenarlıklar ──────────────────────────────────────────────────
+    readonly property int borderWidth: StyleTokens.borderWidth
+    readonly property color borderSubtle: Qt.rgba(ColorPalette.outline.r, ColorPalette.outline.g, ColorPalette.outline.b, StyleTokens.borderSubtleAlpha)
+    readonly property color borderFocus: Qt.rgba(ColorPalette.primary.r, ColorPalette.primary.g, ColorPalette.primary.b, StyleTokens.borderFocusAlpha)
+    readonly property color panelBorder: StyleTokens.isSharp ? root.borderFocus : root.borderSubtle
 
-    // ── Text & Accents ────────────────────────────────────────────────
-    readonly property color textPrimary: root.hasGen ? root.gen.surfaceFg : "#F2F4F8"
-    readonly property color textSecondary: root.hasGen ? root.gen.surfaceVariantFg : "#94A3B8"
+    // ── Metin ve Vurgu Renkleri ──────────────────────────────────────
+    readonly property color textPrimary: ColorPalette.surfaceFg
+    readonly property color textSecondary: ColorPalette.surfaceVariantFg
     readonly property color textMuted: "#475569"
-    readonly property color accent: root.hasGen ? root.gen.primary : "#38BDF8"
-    readonly property color accentOn: root.hasGen ? root.gen.primaryFg : "#0B0F17"
-    readonly property color secondary: root.hasGen ? root.gen.secondary : "#818CF8"
-    readonly property color danger: root.hasGen ? root.gen.danger : "#F43F5E"
+    readonly property color accent: ColorPalette.primary
+    readonly property color accentOn: ColorPalette.primaryFg
+    readonly property color secondary: ColorPalette.secondary
+    readonly property color danger: ColorPalette.danger
     readonly property color success: "#10B981"
     readonly property var chartPalette: [root.accent, root.secondary, root.success, "#F59E0B", "#EC4899", root.danger]
 
-    // ── Geometry & Spacing ────────────────────────────────────────────
-    readonly property int radiusPanel: root.isGotham ? 0 : 14
-    readonly property int radiusWidget: root.isGotham ? 0 : 10
-    readonly property int radiusButton: root.isGotham ? 0 : 8
-    readonly property int radiusSmall: root.isGotham ? 0 : 6
-    readonly property int barMarginTop: root.isGotham ? 0 : 4
-    readonly property int barMarginSide: root.isGotham ? 0 : 8
-    readonly property int barHeight: (root.isGotham ? 34 : 36) + SettingsState.barHeightOffset
-    readonly property int panelTopMargin: root.isGotham ? (root.barHeight + 8) : (root.barHeight + root.barMarginTop + 8)
-    readonly property int panelRightMargin: root.isGotham ? 8 : 12
-    readonly property int spacingXS: 4
-    readonly property int spacingSmall: 8
-    readonly property int spacingMedium: 12
-    readonly property int spacingLarge: 18
+    // ── Geometri, Ölçü ve Yapısal Krom ──────────────────────────────
+    readonly property int radiusPanel: StyleTokens.radiusPanel
+    readonly property int radiusWidget: StyleTokens.radiusWidget
+    readonly property int radiusButton: StyleTokens.radiusButton
+    readonly property int radiusSmall: StyleTokens.radiusSmall
+    readonly property int radiusPill: StyleTokens.radiusPill
+    readonly property int barMarginTop: StyleTokens.barMarginTop
+    readonly property int barMarginSide: StyleTokens.barMarginSide
+    readonly property int barHeight: StyleTokens.barHeight
+    readonly property int panelTopMargin: StyleTokens.panelTopMargin
+    readonly property int panelRightMargin: StyleTokens.panelRightMargin
+    readonly property int spacingXS: StyleTokens.spacingXS
+    readonly property int spacingSmall: StyleTokens.spacingSmall
+    readonly property int spacingMedium: StyleTokens.spacingMedium
+    readonly property int spacingLarge: StyleTokens.spacingLarge
 
-    // ── Typography ────────────────────────────────────────────────────
-    readonly property string fontFamily: "Inter"
-    readonly property string fontDisplay: root.isGotham ? "Orbitron" : "Inter"
-    readonly property string fontMono: "JetBrainsMono Nerd Font"
-    readonly property int fontSizeXS: 9
-    readonly property int fontSizeSmall: 11
-    readonly property int fontSizeNormal: 13
-    readonly property int fontSizeLarge: 16
+    readonly property bool hasTopAccentBar: StyleTokens.hasTopAccentBar
+    readonly property bool hasLeftAccentBar: StyleTokens.hasLeftAccentBar
+    readonly property bool uppercaseLabels: StyleTokens.uppercaseLabels
+    readonly property string closeGlyph: StyleTokens.closeGlyph
+    readonly property int sliderThumbWidth: StyleTokens.sliderThumbWidth
+    readonly property int sliderThumbHeight: StyleTokens.sliderThumbHeight
+    readonly property int sliderThumbRadius: StyleTokens.sliderThumbRadius
 
-    // ── Screenshot & Mockup Tokens ────────────────────────────────────
+    // ── Tipografi ────────────────────────────────────────────────────
+    readonly property string fontFamily: StyleTokens.fontFamily
+    readonly property string fontDisplay: StyleTokens.fontDisplay
+    readonly property string fontMono: StyleTokens.fontMono
+    readonly property string fontPanelBody: StyleTokens.fontPanelBody
+    readonly property int fontSizeXS: StyleTokens.fontSizeXS
+    readonly property int fontSizeSmall: StyleTokens.fontSizeSmall
+    readonly property int fontSizeNormal: StyleTokens.fontSizeNormal
+    readonly property int fontSizeLarge: StyleTokens.fontSizeLarge
+
+    // ── Ekran Alıntısı ve Maket Token'ları ──────────────────────────
     readonly property var mockupSwatches: [accent, "#ffffff", "#111111", "#e23b3b", "#f2c14e", "#5bbf73", "#4f8fe0", "#b06fe0"]
     readonly property color redactSolid: "#121216"
     readonly property var mockupPalette: [
@@ -135,19 +127,8 @@ Singleton {
         { "name": "Ham Kırpma",   "cfg": { "bgKind": "none",   "padding": 0,  "roundness": 0,  "borderW": 0, "shadowStrength": 0 } }
     ]
 
-    // ── Duvar Kağıdı & Tema Palet Katalogları ─────────────────────────
-    readonly property var gothamPalettes: [
-        { id: "amber",   name: "Gotham Amber",   swatches: ["#0A0D12", "#141923", "#F59E0B", "#FBBF24", "#E2E8F0"] },
-        { id: "crimson", name: "Gotham Crimson", swatches: ["#0A0B0F", "#171219", "#EF4444", "#F87171", "#F1F5F9"] },
-        { id: "arkham",  name: "Gotham Arkham",  swatches: ["#090D11", "#111A22", "#38BDF8", "#7DD3FC", "#E2E8F0"] }
-    ]
-    readonly property var dynamicPalettes: [
-        { id: "auto",       name: "Auto (Wallpaper)", seed: "",        swatches: ["#0B0F17", "#1E293B", "#38BDF8", "#818CF8", "#F2F4F8"] },
-        { id: "catppuccin", name: "Catppuccin Mocha", seed: "#CBA6F7", swatches: ["#1E1E2E", "#313244", "#CBA6F7", "#89B4FA", "#CDD6F4"] },
-        { id: "tokyonight", name: "Tokyo Night",      seed: "#7AA2F7", swatches: ["#1A1B26", "#24283B", "#7AA2F7", "#BB9AF7", "#C0CAF5"] },
-        { id: "gruvbox",    name: "Gruvbox Dark",     seed: "#FABD2F", swatches: ["#282828", "#3C3836", "#FABD2F", "#FE8019", "#EBDBB2"] },
-        { id: "dracula",    name: "Dracula",          seed: "#BD93F9", swatches: ["#282A36", "#44475A", "#BD93F9", "#FF79C6", "#F8F8F2"] },
-        { id: "nord",       name: "Nord",             seed: "#88C0D0", swatches: ["#2E3440", "#3B4252", "#88C0D0", "#81A1C1", "#ECEFF4"] },
-        { id: "kanagawa",   name: "Kanagawa Wave",    seed: "#7E9CD8", swatches: ["#1F1F28", "#2A2A37", "#7E9CD8", "#957FB8", "#DCD7BA"] }
-    ]
+    // ── Palet Katalogları (ColorPalette singleton'ına delege) ────────
+    readonly property var curatedPalettes: ColorPalette.curatedPalettes
+    readonly property var gothamPalettes: ColorPalette.technicalPalettes
+    readonly property var dynamicPalettes: ColorPalette.dynamicPalettes
 }

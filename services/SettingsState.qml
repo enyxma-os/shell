@@ -31,11 +31,42 @@ Singleton {
     readonly property string defaultLanguage: _sysLocale.indexOf("tr") === 0 ? "tr" : "en"
     readonly property string defaultKbLayout: String(Quickshell.env("ENYXMA_KB_LAYOUT") || (_sysLocale.indexOf("tr") === 0 ? "tr" : "us"))
 
-    // ── Gorunum ve Bar ───────────────────────────────────────────────
+    // ── Gorunum, Stil Profili ve Bar ───────────────────────────────
+    property int schemaVersion: 2
+    property bool _needsThemeMigration: false
+    property bool _dirReady: false
+    property bool _pendingSave: false
+    property string styleProfile: "rounded"   // sharp | rounded
+    property string colorSource: "wallpaper"  // wallpaper | palette
+    property string paletteId: "auto"         // auto | amber | crimson | arkham | catppuccin | tokyonight | gruvbox | dracula | nord | kanagawa
+    property string wallpaperStage: "carousel" // console | carousel
+    signal themeMigrationNeeded()
+    signal themeApplyRequested()
+
     property string language: root.defaultLanguage // tr | en
     property bool reduceMotion: false
     property bool barVisible: true
     property int barHeightOffset: 0
+
+    function normalizeStyleProfile(id) {
+        var s = String(id || "").trim().toLowerCase()
+        if (s === "sharp" || s === "gotham") return "sharp"
+        return "rounded"
+    }
+
+    function normalizeColorSource(src) {
+        return (String(src || "").trim().toLowerCase() === "palette") ? "palette" : "wallpaper"
+    }
+
+    function normalizePaletteId(id) {
+        var s = String(id || "").trim().toLowerCase()
+        var valid = ["auto", "amber", "crimson", "arkham", "catppuccin", "tokyonight", "gruvbox", "dracula", "nord", "kanagawa"]
+        return valid.indexOf(s) >= 0 ? s : "auto"
+    }
+
+    function normalizeWallpaperStage(id) {
+        return (String(id || "").trim().toLowerCase() === "console") ? "console" : "carousel"
+    }
 
     // ── Hyprland Pencere Geometrisi ──────────────────────────────────
     property bool customHyprStyle: false
@@ -180,11 +211,7 @@ Singleton {
         var t = root.normalizeTab(tab)
         if (root.activeTab === t) return
         root.activeTab = t
-        if (root._loaded) {
-            try {
-                settingsFile.setText(JSON.stringify(snapshotPayload(), null, 2))
-            } catch (e) {}
-        }
+        root.saveQuiet()
     }
 
     // ── Yerlesik Eklenti Anahtarlari ─────────────────────────────────
@@ -218,7 +245,7 @@ Singleton {
     // ── Global Ayar Arama Dizini ─────────────────────────────────────
     readonly property var searchEntries: root.language === "en" ? [
         { tab: "profile",    title: "Profile & System Dossier",      keywords: "profile overview user host cpu gpu ram uptime palette" },
-        { tab: "appearance", title: "Theme — Dynamic / Gotham",      keywords: "theme matugen gotham brutalist appearance colors" },
+        { tab: "appearance", title: "Style Profile & Color Palette", keywords: "theme style sharp rounded palette matugen gotham dynamic brutalist appearance colors" },
         { tab: "appearance", title: "Wallpaper Gallery",             keywords: "wallpaper background gallery" },
         { tab: "appearance", title: "Hyprland Window Geometry",      keywords: "rounding gaps border blur opacity shadow animations" },
         { tab: "appearance", title: "Low Power & Reduce Motion",     keywords: "animation reduce motion low power performance vm battery" },
@@ -235,7 +262,7 @@ Singleton {
         { tab: "system",     title: "NixOS, Maintenance & Reset",    keywords: "nixos generation kernel nh switch boot rollback flake config settings.json reset kit" }
     ] : [
         { tab: "profile",    title: "Profil ve Sistem Dosyası",      keywords: "profil genel bakış kullanıcı host cpu gpu ram açık süre palet" },
-        { tab: "appearance", title: "Tema — Dinamik / Gotham",       keywords: "tema matugen gotham brutalist görünüm renk" },
+        { tab: "appearance", title: "Stil Profili ve Renk Paleti",   keywords: "tema stil keskin yuvarlatılmış palet matugen gotham dinamik brutalist görünüm renk" },
         { tab: "appearance", title: "Duvar Kağıdı Galerisi",         keywords: "wallpaper duvar kağıdı arka plan" },
         { tab: "appearance", title: "Hyprland Pencere Geometrisi",   keywords: "köşe yuvarlaklık rounding boşluk gaps kenarlık border bulanıklık blur opaklık opacity gölge shadow animasyon" },
         { tab: "appearance", title: "Düşük Güç ve Hareket Azalt",    keywords: "animasyon reduce motion düşük güç performans vm pil" },
@@ -312,6 +339,11 @@ Singleton {
     // ── Undo Yardimcilari ────────────────────────────────────────────
     function snapshotPayload() {
         return {
+            schemaVersion: 2,
+            styleProfile: root.styleProfile,
+            colorSource: root.colorSource,
+            paletteId: root.paletteId,
+            wallpaperStage: root.wallpaperStage,
             activeTab: root.activeTab,
             language: root.language,
             reduceMotion: root.reduceMotion,
@@ -385,6 +417,7 @@ Singleton {
         if (root.customHyprStyle) applyHyprStyle()
         else Quickshell.execDetached(["hyprctl", "reload"])
         applyInputSettings()
+        root.themeApplyRequested()
         save()
     }
 
@@ -413,11 +446,66 @@ Singleton {
         save()
     }
 
-    function onThemePresetChanged(presetName) {
-        var isGotham = (presetName === "gotham")
+    function setStyleProfile(profileId, skipUndo) {
+        var next = root.normalizeStyleProfile(profileId)
+        if (!skipUndo && next !== root.styleProfile) {
+            recordUndo(I18n.t("Stil profili değişti", "Style profile changed"))
+        }
+        root.styleProfile = next
         root.customHyprRounding = false
-        root.hyprRounding = isGotham ? 0 : 8
+        root.hyprRounding = (next === "sharp") ? 0 : 8
+        if (root.customHyprStyle) applyHyprStyle()
         if (root._loaded) save()
+    }
+
+    function setColorPalette(source, palId, skipUndo) {
+        var nextId = root.normalizePaletteId(palId)
+        var nextSrc = (nextId === "auto") ? "wallpaper" : root.normalizeColorSource(source)
+        if (!skipUndo && (nextSrc !== root.colorSource || nextId !== root.paletteId)) {
+            recordUndo(I18n.t("Renk paleti değişti", "Color palette changed"))
+        }
+        root.colorSource = nextSrc
+        root.paletteId = nextId
+        if (root._loaded) save()
+    }
+
+    function setWallpaperStage(stageId) {
+        var next = root.normalizeWallpaperStage(stageId)
+        if (next === root.wallpaperStage) return
+        recordUndo(I18n.t("Duvar kağıdı görünümü değişti", "Wallpaper stage changed"))
+        root.wallpaperStage = next
+        save()
+    }
+
+    function migrateLegacyTheme(legacyTheme, legacyTone, legacyPaletteId) {
+        if (!root._needsThemeMigration) return
+        var isLegacySharp = (String(legacyTheme || "").trim().toLowerCase() === "gotham")
+        if (isLegacySharp) {
+            root.styleProfile = "sharp"
+            root.colorSource = "palette"
+            var tone = String(legacyTone || "").trim().toLowerCase()
+            root.paletteId = (tone === "crimson" || tone === "arkham") ? tone : "amber"
+            root.wallpaperStage = "console"
+            if (!root.customHyprRounding) root.hyprRounding = 0
+        } else {
+            root.styleProfile = "rounded"
+            root.wallpaperStage = "carousel"
+            var normPal = root.normalizePaletteId(legacyPaletteId)
+            if (normPal !== "auto") {
+                root.colorSource = "palette"
+                root.paletteId = normPal
+            } else {
+                root.colorSource = "wallpaper"
+                root.paletteId = "auto"
+            }
+        }
+        root.schemaVersion = 2
+        root._needsThemeMigration = false
+        root.saveQuiet()
+    }
+
+    function onThemePresetChanged(presetName) {
+        root.setStyleProfile(presetName, true)
     }
 
     function escapeLuaStr(s) {
@@ -441,7 +529,7 @@ Singleton {
         if (!root.customHyprStyle) return
         var actOp = Number(root.hyprActiveOpacity).toFixed(2)
         var inactOp = Number(root.hyprInactiveOpacity).toFixed(2)
-        var effRounding = (WallpaperState.currentTheme === "gotham" && !root.customHyprRounding) ? 0 : root.hyprRounding
+        var effRounding = (root.styleProfile === "sharp" && !root.customHyprRounding) ? 0 : root.hyprRounding
         var luaExpr = "hl.config({ general = { gaps_in = " + root.hyprGapsIn
             + ", gaps_out = " + root.hyprGapsOut
             + ", border_size = " + root.hyprBorderSize
@@ -810,6 +898,10 @@ Singleton {
     function resetDefaults() {
         recordUndo(root.language === "en" ? "Reset to defaults" : "Varsayılan ayarlara dönüldü")
         language = root.defaultLanguage
+        styleProfile = "rounded"
+        colorSource = "wallpaper"
+        paletteId = "auto"
+        wallpaperStage = "carousel"
         reduceMotion = false
         barVisible = true
         barHeightOffset = 0
@@ -866,6 +958,7 @@ Singleton {
         disabledPlugins = []
         applyInputSettings()
         Quickshell.execDetached(["hyprctl", "reload"])
+        root.themeApplyRequested()
         save()
     }
 
@@ -905,7 +998,14 @@ Singleton {
         command: ["mkdir", "-p", root.configDir]
         running: true
         onExited: (code) => {
-            settingsFile.reload()
+            root._dirReady = true
+            if (root._pendingSave) {
+                root._pendingSave = false
+                root.saveQuiet()
+            }
+            if (!root._loaded) {
+                settingsFile.reload()
+            }
             bindsFile.reload()
         }
     }
@@ -917,9 +1017,11 @@ Singleton {
         blockLoading: false
         onLoaded: root.loadFromJson(settingsFile.text())
         onLoadFailed: {
-            if (!root._loaded) {
+            if (root._dirReady && !root._loaded) {
                 root._loaded = true
-                root.save()
+                root._needsThemeMigration = true
+                root.themeMigrationNeeded()
+                root.saveQuiet()
             }
         }
     }
@@ -928,9 +1030,27 @@ Singleton {
         root._loaded = true
         try {
             var s = String(raw || "").trim()
-            if (!s) { root.save(); return }
+            if (!s) {
+                root._needsThemeMigration = true
+                root.themeMigrationNeeded()
+                root.saveQuiet()
+                return
+            }
             var d = JSON.parse(s)
             if (!d || typeof d !== "object") return
+            var loadedVer = (typeof d.schemaVersion === "number") ? Math.round(d.schemaVersion) : 1
+            if (loadedVer >= 2 && typeof d.styleProfile === "string") {
+                root.schemaVersion = loadedVer
+                root.styleProfile = root.normalizeStyleProfile(d.styleProfile)
+                root.colorSource = root.normalizeColorSource(d.colorSource)
+                root.paletteId = root.normalizePaletteId(d.paletteId)
+                if (root.paletteId === "auto") root.colorSource = "wallpaper"
+                if (typeof d.wallpaperStage === "string") root.wallpaperStage = root.normalizeWallpaperStage(d.wallpaperStage)
+                root._needsThemeMigration = false
+            } else {
+                root._needsThemeMigration = true
+                root.themeMigrationNeeded()
+            }
             if (typeof d.activeTab === "string" && d.activeTab.length > 0) {
                 root.activeTab = root.normalizeTab(d.activeTab)
             }
@@ -1015,7 +1135,23 @@ Singleton {
         }
     }
 
+    function saveQuiet() {
+        if (!root._dirReady) {
+            root._pendingSave = true
+            return
+        }
+        try {
+            settingsFile.setText(JSON.stringify(snapshotPayload(), null, 2))
+        } catch (e) {
+            console.warn("SettingsState: JSON yazilamadi:", e)
+        }
+    }
+
     function save() {
+        if (!root._dirReady) {
+            root._pendingSave = true
+            return
+        }
         try {
             settingsFile.setText(JSON.stringify(snapshotPayload(), null, 2))
             if (root._loaded) {
@@ -1045,7 +1181,7 @@ Singleton {
         if (s.indexOf("clipboard") >= 0) return en ? "Clipboard history" : "Pano geçmişi"
         if (s.indexOf("\"settings\"") >= 0) return en ? "Enyxma Settings window" : "Enyxma Ayarlar penceresi"
         if (s.indexOf("\"kit\"") >= 0) return en ? "Enyxma Kit — Shortcuts, Commands, Tools" : "Enyxma Kit — Kısayollar, Komutlar, Araçlar"
-        if (s.indexOf("\"wallpaper\", \"cycle\"") >= 0) return en ? "Cycle theme — Dynamic / Gotham" : "Tema değiştir — Dinamik / Gotham"
+        if (s.indexOf("\"wallpaper\", \"cycle\"") >= 0 || s.indexOf("\"theme\", \"cycleProfile\"") >= 0) return en ? "Cycle style profile — Sharp / Rounded" : "Stil profilini değiştir — Keskin / Yuvarlatılmış"
         if (s.indexOf("\"wallpaper\", \"toggle\"") >= 0) return en ? "Wallpaper gallery" : "Duvar kağıdı galerisi"
         if (s.indexOf("screenshot_studio") >= 0) return en ? "Screenshot & annotation studio" : "Ekran alıntısı ve çizim stüdyosu"
         if (s.indexOf("screenshot_save_full") >= 0) return en ? "Save full-screen capture" : "Tam ekran görüntüsü kaydet"
@@ -1194,5 +1330,7 @@ Singleton {
         function close(): void { root.close() }
         function reset(): void { root.resetDefaults() }
         function setLanguage(code: string): void { root.setLanguage(code) }
+        function setStyleProfile(id: string): void { root.setStyleProfile(id, false); root.themeApplyRequested() }
+        function setWallpaperStage(id: string): void { root.setWallpaperStage(id) }
     }
 }

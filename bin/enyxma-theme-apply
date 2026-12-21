@@ -10,9 +10,12 @@ color_theme = "enyxma"
 theme_background = False
 EOF
 fi
+
 MODE="${1:-image}"
 TARGET="${2:-}"
-TONE="${3:-amber}"
+ARG3="${3:-}"
+ARG4="${4:-}"
+
 if [ -z "$TARGET" ]; then
   exit 1
 fi
@@ -26,6 +29,57 @@ else
   SHELL_DIR="$(cd "$(dirname "$0")/../share/enyxma-shell" 2>/dev/null && pwd || echo "$RUNTIME_DIR")"
 fi
 CFG="$SHELL_DIR/matugen.toml"
+
+normalize_profile() {
+  case "${1:-rounded}" in
+    sharp|gotham) printf '%s\n' "sharp" ;;
+    *) printf '%s\n' "rounded" ;;
+  esac
+}
+
+# Geriye dönük `preset` CLI uyumluluğunu yeni kanonik modlara çevir
+STYLE_PROFILE="rounded"
+COLOR_SOURCE="wallpaper"
+PALETTE_ID="auto"
+
+if [ "$MODE" = "preset" ]; then
+  if [ "$TARGET" = "gotham" ] || [ "$TARGET" = "sharp" ]; then
+    MODE="palette"
+    TARGET="${ARG3:-amber}"
+    STYLE_PROFILE="sharp"
+  else
+    MODE="image"
+    TARGET="${ARG3:-$SHELL_DIR/assets/wallpapers/enyxma-obsidian-monolith.jpg}"
+    STYLE_PROFILE="rounded"
+  fi
+elif [ "$MODE" = "palette" ]; then
+  STYLE_PROFILE="$(normalize_profile "${ARG3:-rounded}")"
+  COLOR_SOURCE="palette"
+  PALETTE_ID="$TARGET"
+elif [ "$MODE" = "color" ]; then
+  STYLE_PROFILE="$(normalize_profile "${ARG3:-rounded}")"
+  COLOR_SOURCE="palette"
+  PALETTE_ID="${ARG4:-custom}"
+else
+  MODE="image"
+  STYLE_PROFILE="$(normalize_profile "${ARG3:-rounded}")"
+  COLOR_SOURCE="wallpaper"
+  PALETTE_ID="auto"
+fi
+
+if [ "$STYLE_PROFILE" = "sharp" ]; then
+  LEGACY_PRESET="gotham"
+  STYLE_ROUNDING="0"
+  STYLE_GAPS_IN="4"
+  STYLE_GAPS_OUT="8"
+  STYLE_CURSOR="Bibata-Modern-Classic"
+else
+  LEGACY_PRESET="dynamic"
+  STYLE_ROUNDING="10"
+  STYLE_GAPS_IN="5"
+  STYLE_GAPS_OUT="10"
+  STYLE_CURSOR="Bibata-Modern-Ice"
+fi
 
 safe_write() {
   local target="$1"
@@ -120,7 +174,21 @@ detect_icon_theme() {
   printf '%s\n' "Adwaita"
 }
 
-CUR_THEME="Bibata-Modern-Ice"
+read_settings_bool() {
+  local key="$1"
+  local file="$HOME/.config/enyxma/settings.json"
+  if [ ! -f "$file" ]; then
+    printf '%s\n' "false"
+    return
+  fi
+  if grep -Eq "\"${key}\"[[:space:]]*:[[:space:]]*true" "$file" 2>/dev/null; then
+    printf '%s\n' "true"
+  else
+    printf '%s\n' "false"
+  fi
+}
+
+CUR_THEME="$STYLE_CURSOR"
 CUR_SIZE="24"
 ICON_THEME="$(detect_icon_theme)"
 
@@ -164,35 +232,125 @@ sync_hyprland() {
   [ -n "$c_t" ] && CUR_THEME="$c_t"
   [ -n "$c_s" ] && CUR_SIZE="$c_s"
 
+  # Kullanıcı özel Hyprland geometrisi tanımladıysa renkleri uygula ama
+  # boşluk/köşe ayarlarını ezme (SettingsState ile çakışma koruması).
+  local custom_style custom_rounding
+  custom_style="$(read_settings_bool "customHyprStyle")"
+  custom_rounding="$(read_settings_bool "customHyprRounding")"
+
   if command -v hyprctl >/dev/null 2>&1; then
+    local col_lua="col = { active_border = { colors = { \"${act_a:-rgba(7aa2f7ee)}\", \"${act_b:-rgba(bb9af7ee)}\" }, angle = 45 }, inactive_border = \"${inact:-rgba(3b4261aa)}\" }"
     local lua_sync eval_res
-    lua_sync="hl.config({ general = { gaps_in = ${gin:-5}, gaps_out = ${gout:-10}, border_size = ${bsz:-2}, col = { active_border = { colors = { \"${act_a:-rgba(7aa2f7ee)}\", \"${act_b:-rgba(bb9af7ee)}\" }, angle = 45 }, inactive_border = \"${inact:-rgba(3b4261aa)}\" } }, decoration = { rounding = ${rnd:-10} } })"
+    if [ "$custom_style" = "true" ]; then
+      if [ "$custom_rounding" = "true" ]; then
+        lua_sync="hl.config({ general = { ${col_lua} } })"
+      else
+        lua_sync="hl.config({ general = { ${col_lua} }, decoration = { rounding = ${rnd:-$STYLE_ROUNDING} } })"
+      fi
+    else
+      lua_sync="hl.config({ general = { gaps_in = ${gin:-$STYLE_GAPS_IN}, gaps_out = ${gout:-$STYLE_GAPS_OUT}, border_size = ${bsz:-2}, ${col_lua} }, decoration = { rounding = ${rnd:-$STYLE_ROUNDING} } })"
+    fi
     eval_res=$(hyprctl eval "$lua_sync" 2>/dev/null || true)
     if [ "$eval_res" != "ok" ]; then
       [ -n "$act_a" ] && [ -n "$act_b" ] && hyprctl keyword general:col.active_border "$act_a $act_b 45deg" >/dev/null 2>&1 || true
       [ -n "$inact" ] && hyprctl keyword general:col.inactive_border "$inact" >/dev/null 2>&1 || true
-      [ -n "$rnd" ] && hyprctl keyword decoration:rounding "$rnd" >/dev/null 2>&1 || true
-      [ -n "$bsz" ] && hyprctl keyword general:border_size "$bsz" >/dev/null 2>&1 || true
-      [ -n "$gin" ] && hyprctl keyword general:gaps_in "$gin" >/dev/null 2>&1 || true
-      [ -n "$gout" ] && hyprctl keyword general:gaps_out "$gout" >/dev/null 2>&1 || true
+      if [ "$custom_style" != "true" ]; then
+        [ -n "$bsz" ] && hyprctl keyword general:border_size "$bsz" >/dev/null 2>&1 || true
+        [ -n "$gin" ] && hyprctl keyword general:gaps_in "$gin" >/dev/null 2>&1 || true
+        [ -n "$gout" ] && hyprctl keyword general:gaps_out "$gout" >/dev/null 2>&1 || true
+      fi
+      if [ "$custom_rounding" != "true" ] && [ -n "$rnd" ]; then
+        hyprctl keyword decoration:rounding "$rnd" >/dev/null 2>&1 || true
+      fi
     fi
     hyprctl setcursor "$CUR_THEME" "$CUR_SIZE" >/dev/null 2>&1 || true
   fi
 }
 
-apply_gotham_preset() {
+run_matugen_atomic() {
+  local hex="$1"
+  local stage_dir
+  stage_dir="$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/enyxma-matugen.XXXXXX")"
+  local stage_cfg="$stage_dir/matugen.toml"
+
+  # Göreli input_path'leri SHELL_DIR ile mutlaklaştır; kritik dosyaları atomik
+  # mühürleme için stage_dir'e yönlendir.
+  sed \
+    -e "s|input_path = \"templates/|input_path = \"${SHELL_DIR}/templates/|g" \
+    -e "s|output_path = \"~/.config/enyxma/colors.json\"|output_path = \"${stage_dir}/colors.json\"|g" \
+    -e "s|output_path = \"~/.config/hypr/colors.lua\"|output_path = \"${stage_dir}/colors.lua\"|g" \
+    -e "s|output_path = \"~/.config/hypr/hyprlock.conf\"|output_path = \"${stage_dir}/hyprlock.conf\"|g" \
+    "$CFG" > "$stage_cfg"
+
+  if ! matugen -c "$stage_cfg" -t scheme-vibrant color hex "$hex"; then
+    echo "enyxma-theme-apply: matugen failed for $hex" >&2
+    rm -rf "$stage_dir"
+    return 1
+  fi
+
+  if [ -f "$stage_dir/colors.json" ]; then
+    sed -i \
+      -e "s|\"styleProfile\": \"[^\"]*\"|\"styleProfile\": \"${STYLE_PROFILE}\"|g" \
+      -e "s|\"colorSource\": \"[^\"]*\"|\"colorSource\": \"${COLOR_SOURCE}\"|g" \
+      -e "s|\"paletteId\": \"[^\"]*\"|\"paletteId\": \"${PALETTE_ID}\"|g" \
+      -e "s|\"preset\": \"[^\"]*\"|\"preset\": \"${LEGACY_PRESET}\"|g" \
+      "$stage_dir/colors.json"
+    safe_write "$HOME/.config/enyxma/colors.json" < "$stage_dir/colors.json"
+  fi
+
+  if [ -f "$stage_dir/colors.lua" ]; then
+    sed -i \
+      -e "s|style_profile = \"[^\"]*\"|style_profile = \"${STYLE_PROFILE}\"|g" \
+      -e "s|color_source = \"[^\"]*\"|color_source = \"${COLOR_SOURCE}\"|g" \
+      -e "s|palette_id = \"[^\"]*\"|palette_id = \"${PALETTE_ID}\"|g" \
+      -e "s|preset = \"[^\"]*\"|preset = \"${LEGACY_PRESET}\"|g" \
+      -e "s|rounding = [0-9]*|rounding = ${STYLE_ROUNDING}|g" \
+      -e "s|gaps_in = [0-9]*|gaps_in = ${STYLE_GAPS_IN}|g" \
+      -e "s|gaps_out = [0-9]*|gaps_out = ${STYLE_GAPS_OUT}|g" \
+      -e "s|cursor_theme = \"[^\"]*\"|cursor_theme = \"${STYLE_CURSOR}\"|g" \
+      "$stage_dir/colors.lua"
+    safe_write "$HOME/.config/hypr/colors.lua" < "$stage_dir/colors.lua"
+  fi
+
+  if [ -f "$stage_dir/hyprlock.conf" ]; then
+    if [ "$STYLE_PROFILE" = "sharp" ]; then
+      sed -i \
+        -e "s|rounding = 16|rounding = 0|g" \
+        -e "s|font_family = JetBrainsMono Nerd Font Bold|font_family = Orbitron|g" \
+        -e "s|font_family = JetBrainsMono Nerd Font|font_family = Orbitron|g" \
+        "$stage_dir/hyprlock.conf"
+    fi
+    safe_write "$HOME/.config/hypr/hyprlock.conf" < "$stage_dir/hyprlock.conf"
+  fi
+
+  rm -rf "$stage_dir"
+  sync_hyprland
+}
+
+apply_technical_palette() {
+  local tone="${1:-amber}"
   mkdir -p "$HOME/.cache" "$HOME/.config/enyxma" "$HOME/.config/hypr" "$HOME/.config/kitty" "$HOME/.config/foot" "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0" "$HOME/.config/btop/themes" "$HOME/.config/yazi"
 
   local g_tone="amber" g_hex="f0b429" g_cont="241e0a" g_cont_fg="fcd34d" g_date="f5c518" g_fg="07080b"
-  if [ "$TONE" = "crimson" ]; then
+  if [ "$tone" = "crimson" ]; then
     g_tone="crimson"; g_hex="dc2626"; g_cont="2b090d"; g_cont_fg="fca5a5"; g_date="fca5a5"; g_fg="f8fafc"
-  elif [ "$TONE" = "arkham" ]; then
+  elif [ "$tone" = "arkham" ]; then
     g_tone="arkham"; g_hex="5aa9e6"; g_cont="0f2233"; g_cont_fg="b9e8fd"; g_date="b9e8fd"; g_fg="07080b"
+  fi
+
+  local lock_round="16"
+  local lock_font="JetBrainsMono Nerd Font"
+  if [ "$STYLE_PROFILE" = "sharp" ]; then
+    lock_round="0"
+    lock_font="Orbitron"
   fi
 
   safe_write "$HOME/.config/enyxma/colors.json" << EOF
 {
-  "preset": "gotham",
+  "styleProfile": "${STYLE_PROFILE}",
+  "colorSource": "palette",
+  "paletteId": "${g_tone}",
+  "preset": "${LEGACY_PRESET}",
   "gothamTone": "${g_tone}",
   "primary": "#${g_hex}",
   "primaryFg": "#${g_fg}",
@@ -216,27 +374,30 @@ apply_gotham_preset() {
 }
 EOF
 
-  safe_write "$HOME/.config/hypr/colors.lua" << 'EOF'
--- Enyxma OS Gotham 2.0 Hyprland Paleti
+  safe_write "$HOME/.config/hypr/colors.lua" << EOF
+-- Enyxma OS Hyprland Paleti (${g_tone} / ${STYLE_PROFILE})
 return {
-    preset = "gotham",
-    rounding = 0,
+    style_profile = "${STYLE_PROFILE}",
+    color_source = "palette",
+    palette_id = "${g_tone}",
+    preset = "${LEGACY_PRESET}",
+    rounding = ${STYLE_ROUNDING},
     border_size = 2,
-    gaps_in = 4,
-    gaps_out = 8,
-    cursor_theme = "Bibata-Modern-Classic",
+    gaps_in = ${STYLE_GAPS_IN},
+    gaps_out = ${STYLE_GAPS_OUT},
+    cursor_theme = "${STYLE_CURSOR}",
     cursor_size = 24,
-    accent = "rgba(f0b429ee)",
-    accent_secondary = "rgba(f0b429ee)",
-    accent_solid = "#f0b429",
+    accent = "rgba(${g_hex}ee)",
+    accent_secondary = "rgba(${g_hex}ee)",
+    accent_solid = "#${g_hex}",
     surface = "rgba(0b0d12ee)",
     surface_container = "rgba(11141cee)",
     outline = "rgba(222834cc)",
 }
 EOF
 
-  safe_write "$HOME/.config/kitty/enyxma-theme.conf" << 'EOF'
-# Enyxma OS — Gotham 2.0 Kitty Yapilandirmasi
+  safe_write "$HOME/.config/kitty/enyxma-theme.conf" << EOF
+# Enyxma OS — Kitty Paleti (${g_tone})
 font_family      JetBrainsMono Nerd Font
 bold_font        auto
 italic_font      auto
@@ -253,16 +414,16 @@ cursor_blink_interval 0.5
 
 background            #07080b
 foreground            #e2e8f0
-selection_background  #241e0a
-selection_foreground  #fcd34d
-url_color             #f0b429
-cursor                #f0b429
+selection_background  #${g_cont}
+selection_foreground  #${g_cont_fg}
+url_color             #${g_hex}
+cursor                #${g_hex}
 cursor_text_color     #07080b
 
-active_border_color   #f0b429
+active_border_color   #${g_hex}
 inactive_border_color #222834
-active_tab_background   #f0b429
-active_tab_foreground   #07080b
+active_tab_background   #${g_hex}
+active_tab_foreground   #${g_fg}
 inactive_tab_background #11141c
 inactive_tab_foreground #94a3b8
 
@@ -270,22 +431,22 @@ color0  #050608
 color8  #333c4d
 color1  #e11d48
 color9  #e11d48
-color2  #f0b429
-color10 #f0b429
+color2  #${g_hex}
+color10 #${g_hex}
 color3  #94a3b8
 color11 #94a3b8
 color4  #64748b
 color12 #64748b
 color5  #cbd5e1
 color13 #94a3b8
-color6  #fcd34d
-color14 #f0b429
+color6  #${g_cont_fg}
+color14 #${g_hex}
 color7  #94a3b8
 color15 #e2e8f0
 EOF
 
-  safe_write "$HOME/.config/foot/foot.ini" << 'EOF'
-# Enyxma OS — Gotham 2.0 Foot Yapilandirmasi
+  safe_write "$HOME/.config/foot/foot.ini" << EOF
+# Enyxma OS — Foot Paleti (${g_tone})
 [main]
 font=JetBrainsMono Nerd Font:size=11
 pad=12x12
@@ -302,45 +463,39 @@ lines=10000
 alpha=0.92
 background=07080b
 foreground=e2e8f0
-cursor=07080b f0b429
-selection-foreground=fcd34d
-selection-background=241e0a
+cursor=07080b ${g_hex}
+selection-foreground=${g_cont_fg}
+selection-background=${g_cont}
 
 regular0=050608
 regular1=e11d48
-regular2=f0b429
+regular2=${g_hex}
 regular3=94a3b8
 regular4=64748b
 regular5=cbd5e1
-regular6=fcd34d
+regular6=${g_cont_fg}
 regular7=94a3b8
 
 bright0=333c4d
 bright1=e11d48
-bright2=f0b429
+bright2=${g_hex}
 bright3=94a3b8
 bright4=64748b
 bright5=94a3b8
-bright6=f0b429
+bright6=${g_hex}
 bright7=e2e8f0
 EOF
 
-  if systemd-detect-virt -q 2>/dev/null; then
-  if [ -f "$HOME/.config/hypr/hyprlock.conf" ] && [ -w "$HOME/.config/hypr/hyprlock.conf" ]; then
-    sed -i '/^[[:space:]]*path[[:space:]]*=[[:space:]]*screenshot[[:space:]]*$/d' "$HOME/.config/hypr/hyprlock.conf" 2>/dev/null || true
-  fi
-fi
-
-for gtk_dir in "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"; do
-    safe_write "$gtk_dir/gtk.css" << 'EOF'
-/* Enyxma OS — Gotham 2.0 GTK 3 ve GTK 4 Renkleri */
-@define-color accent_color #f0b429;
-@define-color accent_bg_color #f0b429;
-@define-color accent_fg_color #07080b;
+  for gtk_dir in "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"; do
+    safe_write "$gtk_dir/gtk.css" << EOF
+/* Enyxma OS — GTK 3 ve GTK 4 Renkleri (${g_tone}) */
+@define-color accent_color #${g_hex};
+@define-color accent_bg_color #${g_hex};
+@define-color accent_fg_color #${g_fg};
 @define-color destructive_color #e11d48;
 @define-color destructive_bg_color #4c0519;
 @define-color destructive_fg_color #fda4af;
-@define-color success_color #f0b429;
+@define-color success_color #${g_hex};
 @define-color warning_color #94a3b8;
 @define-color error_color #e11d48;
 @define-color window_bg_color #07080b;
@@ -361,8 +516,8 @@ for gtk_dir in "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"; do
 EOF
   done
 
-  safe_write "$HOME/.config/hypr/hyprlock.conf" << 'EOF'
-# Enyxma OS — Gotham 2.0 Hyprlock Yapilandirmasi
+  safe_write "$HOME/.config/hypr/hyprlock.conf" << EOF
+# Enyxma OS — Hyprlock Yapilandirmasi (${g_tone} / ${STYLE_PROFILE})
 general {
     hide_cursor = true
 }
@@ -384,21 +539,21 @@ input-field {
     monitor =
     size = 280, 56
     outline_thickness = 2
-    rounding = 0
+    rounding = ${lock_round}
     dots_size = 0.25
     dots_spacing = 0.2
     dots_center = true
-    outer_color = rgba(f0b429cc) rgba(f0b429cc) 45deg
+    outer_color = rgba(${g_hex}cc) rgba(${g_hex}cc) 45deg
     inner_color = rgba(0b0d12d9)
     font_color = rgba(e2e8f0ff)
     fade_on_empty = false
-    font_family = Orbitron
+    font_family = ${lock_font}
     placeholder_text = <i><span foreground="##94a3b8">Parola...</span></i>
     hide_input = false
-    check_color = rgba(f0b429ff)
+    check_color = rgba(${g_hex}ff)
     fail_color = rgba(e11d48ff)
-    fail_text = <i>$FAIL <b>($ATTEMPTS)</b></i>
-    capslock_color = rgba(f0b429ff)
+    fail_text = <i>\$FAIL <b>(\$ATTEMPTS)</b></i>
+    capslock_color = rgba(${g_hex}ff)
     position = 0, -80
     halign = center
     valign = center
@@ -406,10 +561,10 @@ input-field {
 
 label {
     monitor =
-    text = cmd[update:1000] echo "$(date +"%H:%M")"
+    text = cmd[update:1000] echo "\$(date +"%H:%M")"
     color = rgba(e2e8f0ff)
     font_size = 84
-    font_family = Orbitron
+    font_family = ${lock_font}
     position = 0, 120
     halign = center
     valign = center
@@ -417,10 +572,10 @@ label {
 
 label {
     monitor =
-    text = cmd[update:60000] echo "$(date +"%d %B %Y, %A")"
-    color = rgba(f5c518ff)
+    text = cmd[update:60000] echo "\$(date +"%d %B %Y, %A")"
+    color = rgba(${g_date}ff)
     font_size = 18
-    font_family = Orbitron
+    font_family = ${lock_font}
     position = 0, 35
     halign = center
     valign = center
@@ -428,7 +583,7 @@ label {
 
 label {
     monitor =
-    text =   $USER
+    text =   \$USER
     color = rgba(94a3b8ff)
     font_size = 15
     font_family = JetBrainsMono Nerd Font
@@ -438,13 +593,13 @@ label {
 }
 EOF
 
-  safe_write "$HOME/.config/starship.toml" << 'EOF'
-# Enyxma OS — Gotham 2.0 Starship Yapilandirmasi
+  safe_write "$HOME/.config/starship.toml" << EOF
+# Enyxma OS — Starship Yapilandirmasi (${g_tone})
 add_newline = false
-format = "$username$hostname$directory$git_branch$git_status$cmd_duration$line_break$character"
+format = "\$username\$hostname\$directory\$git_branch\$git_status\$cmd_duration\$line_break\$character"
 
 [directory]
-style = "bold #f0b429"
+style = "bold #${g_hex}"
 truncation_length = 3
 truncate_to_repo = true
 
@@ -460,18 +615,18 @@ min_time = 2000
 style = "bold #64748b"
 
 [character]
-success_symbol = "[❯](#f0b429 bold)"
+success_symbol = "[❯](#${g_hex} bold)"
 error_symbol = "[❯](#e11d48 bold)"
 EOF
 
-  safe_write "$HOME/.config/btop/themes/enyxma.theme" << 'EOF'
-# Enyxma OS — Gotham 2.0 btop Temasi
+  safe_write "$HOME/.config/btop/themes/enyxma.theme" << EOF
+# Enyxma OS — btop Temasi (${g_tone})
 theme[main_bg]=""
 theme[main_fg]="#e2e8f0"
 theme[title]="#e2e8f0"
-theme[hi_fg]="#f0b429"
-theme[selected_bg]="#241e0a"
-theme[selected_fg]="#fcd34d"
+theme[hi_fg]="#${g_hex}"
+theme[selected_bg]="#${g_cont}"
+theme[selected_fg]="#${g_cont_fg}"
 theme[inactive_fg]="#333c4d"
 theme[graph_text]="#94a3b8"
 theme[meter_bg]="#171b26"
@@ -482,23 +637,23 @@ theme[net_box]="#222834"
 theme[proc_box]="#222834"
 theme[div_line]="#222834"
 
-theme[temp_start]="#f0b429"
+theme[temp_start]="#${g_hex}"
 theme[temp_mid]="#94a3b8"
 theme[temp_end]="#e11d48"
 
-theme[cpu_start]="#f0b429"
+theme[cpu_start]="#${g_hex}"
 theme[cpu_mid]="#94a3b8"
 theme[cpu_end]="#e11d48"
 
-theme[free_start]="#f0b429"
+theme[free_start]="#${g_hex}"
 theme[free_mid]="#64748b"
 theme[free_end]="#94a3b8"
 
 theme[cached_start]="#64748b"
-theme[cached_mid]="#f0b429"
+theme[cached_mid]="#${g_hex}"
 theme[cached_end]="#94a3b8"
 
-theme[available_start]="#f0b429"
+theme[available_start]="#${g_hex}"
 theme[available_mid]="#64748b"
 theme[available_end]="#94a3b8"
 
@@ -506,7 +661,7 @@ theme[used_start]="#64748b"
 theme[used_mid]="#94a3b8"
 theme[used_end]="#e11d48"
 
-theme[download_start]="#f0b429"
+theme[download_start]="#${g_hex}"
 theme[download_mid]="#64748b"
 theme[download_end]="#94a3b8"
 
@@ -514,57 +669,43 @@ theme[upload_start]="#94a3b8"
 theme[upload_mid]="#64748b"
 theme[upload_end]="#e11d48"
 
-theme[process_start]="#f0b429"
+theme[process_start]="#${g_hex}"
 theme[process_mid]="#94a3b8"
 theme[process_end]="#e11d48"
 EOF
 
-  safe_write "$HOME/.config/yazi/theme.toml" << 'EOF'
-# Enyxma OS — Gotham 2.0 Yazi Temasi
+  safe_write "$HOME/.config/yazi/theme.toml" << EOF
+# Enyxma OS — Yazi Temasi (${g_tone})
 [mgr]
-cwd = { fg = "#f0b429", bold = true }
-hovered = { fg = "#fcd34d", bg = "#241e0a", bold = true }
+cwd = { fg = "#${g_hex}", bold = true }
+hovered = { fg = "#${g_cont_fg}", bg = "#${g_cont}", bold = true }
 preview_hovered = { underline = true }
-find_keyword = { fg = "#f0b429", bold = true, underline = true }
+find_keyword = { fg = "#${g_hex}", bold = true, underline = true }
 find_position = { fg = "#94a3b8", bold = true }
-marker_copied = { fg = "#f0b429", bg = "#f0b429" }
+marker_copied = { fg = "#${g_hex}", bg = "#${g_hex}" }
 marker_cut = { fg = "#e11d48", bg = "#e11d48" }
 marker_marked = { fg = "#94a3b8", bg = "#94a3b8" }
 marker_selected = { fg = "#64748b", bg = "#64748b" }
 border_style = { fg = "#222834" }
 
 [tabs]
-active = { fg = "#07080b", bg = "#f0b429", bold = true }
+active = { fg = "#${g_fg}", bg = "#${g_hex}", bold = true }
 inactive = { fg = "#94a3b8", bg = "#11141c" }
 EOF
 
-  if [ "$g_tone" = "crimson" ] || [ "$g_tone" = "arkham" ]; then
-    for f in \
-      "$HOME/.config/hypr/colors.lua" \
-      "$HOME/.config/kitty/enyxma-theme.conf" \
-      "$HOME/.config/foot/foot.ini" \
-      "$HOME/.config/gtk-3.0/gtk.css" \
-      "$HOME/.config/gtk-4.0/gtk.css" \
-      "$HOME/.config/hypr/hyprlock.conf" \
-      "$HOME/.config/starship.toml" \
-      "$HOME/.config/btop/themes/enyxma.theme" \
-      "$HOME/.config/yazi/theme.toml"; do
-      if [ -f "$f" ] && [ ! -L "$f" ] && [ -w "$f" ]; then
-        sed -i \
-          -e "s/f0b429/${g_hex}/g" \
-          -e "s/241e0a/${g_cont}/g" \
-          -e "s/fcd34d/${g_cont_fg}/g" \
-          -e "s/f5c518/${g_date}/g" \
-          "$f" 2>/dev/null || true
-      fi
-    done
-    if [ "$g_tone" = "crimson" ]; then
-      sed -i -e "s/accent_fg_color #07080b/accent_fg_color #${g_fg}/g" "$HOME/.config/gtk-3.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css" 2>/dev/null || true
-      sed -i -e "s/active_tab_foreground   #07080b/active_tab_foreground   #${g_fg}/g" "$HOME/.config/kitty/enyxma-theme.conf" 2>/dev/null || true
-      sed -i -e "s/fg = \"#07080b\", bg = \"#${g_hex}\"/fg = \"#${g_fg}\", bg = \"#${g_hex}\"/g" "$HOME/.config/yazi/theme.toml" 2>/dev/null || true
-    fi
-  fi
   sync_hyprland
+}
+
+palette_seed_hex() {
+  case "${1:-}" in
+    catppuccin) printf '%s\n' "#CBA6F7" ;;
+    tokyonight) printf '%s\n' "#7AA2F7" ;;
+    gruvbox)    printf '%s\n' "#FABD2F" ;;
+    dracula)    printf '%s\n' "#BD93F9" ;;
+    nord)       printf '%s\n' "#88C0D0" ;;
+    kanagawa)   printf '%s\n' "#7E9CD8" ;;
+    *)          printf '%s\n' "" ;;
+  esac
 }
 
 RUNTIME_HYPR="$XDG_RUNTIME_DIR/hypr"
@@ -580,19 +721,25 @@ if [ -d "$RUNTIME_HYPR" ]; then
 fi
 
 cd "$SHELL_DIR"
-if [ "$MODE" = "preset" ] && [ "$TARGET" = "gotham" ]; then
-  apply_gotham_preset
+if [ "$MODE" = "palette" ]; then
+  case "$TARGET" in
+    amber|crimson|arkham)
+      apply_technical_palette "$TARGET"
+      ;;
+    *)
+      SEED_HEX="$(palette_seed_hex "$TARGET")"
+      if [ -n "$SEED_HEX" ]; then
+        run_matugen_atomic "$SEED_HEX" || true
+      else
+        apply_technical_palette "amber"
+      fi
+      ;;
+  esac
 elif [ "$MODE" = "image" ]; then
   HEX=$(extract_vibrant_hex "$TARGET")
-  if ! matugen -c "$CFG" -t scheme-vibrant color hex "$HEX"; then
-    echo "enyxma-theme-apply: matugen failed for $TARGET" >&2
-  fi
-  sync_hyprland
+  run_matugen_atomic "$HEX" || true
 else
-  if ! matugen -c "$CFG" -t scheme-vibrant color hex "$TARGET"; then
-    echo "enyxma-theme-apply: matugen failed for $TARGET" >&2
-  fi
-  sync_hyprland
+  run_matugen_atomic "$TARGET" || true
 fi
 
 if systemd-detect-virt -q 2>/dev/null; then

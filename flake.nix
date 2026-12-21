@@ -74,31 +74,45 @@
               echo "$SRC" > "$RUNTIME/.store-source"
               date -u +%FT%TZ > "$RUNTIME/.stamp"
               WP_PATH=""
-              ACTIVE_THEME="dynamic"
-              ACTIVE_TONE="amber"
+              ACTIVE_PROFILE="rounded"
+              ACTIVE_SOURCE="wallpaper"
+              ACTIVE_PALETTE="auto"
+              SETTINGS_FILE="$HOME/.config/enyxma/settings.json"
               STATE_FILE=$(find "''${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/by-shell" -maxdepth 2 -name wallpaper.json -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -n 1 | cut -d' ' -f2- || true)
               if [ -n "$STATE_FILE" ] && [ -f "$STATE_FILE" ]; then
-                THEME_CAND=$(sed -n 's/.*"\(currentTheme\|theme\)"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\2/p' "$STATE_FILE" | head -n 1 || true)
-                if [ "$THEME_CAND" = "gotham" ]; then
-                  ACTIVE_THEME="gotham"
-                fi
-                TONE_CAND=$(sed -n 's/.*"gothamTone"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$STATE_FILE" | head -n 1 || true)
-                if [ "$TONE_CAND" = "crimson" ] || [ "$TONE_CAND" = "arkham" ] || [ "$TONE_CAND" = "amber" ]; then
-                  ACTIVE_TONE="$TONE_CAND"
-                fi
                 CANDIDATE=$(sed -n 's/.*"wallpaper"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$STATE_FILE" | head -n 1 | sed 's|^file://||' || true)
                 if [ -n "$CANDIDATE" ] && [ -f "$CANDIDATE" ]; then
                   WP_PATH="$CANDIDATE"
                 fi
               fi
-              if [ "$ACTIVE_THEME" = "gotham" ]; then
-                "$RUNTIME/enyxma-theme-apply" preset gotham "$ACTIVE_TONE" >/dev/null 2>&1 || true
+              if [ -f "$SETTINGS_FILE" ] && grep -Eq '"styleProfile"[[:space:]]*:' "$SETTINGS_FILE" 2>/dev/null; then
+                PROF_CAND=$(sed -n 's/.*"styleProfile"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$SETTINGS_FILE" | head -n 1 || true)
+                [ "$PROF_CAND" = "sharp" ] && ACTIVE_PROFILE="sharp"
+                SRC_CAND=$(sed -n 's/.*"colorSource"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$SETTINGS_FILE" | head -n 1 || true)
+                [ "$SRC_CAND" = "palette" ] && ACTIVE_SOURCE="palette"
+                PAL_CAND=$(sed -n 's/.*"paletteId"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$SETTINGS_FILE" | head -n 1 || true)
+                [ -n "$PAL_CAND" ] && ACTIVE_PALETTE="$PAL_CAND"
+              elif [ -n "$STATE_FILE" ] && [ -f "$STATE_FILE" ]; then
+                THEME_CAND=$(sed -n 's/.*"\(currentTheme\|theme\)"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\2/p' "$STATE_FILE" | head -n 1 || true)
+                if [ "$THEME_CAND" = "gotham" ]; then
+                  ACTIVE_PROFILE="sharp"
+                  ACTIVE_SOURCE="palette"
+                  TONE_CAND=$(sed -n 's/.*"gothamTone"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$STATE_FILE" | head -n 1 || true)
+                  if [ "$TONE_CAND" = "crimson" ] || [ "$TONE_CAND" = "arkham" ] || [ "$TONE_CAND" = "amber" ]; then
+                    ACTIVE_PALETTE="$TONE_CAND"
+                  else
+                    ACTIVE_PALETTE="amber"
+                  fi
+                fi
+              fi
+              if [ "$ACTIVE_SOURCE" = "palette" ] && [ "$ACTIVE_PALETTE" != "auto" ]; then
+                "$RUNTIME/enyxma-theme-apply" palette "$ACTIVE_PALETTE" "$ACTIVE_PROFILE" >/dev/null 2>&1 || true
               else
                 if [ -z "$WP_PATH" ]; then
                   WP_PATH="$RUNTIME/assets/wallpapers/enyxma-obsidian-monolith.jpg"
                 fi
                 if [ -f "$WP_PATH" ]; then
-                  "$RUNTIME/enyxma-theme-apply" image "$WP_PATH" >/dev/null 2>&1 || true
+                  "$RUNTIME/enyxma-theme-apply" image "$WP_PATH" "$ACTIVE_PROFILE" >/dev/null 2>&1 || true
                 fi
               fi
             fi
