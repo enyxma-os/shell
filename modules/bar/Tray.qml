@@ -55,7 +55,9 @@ Item {
 
         RowLayout {
             id: trayRow
-            anchors.centerIn: parent
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
             spacing: Theme.isGotham ? 2 : 6
 
             Repeater {
