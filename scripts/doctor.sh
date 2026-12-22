@@ -62,7 +62,7 @@ printf '\n%s\n' "$(t "Zorunlu:" "Required:")"
 check_req quickshell "Qt 6 / QML kabuk motoru"       "Qt 6 / QML shell runtime"      "kabuk başlamaz"                        "shell will not start"
 check_req hyprctl    "Hyprland IPC"                  "Hyprland IPC"                  "çalışma alanları ve ekran kontrolü çalışmaz" "workspaces and display controls fail"
 check_req wl-copy    "Wayland pano"                  "Wayland clipboard"             "kopyalama düğmeleri çalışmaz"          "copy buttons fail"
-check_req matugen    "Duvar kağıdı renk çıkarımı"    "Wallpaper color extraction"    "dinamik tema güncellenmez"             "dynamic theme stays static"
+check_req matugen    "Duvar kağıdı renk çıkarımı"    "Wallpaper color extraction"    "duvar kağıdı paleti varsayılana düşer" "wallpaper palette falls back to defaults"
 
 printf '\n%s\n' "$(t "İsteğe bağlı:" "Optional:")"
 check_opt wpctl         "PipeWire ses mikseri"       "PipeWire audio mixer"          "ses paneli boş kalır"                  "audio panel stays empty"
@@ -80,7 +80,7 @@ check_opt enyxma-record "Enyxma Record eklentisi"    "Enyxma Record companion"  
 printf '\n%s\n' "$(t "Yazı Tipleri ve Oturum:" "Fonts & Session:")"
 check_font "JetBrainsMono" "Nerd Font simgeleri" "Nerd Font glyphs"
 check_font "Inter"         "Arayüz yazı tipi"    "UI sans-serif font"
-check_font "Orbitron"      "Gotham başlıkları"   "Gotham display headers"
+check_font "Orbitron"      "Solid profil başlıkları" "Solid profile display headers"
 
 if [[ -n "${WAYLAND_DISPLAY:-}" && -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
   ok "session" "$(t "Wayland + Hyprland aktif: ${WAYLAND_DISPLAY}" "Wayland + Hyprland active: ${WAYLAND_DISPLAY}")"

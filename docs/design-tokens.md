@@ -1,96 +1,59 @@
-# ENYXMA DESIGN TOKENS & THEME SCHEMA
+# Enyxma Design Tokens & Theme Schema
 
-Görsel bileşenlerde çelişkiyi ve "çocuk işi" düz görünümleri önlemek için tüm stil, renk, geometri ve animasyon kuralları `services/Theme.qml` (Singleton) üzerinden aşağıdaki standartlarla sunulur.
+Enyxma Shell decouples **surface geometry** from **color palettes** across three QML singletons under `services/`, exposed through a unified semantic facade (`Theme.qml`).
 
-## 1. Renk ve Yüzey Hiyerarşisi
-- **İstisna:** `color: "transparent"` yalnızca kök `PanelWindow` veya görünmez tıklama alanı (`MouseArea`) kapsayıcılarında doğrudan yazılabilir. Bunun dışında `modules/` ve `widgets/` içinde literal renk (`#...`, `"red"`, `"black"`) kullanmak kesinlikle yasaktır.
-- **Zeminler (Surfaces):**
-  - `Theme.bgGlass`: `Qt.rgba(0.07, 0.07, 0.10, 0.80)` (Hyprland `blur` ile birleşen ana panel rengi)
-  - `Theme.surface1`: `Qt.rgba(1, 1, 1, 0.05)` (İç kapsül, kart ve modül zemini)
-  - `Theme.surfaceHover`: `Qt.rgba(1, 1, 1, 0.10)` (Üzerine gelindiğinde / hover durumu)
-  - `Theme.surfaceActive`: `Qt.rgba(1, 1, 1, 0.16)` (Tıklanma veya aktif seçili olma durumu)
-- **Kenarlıklar (Borders):**
-  - `Theme.borderSubtle`: `Qt.rgba(1, 1, 1, 0.08)` (Tüm ana panellerde ve kapsüllerde `border.width: 1` ile kullanılır)
-  - `Theme.borderFocus`: `Qt.rgba(0.22, 0.74, 0.97, 0.45)` (Klavye odağı olan input/AI kutuları için)
-- **Metin ve Vurgu (Typography & Accent):**
-  - `Theme.textPrimary`: `"#F2F4F8"` (Ana metin ve aktif ikonlar)
-  - `Theme.textSecondary`: `"#94A3B8"` (İkincil bilgi metinleri)
-  - `Theme.textMuted`: `"#475569"` (Pasif/devre dışı öğeler)
-  - `Theme.accent`: `"#38BDF8"` (Enyxma ana vurgu rengi - aktif workspace, AI göstergesi vb.)
-  - `Theme.danger`: `"#F43F5E"` (Kritik uyarı, sessize alma veya hata durumu)
+## 1. Architecture Overview
 
-## 2. Geometri, Boşluk ve Yuvarlaklık (Spacing & Radius)
-- `Theme.radiusPanel`: `14` (Dış paneller, bildirim kartları ve AI yan çekmecesi)
-- `Theme.radiusWidget`: `10` (İç kartlar, kod blokları ve açılır menü öğeleri)
-- **Hap / Kapsül Kuralı (Pill Radius):** Bar içindeki kapsüllerde sabit sayı yerine bileşenin kendi `height / 2` değerini kullan.
-- `Theme.borderWidth`: `1`
-- `Theme.spacingXS`: `4`
-- `Theme.spacingSmall`: `8`
-- `Theme.spacingMedium`: `12`
-- `Theme.spacingLarge`: `18`
+| Singleton | Responsibility | Source of Truth |
+| :--- | :--- | :--- |
+| `services/StyleTokens.qml` | Surface profile (`solid` / `glass`), radii, bar dimensions, spacing, typography, motion, structural chrome flags | `SettingsState.styleProfile`, `SettingsState.reduceMotion`, `SettingsState.barHeightOffset` |
+| `services/ColorPalette.qml` | Semantic color roles (`primary`, `surface`, `outline`, `danger`, etc.), 10 curated palettes, live Matugen file watcher, high-contrast neutral obsidian layers for `solid` | `~/.config/enyxma/colors.json`, `SettingsState.colorSource`, `SettingsState.paletteId` |
+| `services/Theme.qml` | Unified semantic facade combining `StyleTokens` and `ColorPalette` for all panels, widgets, and bar components | `StyleTokens` + `ColorPalette` |
 
-## 3. Tipografi
-- `Theme.fontFamily`: `"Inter"` (Arayüz ve AI sohbet metinleri)
-- `Theme.fontMono`: `"JetBrainsMono Nerd Font"` (Saat, sistem metrikleri, kod blokları ve NerdFont ikonları)
-- `Theme.fontSizeSmall`: `11`
-- `Theme.fontSizeNormal`: `13`
-- `Theme.fontSizeLarge`: `16`
+### Surface Profiles (`StyleTokens.profileId`)
 
-## 4. Tekil Animasyon Standardı (`Easing.OutQuint`)
-Farklı animasyon eğrilerinin yarattığı görsel tutarsızlığı önlemek için tüm boyut, opaklık ve konum geçişlerinde yalnızca **`Easing.OutQuint`** kullanılır:
-- `Theme.reduceMotion`: `false` (True olduğunda tüm `Behavior` blokları devre dışı kalır)
-- `Theme.animFast`: `150` (ms - Renk, opaklık ve hover geçişleri)
-- `Theme.animNormal`: `240` (ms - Workspace kapsül genişlemesi ve küçük boyut değişimleri)
-- `Theme.animSlow`: `350` (ms - AI Sidebar ve OSD açılış/kapanış kaymaları)
+- **`solid`**: Matte high-contrast obsidian surfaces (`ColorPalette.solid*`), `0 px` sharp corners, docked full-width top bar, `1 px` top/left accent bars, `Orbitron` display headers, segmented OSD, and uppercase labels.
+- **`glass`**: Translucent surfaces derived from active palette / wallpaper colors, soft rounded corners (`radiusPanel: 14`, `radiusCard: 10`, `radiusButton: 8`), floating top bar, `Inter` typography, and smooth capsule bars.
 
-## 5. Referans `services/Theme.qml` Şablonu
-Ajan `services/Theme.qml` dosyasını oluştururken aşağıdaki yapıyı birebir temel almalıdır:
+### Color Sources (`ColorPalette.colorSource`)
 
-```qml
-pragma Singleton
-import Quickshell
-import QtQuick
+- **`wallpaper`**: Live Matugen extraction from the active wallpaper into `~/.config/enyxma/colors.json` and external app templates (Hyprland, GTK, Kitty, Foot, Starship, btop, Yazi, `hyprlock`).
+- **`palette`**: Curated palette selection from `ColorPalette.curatedPalettes` (`auto`, `amber`, `crimson`, `arkham`, `catppuccin`, `tokyonight`, `gruvbox`, `dracula`, `nord`, `kanagawa`), usable with either `solid` or `glass`.
 
-Singleton {
-    id: root
+## 2. Hygiene & Leak Rules
 
-    // Motion Control
-    readonly property bool reduceMotion: false
-    readonly property int animFast: 150
-    readonly property int animNormal: 240
-    readonly property int animSlow: 350
+- Literal hex colors (`"#..."`) and hardcoded user paths (`/home/...`, `/run/user/...`) are forbidden in `modules/` and `widgets/` (enforced by `just check-leaks`).
+- Allowed exceptions: `services/Theme.qml`, `services/ColorPalette.qml`, `services/GeneratedColors.qml`, and `modules/screenshot/**`.
+- `color: "transparent"` is allowed only on root `PanelWindow` or click-catcher containers.
+- Avoid creating per-profile duplicate panel files. Every panel renders from a single QML file driven by `Theme.*` and `StyleTokens.*`.
 
-    // Surfaces
-    readonly property color bgGlass: Qt.rgba(0.07, 0.07, 0.10, 0.80)
-    readonly property color surface1: Qt.rgba(1, 1, 1, 0.05)
-    readonly property color surfaceHover: Qt.rgba(1, 1, 1, 0.10)
-    readonly property color surfaceActive: Qt.rgba(1, 1, 1, 0.16)
+## 3. Core Semantic Tokens (`Theme.*`)
 
-    // Borders
-    readonly property int borderWidth: 1
-    readonly property color borderSubtle: Qt.rgba(1, 1, 1, 0.08)
-    readonly property color borderFocus: Qt.rgba(0.22, 0.74, 0.97, 0.45)
+### Surfaces & Borders
+- `Theme.bgGlass`: Primary top bar and overlay surface
+- `Theme.bgPanel`: Elevated popup card background
+- `Theme.bgDark`: Deepest backdrop surface
+- `Theme.surface1` / `Theme.surface2`: Inner cards, chips, and inputs
+- `Theme.surfaceHover` / `Theme.surfaceActive`: Interactive pointer states
+- `Theme.borderSubtle` / `Theme.panelBorder` / `Theme.borderFocus`: Calm `1 px` hairlines and focus rings
 
-    // Text & Accents
-    readonly property color textPrimary: "#F2F4F8"
-    readonly property color textSecondary: "#94A3B8"
-    readonly property color textMuted: "#475569"
-    readonly property color accent: "#38BDF8"
-    readonly property color danger: "#F43F5E"
+### Typography & Accents
+- `Theme.textPrimary` / `Theme.textSecondary` / `Theme.textMuted`
+- `Theme.accent` / `Theme.accentOn` / `Theme.secondary` / `Theme.success` / `Theme.danger`
+- `Theme.fontFamily` (`Inter`), `Theme.fontDisplay` (`Orbitron` in Solid, `Inter` in Glass), `Theme.fontMono` (`JetBrainsMono Nerd Font`), `Theme.fontPanelBody`
+- `Theme.fontSizeXS` (`9`), `Theme.fontSizeSmall` (`11`), `Theme.fontSizeNormal` (`13`), `Theme.fontSizeLarge` (`16`)
 
-    // Geometry & Spacing
-    readonly property int radiusPanel: 14
-    readonly property int radiusWidget: 10
-    readonly property int spacingXS: 4
-    readonly property int spacingSmall: 8
-    readonly property int spacingMedium: 12
-    readonly property int spacingLarge: 18
+### Geometry & Motion
+- `Theme.radiusPanel`, `Theme.radiusCard`, `Theme.radiusWidget`, `Theme.radiusButton`, `Theme.radiusSmall`, `Theme.radiusPill`
+- `Theme.spacingXS` (`4`), `Theme.spacingSmall` (`8`), `Theme.spacingMedium` (`12`), `Theme.spacingLarge` (`18`)
+- `Theme.animFast` (`150 ms`), `Theme.animNormal` (`240 ms`), `Theme.animSlow` (`350 ms`) — always wrap with `Theme.duration(...)` so `reduceMotion` resolves to `0 ms`.
+- Standard easing curve: `Easing.OutQuint`.
 
-    // Typography
-    readonly property string fontFamily: "Inter"
-    readonly property string fontMono: "JetBrainsMono Nerd Font"
-    readonly property int fontSizeSmall: 11
-    readonly property int fontSizeNormal: 13
-    readonly property int fontSizeLarge: 16
-}
-```
+## 4. Shared Popup Kit (`widgets/`)
+
+All top-bar popover panels share a single set of primitives:
+
+- `EnyxmaOverlayWindow`: Shared Hyprland Wayland overlay host (`contentComponent`, scrim backdrop, `Escape` dismissal, focus grab, top-right or custom anchoring).
+- `EnyxmaPopupCard`: Profile-aware card shell with `Theme.bgPanel`, `Theme.panelBorder`, `Theme.radiusPanel`, and optional `StyleTokens.hasTopAccentBar`.
+- `EnyxmaPanelHeader`: Standardized panel title, icon, subtitle, optional action slot, and close button (`Theme.closeGlyph`).
+- `EnyxmaSlider`: Unified slider track and profile-aware thumb (`StyleTokens.sliderThumbWidth` / `sliderThumbRadius`).

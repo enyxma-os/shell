@@ -343,6 +343,8 @@
           nativeBuildInputs = [ pkgs.bash ];
         } ''
           bash -n ${./bin/enyxma-theme-apply}
+          bash -n ${./bin/enyxma-lock}
+          bash -n ${./scripts/doctor.sh}
           grep -q 'foreground="##' ${./bin/enyxma-theme-apply}
           grep -q 'foreground="##' ${./templates/hyprlock.conf.in}
           grep -q 'enyxma-theme.conf' ${./matugen.toml}

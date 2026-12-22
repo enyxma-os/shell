@@ -2,7 +2,7 @@
 
 > **Language:** **English** | [Türkçe](./README.tr.md)
 
-Dual-theme desktop shell for Hyprland written in Quickshell and Qt 6 QML.
+Adaptive Solid & Glass desktop shell for Hyprland written in Quickshell and Qt 6 QML.
 
 ## Install
 
@@ -43,8 +43,8 @@ git clone https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma && \
 
 ## Features
 
-- **Dual Themes:** Gotham 2.0 with Amber, Crimson Noir, and Arkham palettes; Dynamic Matugen with live wallpaper color sync across Hyprland, GTK, Kitty, Foot, Starship, btop, Yazi, and `hyprlock`.
-- **Settings — `SUPER + I`:** 7 tabs covering Overview, Appearance, Top Bar, Display, Keyboard & Mouse, NixOS & Maintenance, and System. Persists to `~/.config/enyxma/settings.json` and applies Hyprland changes live via `hyprctl eval`.
+- **Adaptive Theme Engine:** Independent **Solid** (matte obsidian, `0 px` corners, docked bar) and **Glass** (translucent surfaces, soft corners, floating bar) surface profiles paired with 10 curated palettes or live Matugen wallpaper color sync across Hyprland, GTK, Kitty, Foot, Starship, btop, Yazi, and `hyprlock`.
+- **Settings — `SUPER + I`:** 7 tabs covering System Overview, Appearance, Top Bar, Plugins, Display & Input, Power & Notifications, and System. Persists to `~/.config/enyxma/settings.json` (`schemaVersion: 2`) and applies Hyprland changes live via `hyprctl eval`.
 - **Enyxma Kit — `SUPER + K`:** Lazy-loaded shortcut browser, command book with favorites, and offline utilities for passwords, UUID v4, JSON formatting, Base64/URL, and `chmod`/color conversion.
 - **Desktop Panels:** System/GPU/NVMe telemetry, PipeWire mixer, NetworkManager with Wi-Fi QR sharing, BlueZ manager, Calendar & Weather, Notification Center, OmniLauncher with inline calculator, Wallpaper Picker with favorites/shuffle/palettes, and Desktop right-click menu.
 - **Local Plugins:** Drop a `manifest.json` and `Main.qml` into `~/.config/enyxma/plugins/<name>/` and enable it under Settings -> System.
@@ -57,7 +57,7 @@ git clone https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma && \
 | `quickshell` | Required | Shell will not start |
 | `hyprctl` | Required | Workspaces and display controls fail |
 | `wl-copy` | Required | Copy actions fail |
-| `matugen` | Required | Dynamic theme stays on fallback colors |
+| `matugen` | Required | Wallpaper palette stays on fallback colors |
 | `JetBrainsMono Nerd Font`, `Inter`, `Orbitron` | Recommended | Icons or headers fall back to system fonts |
 | `wpctl` | Optional | Audio mixer stays empty |
 | `nmcli`, `qrencode` | Optional | Network panel or Wi-Fi QR stays unavailable |

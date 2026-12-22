@@ -12,7 +12,21 @@ if compgen -G "/dev/dri/renderD*" >/dev/null && command -v hyprlock >/dev/null 2
 fi
 
 if command -v swaylock >/dev/null 2>&1; then
-  exec swaylock -c 07080b --inside-color 0b0d12 --ring-color f0b429 --key-hl-color fcd34d --bs-hl-color e11d48 --text-color e2e8f0 --indicator-radius 80 --indicator-thickness 4
+  COLORS_JSON="${XDG_CONFIG_HOME:-$HOME/.config}/enyxma/colors.json"
+  hex_of() {
+    local key="$1" fallback="$2" val=""
+    if [ -r "$COLORS_JSON" ]; then
+      val=$(sed -n "s/.*\"${key}\"[[:space:]]*:[[:space:]]*\"#\([0-9a-fA-F]\{6\}\)\".*/\1/p" "$COLORS_JSON" | head -n 1 || true)
+    fi
+    printf '%s' "${val:-$fallback}"
+  }
+  BG=$(hex_of background 07080b)
+  INSIDE=$(hex_of surface 0b0d12)
+  RING=$(hex_of primary 38bdf8)
+  KEYHL=$(hex_of secondary 818cf8)
+  BSHL=$(hex_of danger f43f5e)
+  TEXT=$(hex_of surfaceFg e2e8f0)
+  exec swaylock -c "$BG" --inside-color "$INSIDE" --ring-color "$RING" --key-hl-color "$KEYHL" --bs-hl-color "$BSHL" --text-color "$TEXT" --indicator-radius 80 --indicator-thickness 4
 fi
 
 exec hyprlock "$@"

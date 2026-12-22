@@ -2,7 +2,7 @@
 
 > **Dil:** [English](./README.md) | **Türkçe**
 
-Hyprland için Quickshell ve Qt 6 QML ile yazılmış çift temalı masaüstü kabuğu.
+Hyprland için Quickshell ve Qt 6 QML ile yazılmış Solid ve Glass yüzey profilli masaüstü kabuğu.
 
 ## Kurulum
 
@@ -43,8 +43,8 @@ git clone https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma && \
 
 ## Özellikler
 
-- **Çift Tema:** Kehribar, Noir ve Arkham alt paletli Gotham 2.0; Hyprland, GTK, Kitty, Foot, Starship, btop, Yazi ve `hyprlock` renklerini duvar kağıdından canlı güncelleyen Dinamik Matugen.
-- **Ayarlar — `SUPER + I`:** Genel Bakış, Görünüm, Üst Çubuk, Ekran, Klavye ve Fare, NixOS ve Bakım, Sistem sekmeleri. Ayarlar `~/.config/enyxma/settings.json` dosyasında tutulur ve `hyprctl eval` ile yeniden başlatmadan uygulanır.
+- **Uyarlanabilir Tema Motoru:** Birbirinden bağımsız **Solid** (mat koyu yüzey, `0 px` keskin köşe, kenara yaslı çubuk) ve **Glass** (yarı saydam cam yüzey, yumuşak köşe, yüzen çubuk) yüzey profilleri; 10 seçkin renk paleti veya duvar kağıdından canlı Matugen renk senkronu (Hyprland, GTK, Kitty, Foot, Starship, btop, Yazi ve `hyprlock`).
+- **Ayarlar — `SUPER + I`:** Sistem Özeti, Görünüm, Üst Çubuk, Eklentiler, Ekran ve Giriş, Güç ve Bildirim, Sistem sekmeleri. Ayarlar `~/.config/enyxma/settings.json` (`schemaVersion: 2`) dosyasında tutulur ve `hyprctl eval` ile yeniden başlatmadan uygulanır.
 - **Enyxma Kit — `SUPER + K`:** Gecikmeli yüklenen kısayol tarayıcısı, favorili komut defteri ve parola, UUID v4, JSON, Base64/URL, renk/`chmod` çevrimdışı araçları.
 - **Masaüstü Panelleri:** Sistem/GPU/NVMe telemetrisi, PipeWire ses mikseri, Wi-Fi QR paylaşımlı NetworkManager, BlueZ Bluetooth, Takvim ve Hava Durumu, Bildirim Merkezi, satır içi hesap makineli OmniLauncher, favorili/paletli Duvar Kağıdı Seçici ve masaüstü sağ tık menüsü.
 - **Yerel Eklentiler:** `~/.config/enyxma/plugins/<ad>/` içine `manifest.json` ve `Main.qml` bırakıp Ayarlar -> Sistem altından açabilirsiniz.
@@ -57,7 +57,7 @@ git clone https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma && \
 | `quickshell` | Zorunlu | Kabuk hiç başlamaz |
 | `hyprctl` | Zorunlu | Çalışma alanları ve ekran ayarları çalışmaz |
 | `wl-copy` | Zorunlu | Kopyalama düğmeleri çalışmaz |
-| `matugen` | Zorunlu | Dinamik tema renkleri güncellenmez |
+| `matugen` | Zorunlu | Duvar kağıdı paleti varsayılan renklere düşer |
 | `JetBrainsMono Nerd Font`, `Inter`, `Orbitron` | Önerilen | Simgeler veya başlıklar sistem fontuna düşer |
 | `wpctl` | İsteğe bağlı | Ses mikseri boş kalır |
 | `nmcli`, `qrencode` | İsteğe bağlı | Ağ paneli veya Wi-Fi QR çalışmaz |
