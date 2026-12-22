@@ -124,8 +124,8 @@ EnyxmaOverlayWindow {
 
                         Rectangle {
                             Layout.fillWidth: true
-                            implicitHeight: StyleTokens.isSharp ? 4 : 6
-                            radius: StyleTokens.isSharp ? 0 : 3
+                            implicitHeight: StyleTokens.isSolid ? 4 : 6
+                            radius: StyleTokens.isSolid ? 0 : 3
                             color: Theme.surfaceActive
                             Rectangle {
                                 height: parent.height
@@ -173,8 +173,8 @@ EnyxmaOverlayWindow {
 
                         Rectangle {
                             Layout.fillWidth: true
-                            implicitHeight: StyleTokens.isSharp ? 4 : 6
-                            radius: StyleTokens.isSharp ? 0 : 3
+                            implicitHeight: StyleTokens.isSolid ? 4 : 6
+                            radius: StyleTokens.isSolid ? 0 : 3
                             color: Theme.surfaceActive
                             Rectangle {
                                 height: parent.height
@@ -217,8 +217,8 @@ EnyxmaOverlayWindow {
 
                         Rectangle {
                             Layout.fillWidth: true
-                            implicitHeight: StyleTokens.isSharp ? 4 : 6
-                            radius: StyleTokens.isSharp ? 0 : 3
+                            implicitHeight: StyleTokens.isSolid ? 4 : 6
+                            radius: StyleTokens.isSolid ? 0 : 3
                             color: Theme.surfaceActive
                             Rectangle {
                                 height: parent.height
@@ -436,8 +436,8 @@ EnyxmaOverlayWindow {
 
                                 Rectangle {
                                     Layout.fillWidth: true
-                                    implicitHeight: StyleTokens.isSharp ? 4 : 6
-                                    radius: StyleTokens.isSharp ? 0 : 3
+                                    implicitHeight: StyleTokens.isSolid ? 4 : 6
+                                    radius: StyleTokens.isSolid ? 0 : 3
                                     color: Theme.surfaceActive
                                     Rectangle {
                                         height: parent.height

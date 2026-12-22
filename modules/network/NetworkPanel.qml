@@ -184,8 +184,8 @@ EnyxmaOverlayWindow {
 
                             Rectangle {
                                 Layout.fillWidth: true
-                                implicitHeight: StyleTokens.isSharp ? 4 : 5
-                                radius: StyleTokens.isSharp ? 0 : 3
+                                implicitHeight: StyleTokens.isSolid ? 4 : 5
+                                radius: StyleTokens.isSolid ? 0 : 3
                                 color: Theme.surfaceActive
 
                                 Rectangle {

@@ -121,7 +121,7 @@ EnyxmaOverlayWindow {
                                         font.family: Theme.fontDisplay
                                         font.pixelSize: 12
                                         font.bold: true
-                                        font.letterSpacing: StyleTokens.isSharp ? 1 : 0.2
+                                        font.letterSpacing: StyleTokens.isSolid ? 1 : 0.2
                                         Layout.fillWidth: true
                                         horizontalAlignment: Text.AlignHCenter
                                     }
@@ -388,7 +388,7 @@ EnyxmaOverlayWindow {
                                             font.family: Theme.fontDisplay
                                             font.pixelSize: 12
                                             font.bold: true
-                                            font.letterSpacing: StyleTokens.isSharp ? 1 : 0.2
+                                            font.letterSpacing: StyleTokens.isSolid ? 1 : 0.2
                                         }
 
                                         Text {

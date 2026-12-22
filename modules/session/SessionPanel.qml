@@ -5,10 +5,10 @@ import "../../services"
 import "../../widgets"
 
 /**
- * SessionPanel — Enyxma OS Çift Temalı Oturum & Güç Menüsü.
+ * SessionPanel — Enyxma OS Oturum & Güç Menüsü.
  *
  * - Tembel yükleme (EnyxmaOverlayWindow): kapalıyken 0 MB RAM
- * - Gotham 2.0 ve Dynamic tema uyumu
+ * - Solid ve Glass yüzey profili uyumu
  * - Klavye gezintisi: ←/→/Tab, Enter, 1-5 hızlı tuşlar, Esc
  */
 EnyxmaOverlayWindow {
@@ -95,7 +95,7 @@ EnyxmaOverlayWindow {
                 border.width: 1
                 clip: true
 
-                // Gotham 2.0 üst 2px kehribar vurgu çizgisi
+                // Solid üst 2px vurgu çizgisi
                 Rectangle {
                     visible: StyleTokens.isSolid
                     anchors { top: parent.top; left: parent.left; right: parent.right }

@@ -22,7 +22,7 @@ Item {
     Connections {
         target: Theme
         function onAccentChanged() { canvas.requestPaint() }
-        function onIsGothamChanged() { canvas.requestPaint() }
+        function onStyleProfileChanged() { canvas.requestPaint() }
     }
 
     Canvas {

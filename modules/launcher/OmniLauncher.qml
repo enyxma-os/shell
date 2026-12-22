@@ -127,7 +127,7 @@ PanelWindow {
                     anchors.centerIn: parent
                     implicitWidth: 650
                     implicitHeight: mainCol.implicitHeight + 28
-                    color: StyleTokens.isSharp ? Theme.bgPanel : Theme.bgGlass
+                    color: StyleTokens.isSolid ? Theme.bgPanel : Theme.bgGlass
                     radius: Theme.radiusPanel
                     border.color: Theme.panelBorder
                     border.width: Theme.borderWidth
@@ -167,9 +167,9 @@ PanelWindow {
                                     : I18n.t("Enyxma Başlatıcı", "Enyxma Launcher")
                                 color: Theme.textPrimary
                                 font.family: Theme.fontDisplay
-                                font.pixelSize: StyleTokens.isSharp ? 11 : 13
+                                font.pixelSize: StyleTokens.isSolid ? 11 : 13
                                 font.bold: true
-                                font.letterSpacing: StyleTokens.isSharp ? 1.4 : 0.2
+                                font.letterSpacing: StyleTokens.isSolid ? 1.4 : 0.2
                                 Layout.fillWidth: true
                             }
 
@@ -208,7 +208,7 @@ PanelWindow {
 
                                         Layout.fillWidth: true
                                         Layout.fillHeight: true
-                                        radius: StyleTokens.isSharp ? 0 : Theme.radiusSmall
+                                        radius: StyleTokens.isSolid ? 0 : Theme.radiusSmall
                                         color: isTabActive
                                             ? Theme.surfaceActive
                                             : (tabArea.containsMouse ? Theme.surfaceHover : "transparent")
@@ -232,7 +232,7 @@ PanelWindow {
                                                 font.family: Theme.fontPanelBody
                                                 font.pixelSize: 10
                                                 font.bold: modeTab.isTabActive
-                                                font.letterSpacing: StyleTokens.isSharp ? 1 : 0.2
+                                                font.letterSpacing: StyleTokens.isSolid ? 1 : 0.2
                                             }
                                         }
 
@@ -269,7 +269,7 @@ PanelWindow {
                                 spacing: 8
 
                                 Text {
-                                    text: StyleTokens.isSharp ? ">" : "󰍉"
+                                    text: StyleTokens.isSolid ? ">" : "󰍉"
                                     color: Theme.accent
                                     font.family: Theme.fontMono
                                     font.pixelSize: 15
@@ -375,7 +375,7 @@ PanelWindow {
                             Layout.fillWidth: true
                             implicitHeight: Math.min(contentHeight, 360)
                             clip: true
-                            spacing: StyleTokens.isSharp ? 0 : 2
+                            spacing: StyleTokens.isSolid ? 0 : 2
                             model: LauncherState.currentItems
                             currentIndex: 0
                             highlightFollowsCurrentItem: true
@@ -518,7 +518,7 @@ PanelWindow {
 
                                     Text {
                                         visible: itemRow.modelData.kind === "app"
-                                        text: StyleTokens.isSharp ? "[ ↵ ]" : "↵"
+                                        text: StyleTokens.isSolid ? "[ ↵ ]" : "↵"
                                         color: (appList.currentIndex === itemRow.index) ? Theme.accent : "transparent"
                                         font.family: Theme.fontMono
                                         font.pixelSize: 10

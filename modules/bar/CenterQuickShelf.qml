@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import "../../services"
 
 /**
- * CenterQuickShelf — Gotham ve Dinamik temalar icin tek ortak merkez hizli arac rafi.
+ * CenterQuickShelf — Solid ve Glass profilleri icin tek ortak merkez hizli arac rafi.
  *
  * - Normalde kapali durur (Awake/Focus aktifse tek kompakt gostergesi sabit kalir).
  * - Fare saat veya raf uzerine geldiginde Uyanik Tut, Kayit, Ekran Alintisi,

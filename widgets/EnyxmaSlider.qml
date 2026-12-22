@@ -11,7 +11,7 @@ Item {
     property real value: 0.0
     property real maxValue: 1.0
     property color accentColor: Theme.accent
-    property int trackHeight: StyleTokens.isSharp ? 6 : 6
+    property int trackHeight: StyleTokens.isSolid ? 6 : 6
     property bool interactive: true
 
     signal moved(real newValue)
@@ -27,10 +27,10 @@ Item {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         height: sl.trackHeight
-        radius: StyleTokens.isSharp ? 0 : (height / 2)
+        radius: StyleTokens.isSolid ? 0 : (height / 2)
         color: Theme.surface2
-        border.color: StyleTokens.isSharp ? Theme.borderSubtle : "transparent"
-        border.width: StyleTokens.isSharp ? 1 : 0
+        border.color: StyleTokens.isSolid ? Theme.borderSubtle : "transparent"
+        border.width: StyleTokens.isSolid ? 1 : 0
 
         Rectangle {
             anchors.left: parent.left

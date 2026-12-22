@@ -7,7 +7,7 @@ import "../../widgets"
 /**
  * KitContent — Enyxma Kit (SUPER + K) ana arayuzu.
  *
- * Hem Gotham 2.0 hem Dynamic 2.0 tokenlarina tam uyumlu,
+ * Solid ve Glass yüzey profillerine tam uyumlu,
  * 3 sekmeli (Kisayollar, Komutlar, Hizli Araclar) hafif arac kutusu.
  */
 FocusScope {
@@ -27,7 +27,7 @@ FocusScope {
     property bool uuidHyphens: true
     property string uuidOutput: ""
 
-    property string jsonInput: '{"name":"Enyxma OS","theme":"gotham","modules":["shell","hyprland","record"]}'
+    property string jsonInput: '{"name":"Enyxma OS","styleProfile":"solid","modules":["shell","hyprland","record"]}'
     property string jsonOutput: ""
     property string jsonStatus: ""
     property bool jsonValid: true
@@ -339,7 +339,7 @@ FocusScope {
             onClicked: {}
         }
 
-        // Gotham ust vurgu seridi
+        // Solid ust vurgu seridi
         Rectangle {
             visible: StyleTokens.isSolid
             anchors.top: parent.top

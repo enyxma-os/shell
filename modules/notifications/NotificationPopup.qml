@@ -59,7 +59,7 @@ PanelWindow {
         width: root.implicitWidth
         implicitHeight: contentCol.implicitHeight + Theme.spacingMedium * 2
         opacity: root.popupOpacity
-        color: StyleTokens.isSharp ? Theme.bgPanel : Theme.bgGlass
+        color: StyleTokens.isSolid ? Theme.bgPanel : Theme.bgGlass
         radius: Theme.radiusPanel
         border.color: root.isCritical ? Theme.danger : Theme.panelBorder
         border.width: root.isCritical ? 2 : Theme.borderWidth

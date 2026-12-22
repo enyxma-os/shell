@@ -153,7 +153,7 @@ EnyxmaOverlayWindow {
                             Rectangle {
                                 anchors.fill: parent
                                 anchors.margins: -2
-                                radius: StyleTokens.isSharp ? 0 : (Theme.radiusCard + 2)
+                                radius: StyleTokens.isSolid ? 0 : (Theme.radiusCard + 2)
                                 color: Theme.accent
                                 opacity: MediaState.isPlaying ? 0.22 : 0.08
                                 scale: MediaState.isPlaying ? 1.04 : 1.0
@@ -235,7 +235,7 @@ EnyxmaOverlayWindow {
                                         delegate: Rectangle {
                                             required property int index
                                             width: 3
-                                            radius: StyleTokens.isSharp ? 0 : 1.5
+                                            radius: StyleTokens.isSolid ? 0 : 1.5
                                             color: Theme.accent
                                             height: {
                                                 if (!MediaState.isPlaying) return 3

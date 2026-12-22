@@ -83,7 +83,7 @@ Item {
                         ColorAnimation { duration: Theme.animFast }
                     }
 
-                    // Gotham 2.0 aktif hover alt vurgu çizgisi
+                    // Solid profil aktif hover alt vurgu çizgisi
                     Rectangle {
                         visible: StyleTokens.isSolid && trayCell.hovered
                         anchors.bottom: parent.bottom

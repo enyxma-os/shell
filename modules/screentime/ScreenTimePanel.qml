@@ -50,7 +50,7 @@ EnyxmaOverlayWindow {
             NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutQuint }
         }
 
-        // Gotham üst 2px vurgu çizgisi
+        // Solid üst 2px vurgu çizgisi
         Rectangle {
             visible: StyleTokens.isSolid
             anchors { left: parent.left; right: parent.right; top: parent.top }

@@ -42,9 +42,9 @@ ColumnLayout {
                 text: Theme.uppercaseLabels ? I18n.upper(hdr.title) : hdr.title
                 color: Theme.textPrimary
                 font.family: Theme.fontDisplay
-                font.pixelSize: StyleTokens.isSharp ? 12 : 14
+                font.pixelSize: StyleTokens.isSolid ? 12 : 14
                 font.bold: true
-                font.letterSpacing: StyleTokens.isSharp ? 1.2 : 0.2
+                font.letterSpacing: StyleTokens.isSolid ? 1.2 : 0.2
                 elide: Text.ElideRight
             }
 
@@ -97,6 +97,6 @@ ColumnLayout {
         Layout.fillWidth: true
         height: 1
         color: Theme.borderSubtle
-        opacity: StyleTokens.isSharp ? 0.8 : 0.45
+        opacity: StyleTokens.isSolid ? 0.8 : 0.45
     }
 }

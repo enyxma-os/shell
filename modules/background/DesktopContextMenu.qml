@@ -7,7 +7,7 @@ import "../../services"
 /**
  * DesktopContextMenu — Bos masaustune sag tiklaninca acilan Enyxma hizli menusu.
  *
- * Gotham 2.0 ve Dynamic 2.0 tokenlarina tam uyumlu, ekran kenarindan tasmayan,
+ * Solid ve Glass yüzey profillerine tam uyumlu, ekran kenarindan tasmayan,
  * kapaliyken sifir yuk tuketen overlay baglam menusu.
  */
 PanelWindow {
@@ -91,7 +91,7 @@ PanelWindow {
                 onClicked: {}
             }
 
-            // Gotham ust vurgu cizgisi
+            // Solid ust vurgu cizgisi
             Rectangle {
                 visible: StyleTokens.isSolid
                 anchors.top: parent.top

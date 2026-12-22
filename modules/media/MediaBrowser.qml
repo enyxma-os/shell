@@ -7,8 +7,7 @@ import "../../services"
 /**
  * MediaBrowser — Enyxma Ekran Görüntüsü & Kayıt Stüdyosu Merkezi.
  *
- * Gotham 2.0 (keskin kokpit, 2px kehribar üst çizgi, monospace telemetri) ve
- * Dynamic (yumuşak cam kart, Matugen vurgu) kimliklerine tam uyumlu modern galeri.
+ * Solid ve Glass yüzey profillerine tam uyumlu modern galeri.
  * Kapalıyken tembel Loader ile sıfır bellek ve sıfır küçük resim tüketimi.
  */
 PanelWindow {
@@ -192,7 +191,7 @@ PanelWindow {
                 border.width: 1
                 clip: true
 
-                // Gotham 2.0 üst 2px kehribar vurgu çizgisi
+                // Solid üst 2px vurgu çizgisi
                 Rectangle {
                     visible: StyleTokens.isSolid
                     anchors.top: parent.top
