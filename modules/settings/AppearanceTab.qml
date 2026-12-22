@@ -4,7 +4,8 @@ import "../../services"
 import "../../widgets"
 
 /**
- * AppearanceTab — Tema, Hyprland pencere geometrisi ve efektler (alt sekmeli).
+ * AppearanceTab — Yüzey Stili (Solid / Glass), Renk Paleti, Duvar Kağıdı
+ * görünümü, Hyprland pencere geometrisi ve efektler.
  */
 Flickable {
     id: root
@@ -14,45 +15,42 @@ Flickable {
     boundsBehavior: Flickable.StopAtBounds
 
     property int subTab: 0
-    readonly property int r: Theme.isGotham ? 0 : Theme.radiusSmall
+    readonly property int r: StyleTokens.isSolid ? 0 : Theme.radiusSmall
 
     SettingsGrid {
         id: grid
 
         SettingsSubTabs {
             width: grid.colWidth
-            tabs: [I18n.t("Tema ve Stil", "Theme & Style"), I18n.t("Pencere ve Efektler", "Windows & Effects")]
+            tabs: [I18n.t("Yüzey ve Palet", "Surface & Palette"), I18n.t("Pencere ve Efektler", "Windows & Effects")]
             currentIndex: root.subTab
             onCurrentIndexChanged: root.subTab = currentIndex
         }
 
-        // Alt sekme 0: Tema ve Stil
+        // ── Alt sekme 0: Yüzey Stili (Solid / Glass) ─────────────────
         SettingsCard {
             visible: root.subTab === 0
-            title: I18n.t("Tema Seçimi", "Theme Preset")
-            subtitle: I18n.t("Masaüstü renk paleti ve arayüz dili", "Desktop color palette and interface style")
+            title: I18n.t("Yüzey Stili", "Surface Style")
+            subtitle: I18n.t("Kabuk yüzey malzemesi, köşe geometrisi ve üst çubuk düzeni", "Shell surface material, corner geometry, and top bar layout")
 
             RowLayout {
                 width: parent.width
                 spacing: 10
 
                 Repeater {
-                    model: [
-                        { key: "gotham",  title: "GOTHAM 2.0",                                    desc: I18n.t("Keskin köşeler, koyu yüzey ve teknik vurgu", "Sharp corners, dark surfaces, technical accent") },
-                        { key: "dynamic", title: I18n.t("DİNAMİK · MATUGEN", "DYNAMIC · MATUGEN"), desc: I18n.t("Duvar kağıdından türetilen yumuşak renkler", "Adaptive colors extracted from wallpaper") }
-                    ]
+                    model: StyleTokens.profiles
                     delegate: Rectangle {
-                        id: themeCard
+                        id: profCard
                         required property var modelData
-                        readonly property bool active: (modelData.key === "gotham") ? Theme.isGotham : !Theme.isGotham
+                        readonly property bool active: StyleTokens.profileId === modelData.id
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
                         Layout.minimumWidth: 0
                         implicitHeight: 68
                         clip: true
                         radius: root.r
-                        color: active ? Theme.surfaceActive : (themeMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
-                        border.color: active ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35)
+                        color: active ? Theme.surfaceActive : (profMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
+                        border.color: active ? Theme.accent : Theme.borderSubtle
                         border.width: 1
 
                         Column {
@@ -63,21 +61,190 @@ Flickable {
                             RowLayout {
                                 width: parent.width; spacing: 6
                                 Text {
-                                    text: themeCard.modelData.title
-                                    color: themeCard.active ? Theme.accent : Theme.textPrimary
+                                    text: {
+                                        var nm = I18n.isEn ? profCard.modelData.nameEn : profCard.modelData.nameTr
+                                        return Theme.uppercaseLabels ? I18n.upper(nm) : nm
+                                    }
+                                    color: profCard.active ? Theme.accent : Theme.textPrimary
                                     font.family: Theme.fontMono; font.pixelSize: 12; font.bold: true
                                     Layout.fillWidth: true; elide: Text.ElideRight
                                 }
                                 Rectangle {
-                                    visible: themeCard.active
-                                    implicitWidth: activeLbl.implicitWidth + 10; implicitHeight: 18; radius: Theme.isGotham ? 0 : 4; color: Theme.accent
+                                    visible: profCard.active
+                                    implicitWidth: activeLbl.implicitWidth + 10; implicitHeight: 18; radius: StyleTokens.isSolid ? 0 : 4; color: Theme.accent
                                     Text { id: activeLbl; anchors.centerIn: parent; text: I18n.t("AKTİF", "ACTIVE"); color: Theme.accentOn; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
                                 }
                             }
-                            Text { width: parent.width; text: themeCard.modelData.desc; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; elide: Text.ElideRight }
+                            Text {
+                                width: parent.width
+                                text: I18n.isEn ? profCard.modelData.descEn : profCard.modelData.descTr
+                                color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; elide: Text.ElideRight
+                            }
                         }
 
-                        MouseArea { id: themeMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: WallpaperState.setThemePreset(themeCard.modelData.key) }
+                        MouseArea {
+                            id: profMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: WallpaperState.setStyleProfile(profCard.modelData.id)
+                        }
+                    }
+                }
+            }
+        }
+
+        // ── Alt sekme 0: Renk Paleti (Stil profilinden tamamen bağımsız) ──
+        SettingsCard {
+            visible: root.subTab === 0
+            title: I18n.t("Renk Paleti", "Color Palette")
+            subtitle: I18n.t("Duvar kağıdından dinamik renk veya sabit palet — her yüzey stilinde çalışır", "Wallpaper-adaptive or curated fixed palette — works with any surface style")
+
+            GridLayout {
+                width: parent.width
+                columns: width >= 540 ? 2 : 1
+                rowSpacing: 8
+                columnSpacing: 10
+
+                Repeater {
+                    model: ColorPalette.curatedPalettes
+
+                    delegate: Rectangle {
+                        id: palCard
+                        required property var modelData
+                        readonly property bool active: ColorPalette.paletteId === modelData.id
+                        Layout.fillWidth: true
+                        implicitHeight: 52
+                        radius: root.r
+                        color: active ? Theme.surfaceActive : (palCardMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
+                        border.color: active ? Theme.accent : Theme.borderSubtle
+                        border.width: 1
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
+                            spacing: 10
+
+                            Column {
+                                Layout.fillWidth: true
+                                spacing: 2
+
+                                Text {
+                                    width: parent.width
+                                    text: palCard.modelData.id === "auto"
+                                        ? I18n.t("Duvar Kağıdı — Otomatik", "Wallpaper — Auto")
+                                        : palCard.modelData.name
+                                    color: palCard.active ? Theme.accent : Theme.textPrimary
+                                    font.family: Theme.fontPanelBody
+                                    font.pixelSize: 12
+                                    font.bold: palCard.active
+                                    elide: Text.ElideRight
+                                }
+
+                                Text {
+                                    width: parent.width
+                                    text: palCard.modelData.id === "auto"
+                                        ? I18n.t("Aktif duvar kağıdından canlı renk üretir", "Live colors extracted from wallpaper")
+                                        : (palCard.modelData.group === "technical"
+                                            ? I18n.t("Yüksek kontrast koyu palet", "High-contrast dark palette")
+                                            : I18n.t("Küratörlü renk paleti", "Curated color palette"))
+                                    color: Theme.textSecondary
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 10
+                                    elide: Text.ElideRight
+                                }
+                            }
+
+                            Row {
+                                spacing: 3
+                                Layout.alignment: Qt.AlignVCenter
+
+                                Repeater {
+                                    model: palCard.modelData.swatches || []
+                                    delegate: Rectangle {
+                                        required property var modelData
+                                        width: 10
+                                        height: 16
+                                        radius: StyleTokens.isSolid ? 0 : 3
+                                        color: modelData
+                                        border.color: Theme.borderSubtle
+                                        border.width: 1
+                                    }
+                                }
+                            }
+                        }
+
+                        MouseArea {
+                            id: palCardMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: WallpaperState.setPalette(palCard.modelData.id)
+                        }
+                    }
+                }
+            }
+        }
+
+        // ── Alt sekme 0: Galeri ve Hareket Tercihleri ────────────────
+        SettingsCard {
+            visible: root.subTab === 0
+            title: I18n.t("Galeri ve Hareket", "Gallery & Motion")
+            subtitle: I18n.t("Duvar kağıdı seçici düzeni ve animasyon tercihi", "Wallpaper picker layout and animation preference")
+
+            RowLayout {
+                width: parent.width
+                spacing: 10
+
+                Repeater {
+                    model: [
+                        { id: "console",  title: I18n.t("Film Şeridi Konsolu", "Filmstrip Console"), desc: I18n.t("Geniş önizleme ve alt şerit", "Large preview and bottom strip") },
+                        { id: "carousel", title: I18n.t("Akordeon Karusel", "Accordion Carousel"),   desc: I18n.t("Yatay katlanan kart galerisi", "Horizontal folding card gallery") }
+                    ]
+
+                    delegate: Rectangle {
+                        id: stageBtn
+                        required property var modelData
+                        readonly property bool active: SettingsState.wallpaperStage === modelData.id
+                        Layout.fillWidth: true
+                        implicitHeight: 54
+                        radius: root.r
+                        color: active ? Theme.surfaceActive : (stageMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
+                        border.color: active ? Theme.accent : Theme.borderSubtle
+                        border.width: 1
+
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 12
+                            spacing: 2
+
+                            Text {
+                                width: parent.width
+                                text: stageBtn.modelData.title
+                                color: stageBtn.active ? Theme.accent : Theme.textPrimary
+                                font.family: Theme.fontPanelBody
+                                font.pixelSize: 12
+                                font.bold: stageBtn.active
+                                elide: Text.ElideRight
+                            }
+                            Text {
+                                width: parent.width
+                                text: stageBtn.modelData.desc
+                                color: Theme.textSecondary
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 10
+                                elide: Text.ElideRight
+                            }
+                        }
+
+                        MouseArea {
+                            id: stageMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: SettingsState.setWallpaperStage(stageBtn.modelData.id)
+                        }
                     }
                 }
             }
@@ -91,7 +258,7 @@ Flickable {
             }
         }
 
-        // Alt sekme 1: Hyprland Pencere Geometrisi
+        // ── Alt sekme 1: Hyprland Pencere Geometrisi ─────────────────
         SettingsCard {
             visible: root.subTab === 1
             title: I18n.t("Pencere Geometrisi", "Window Geometry")
@@ -99,15 +266,15 @@ Flickable {
 
             headerRight: Rectangle {
                 visible: SettingsState.customHyprStyle
-                implicitWidth: 112; implicitHeight: 22; radius: Theme.isGotham ? 0 : 6
+                implicitWidth: 112; implicitHeight: 22; radius: StyleTokens.isSolid ? 0 : 6
                 color: rstHyprMa.containsMouse ? Theme.surfaceHover : Theme.surface2
-                border.color: rstHyprMa.containsMouse ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.4); border.width: 1
-                Text { anchors.centerIn: parent; text: I18n.t("TEMA VARSAYILANI", "THEME DEFAULT"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                border.color: rstHyprMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
+                Text { anchors.centerIn: parent; text: I18n.t("STİL VARSAYILANI", "STYLE DEFAULT"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
                 MouseArea { id: rstHyprMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.resetHyprStyle() }
             }
 
             EnyxmaStepperRow {
-                flat: true; gotham: Theme.isGotham
+                flat: true
                 title: I18n.t("Köşe Yuvarlaklığı", "Corner Radius")
                 subtitle: I18n.t("Pencere köşe yumuşaklığı", "Window corner rounding")
                 valueText: SettingsState.hyprRounding + " px"
@@ -116,7 +283,7 @@ Flickable {
             }
 
             EnyxmaStepperRow {
-                flat: true; gotham: Theme.isGotham
+                flat: true
                 title: I18n.t("İç Pencere Boşluğu", "Inner Gaps")
                 subtitle: I18n.t("Yan yana pencereler arası mesafe", "Spacing between tiled windows")
                 valueText: SettingsState.hyprGapsIn + " px"
@@ -125,7 +292,7 @@ Flickable {
             }
 
             EnyxmaStepperRow {
-                flat: true; gotham: Theme.isGotham
+                flat: true
                 title: I18n.t("Dış Kenar Boşluğu", "Outer Gaps")
                 subtitle: I18n.t("Pencereler ile ekran kenarı arası", "Spacing from screen edge")
                 valueText: SettingsState.hyprGapsOut + " px"
@@ -134,7 +301,7 @@ Flickable {
             }
 
             EnyxmaStepperRow {
-                flat: true; gotham: Theme.isGotham
+                flat: true
                 title: I18n.t("Kenarlık Kalınlığı", "Border Width")
                 subtitle: I18n.t("Aktif ve pasif pencere çerçevesi", "Active and inactive border size")
                 valueText: SettingsState.hyprBorderSize + " px"
@@ -143,7 +310,7 @@ Flickable {
             }
 
             EnyxmaStepperRow {
-                flat: true; gotham: Theme.isGotham
+                flat: true
                 title: I18n.t("Aktif Pencere Opaklığı", "Active Opacity")
                 subtitle: I18n.t("Odaktaki pencere saydamlığı", "Focused window opacity")
                 valueText: Math.round(SettingsState.hyprActiveOpacity * 100) + "%"
@@ -152,7 +319,7 @@ Flickable {
             }
 
             EnyxmaStepperRow {
-                flat: true; showDivider: false; gotham: Theme.isGotham
+                flat: true; showDivider: false
                 title: I18n.t("Pasif Pencere Opaklığı", "Inactive Opacity")
                 subtitle: I18n.t("Arka plan pencere saydamlığı", "Unfocused window opacity")
                 valueText: Math.round(SettingsState.hyprInactiveOpacity * 100) + "%"
@@ -161,7 +328,7 @@ Flickable {
             }
         }
 
-        // Alt sekme 1: Gorsel Efektler
+        // ── Alt sekme 1: Görsel Efektler ─────────────────────────────
         SettingsCard {
             visible: root.subTab === 1
             title: I18n.t("Görsel Efektler", "Visual Effects")

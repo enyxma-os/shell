@@ -74,7 +74,7 @@
               echo "$SRC" > "$RUNTIME/.store-source"
               date -u +%FT%TZ > "$RUNTIME/.stamp"
               WP_PATH=""
-              ACTIVE_PROFILE="rounded"
+              ACTIVE_PROFILE="glass"
               ACTIVE_SOURCE="wallpaper"
               ACTIVE_PALETTE="auto"
               SETTINGS_FILE="$HOME/.config/enyxma/settings.json"
@@ -87,7 +87,9 @@
               fi
               if [ -f "$SETTINGS_FILE" ] && grep -Eq '"styleProfile"[[:space:]]*:' "$SETTINGS_FILE" 2>/dev/null; then
                 PROF_CAND=$(sed -n 's/.*"styleProfile"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$SETTINGS_FILE" | head -n 1 || true)
-                [ "$PROF_CAND" = "sharp" ] && ACTIVE_PROFILE="sharp"
+                if [ "$PROF_CAND" = "solid" ] || [ "$PROF_CAND" = "sharp" ]; then
+                  ACTIVE_PROFILE="solid"
+                fi
                 SRC_CAND=$(sed -n 's/.*"colorSource"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$SETTINGS_FILE" | head -n 1 || true)
                 [ "$SRC_CAND" = "palette" ] && ACTIVE_SOURCE="palette"
                 PAL_CAND=$(sed -n 's/.*"paletteId"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$SETTINGS_FILE" | head -n 1 || true)
@@ -95,7 +97,7 @@
               elif [ -n "$STATE_FILE" ] && [ -f "$STATE_FILE" ]; then
                 THEME_CAND=$(sed -n 's/.*"\(currentTheme\|theme\)"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\2/p' "$STATE_FILE" | head -n 1 || true)
                 if [ "$THEME_CAND" = "gotham" ]; then
-                  ACTIVE_PROFILE="sharp"
+                  ACTIVE_PROFILE="solid"
                   ACTIVE_SOURCE="palette"
                   TONE_CAND=$(sed -n 's/.*"gothamTone"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$STATE_FILE" | head -n 1 || true)
                   if [ "$TONE_CAND" = "crimson" ] || [ "$TONE_CAND" = "arkham" ] || [ "$TONE_CAND" = "amber" ]; then

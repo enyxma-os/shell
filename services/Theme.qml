@@ -4,21 +4,18 @@ import QtQuick
 import "."
 
 /**
- * Theme — StyleTokens (geometri/tipografi) ve ColorPalette (renk)
+ * Theme — StyleTokens (yüzey/geometri) ve ColorPalette (renk)
  * singleton'larını birleştiren semantik tasarım token cephesi.
- *
- * Yeni bileşenler doğrudan StyleTokens.*, ColorPalette.* veya buradaki nötr
- * Theme.* token'larını kullanmalıdır. `preset` / `isGotham` geçiş dönemi köprüsüdür.
  */
 Singleton {
     id: root
 
-    // ── Geçiş Dönemi Uyumluluk Köprüleri ─────────────────────────────
+    // ── Profil ve Palet Özeti ────────────────────────────────────────
     readonly property string styleProfile: StyleTokens.profileId
     readonly property string colorSource: ColorPalette.colorSource
     readonly property string paletteId: ColorPalette.paletteId
-    readonly property string preset: StyleTokens.isSharp ? "gotham" : "dynamic"
-    readonly property bool isGotham: StyleTokens.isSharp
+    readonly property string preset: StyleTokens.isSolid ? "gotham" : "dynamic"
+    readonly property bool isGotham: StyleTokens.isSolid
 
     // ── Hareket Kontrolü ─────────────────────────────────────────────
     readonly property bool reduceMotion: StyleTokens.reduceMotion
@@ -31,30 +28,42 @@ Singleton {
     }
 
     // ── Yüzeyler ve Arka Planlar ─────────────────────────────────────
-    readonly property color bgGlass: Qt.rgba(ColorPalette.surface.r, ColorPalette.surface.g, ColorPalette.surface.b, StyleTokens.glassOpacity)
-    readonly property color bgPanel: Qt.rgba(ColorPalette.surfaceContainer.r, ColorPalette.surfaceContainer.g, ColorPalette.surfaceContainer.b, StyleTokens.panelOpacity)
-    readonly property color bgDark: ColorPalette.background
-    readonly property color surface1: Qt.rgba(ColorPalette.surfaceContainer.r, ColorPalette.surfaceContainer.g, ColorPalette.surfaceContainer.b, StyleTokens.surface1Opacity)
-    readonly property color surface2: Qt.rgba(ColorPalette.surfaceContainerHigh.r, ColorPalette.surfaceContainerHigh.g, ColorPalette.surfaceContainerHigh.b, StyleTokens.surface2Opacity)
-    readonly property color surfaceHover: StyleTokens.isSharp
-        ? Qt.rgba(ColorPalette.surfaceContainerHigh.r, ColorPalette.surfaceContainerHigh.g, ColorPalette.surfaceContainerHigh.b, 0.86)
+    // Solid profilde yüzeyler her palet ve duvar kağıdında derin mat koyu kalır;
+    // palet/duvar kağıdı kimliği vurgu ve aktif çizgilerde taşınır.
+    readonly property color bgGlass: StyleTokens.isSolid
+        ? Qt.rgba(ColorPalette.solidSurface.r, ColorPalette.solidSurface.g, ColorPalette.solidSurface.b, 0.94)
+        : Qt.rgba(ColorPalette.surface.r, ColorPalette.surface.g, ColorPalette.surface.b, StyleTokens.glassOpacity)
+    readonly property color bgPanel: StyleTokens.isSolid
+        ? Qt.rgba(ColorPalette.solidSurface.r, ColorPalette.solidSurface.g, ColorPalette.solidSurface.b, 0.96)
+        : Qt.rgba(ColorPalette.surfaceContainer.r, ColorPalette.surfaceContainer.g, ColorPalette.surfaceContainer.b, StyleTokens.panelOpacity)
+    readonly property color bgDark: StyleTokens.isSolid ? ColorPalette.solidBg : ColorPalette.background
+    readonly property color surface1: StyleTokens.isSolid
+        ? Qt.rgba(ColorPalette.solidContainer.r, ColorPalette.solidContainer.g, ColorPalette.solidContainer.b, 0.78)
+        : Qt.rgba(ColorPalette.surfaceContainer.r, ColorPalette.surfaceContainer.g, ColorPalette.surfaceContainer.b, StyleTokens.surface1Opacity)
+    readonly property color surface2: StyleTokens.isSolid
+        ? Qt.rgba(ColorPalette.solidContainerHigh.r, ColorPalette.solidContainerHigh.g, ColorPalette.solidContainerHigh.b, 0.88)
+        : Qt.rgba(ColorPalette.surfaceContainerHigh.r, ColorPalette.surfaceContainerHigh.g, ColorPalette.surfaceContainerHigh.b, StyleTokens.surface2Opacity)
+    readonly property color surfaceHover: StyleTokens.isSolid
+        ? Qt.rgba(ColorPalette.solidContainerHigh.r, ColorPalette.solidContainerHigh.g, ColorPalette.solidContainerHigh.b, 0.95)
         : Qt.rgba(1, 1, 1, 0.10)
-    readonly property color surfaceActive: StyleTokens.isSharp
-        ? Qt.rgba(ColorPalette.surfaceContainerHigh.r, ColorPalette.surfaceContainerHigh.g, ColorPalette.surfaceContainerHigh.b, 0.98)
+    readonly property color surfaceActive: StyleTokens.isSolid
+        ? Qt.rgba(ColorPalette.solidContainerHigh.r, ColorPalette.solidContainerHigh.g, ColorPalette.solidContainerHigh.b, 1.0)
         : Qt.rgba(1, 1, 1, 0.16)
-    readonly property color scrim: StyleTokens.isSharp
+    readonly property color scrim: StyleTokens.isSolid
         ? Qt.rgba(0.02, 0.02, 0.03, StyleTokens.scrimOpacity)
         : Qt.rgba(0.0, 0.0, 0.0, StyleTokens.scrimOpacity)
 
-    // ── Kenarlıklar ──────────────────────────────────────────────────
+    // ── Kenarlıklar (sakin, göz yormayan ince hatlar) ────────────────
     readonly property int borderWidth: StyleTokens.borderWidth
-    readonly property color borderSubtle: Qt.rgba(ColorPalette.outline.r, ColorPalette.outline.g, ColorPalette.outline.b, StyleTokens.borderSubtleAlpha)
+    readonly property color borderSubtle: StyleTokens.isSolid
+        ? Qt.rgba(ColorPalette.solidOutline.r, ColorPalette.solidOutline.g, ColorPalette.solidOutline.b, StyleTokens.borderSubtleAlpha)
+        : Qt.rgba(ColorPalette.outlineVariant.r, ColorPalette.outlineVariant.g, ColorPalette.outlineVariant.b, StyleTokens.borderSubtleAlpha)
     readonly property color borderFocus: Qt.rgba(ColorPalette.primary.r, ColorPalette.primary.g, ColorPalette.primary.b, StyleTokens.borderFocusAlpha)
-    readonly property color panelBorder: StyleTokens.isSharp ? root.borderFocus : root.borderSubtle
+    readonly property color panelBorder: root.borderSubtle
 
     // ── Metin ve Vurgu Renkleri ──────────────────────────────────────
-    readonly property color textPrimary: ColorPalette.surfaceFg
-    readonly property color textSecondary: ColorPalette.surfaceVariantFg
+    readonly property color textPrimary: StyleTokens.isSolid ? ColorPalette.solidFg : ColorPalette.surfaceFg
+    readonly property color textSecondary: StyleTokens.isSolid ? ColorPalette.solidVariantFg : ColorPalette.surfaceVariantFg
     readonly property color textMuted: "#475569"
     readonly property color accent: ColorPalette.primary
     readonly property color accentOn: ColorPalette.primaryFg
@@ -65,6 +74,7 @@ Singleton {
 
     // ── Geometri, Ölçü ve Yapısal Krom ──────────────────────────────
     readonly property int radiusPanel: StyleTokens.radiusPanel
+    readonly property int radiusCard: StyleTokens.radiusCard
     readonly property int radiusWidget: StyleTokens.radiusWidget
     readonly property int radiusButton: StyleTokens.radiusButton
     readonly property int radiusSmall: StyleTokens.radiusSmall
@@ -127,7 +137,7 @@ Singleton {
         { "name": "Ham Kırpma",   "cfg": { "bgKind": "none",   "padding": 0,  "roundness": 0,  "borderW": 0, "shadowStrength": 0 } }
     ]
 
-    // ── Palet Katalogları (ColorPalette singleton'ına delege) ────────
+    // ── Palet Katalogları ────────────────────────────────────────────
     readonly property var curatedPalettes: ColorPalette.curatedPalettes
     readonly property var gothamPalettes: ColorPalette.technicalPalettes
     readonly property var dynamicPalettes: ColorPalette.dynamicPalettes

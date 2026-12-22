@@ -36,7 +36,7 @@ Singleton {
     property bool _needsThemeMigration: false
     property bool _dirReady: false
     property bool _pendingSave: false
-    property string styleProfile: "rounded"   // sharp | rounded
+    property string styleProfile: "glass"     // solid | glass
     property string colorSource: "wallpaper"  // wallpaper | palette
     property string paletteId: "auto"         // auto | amber | crimson | arkham | catppuccin | tokyonight | gruvbox | dracula | nord | kanagawa
     property string wallpaperStage: "carousel" // console | carousel
@@ -50,8 +50,8 @@ Singleton {
 
     function normalizeStyleProfile(id) {
         var s = String(id || "").trim().toLowerCase()
-        if (s === "sharp" || s === "gotham") return "sharp"
-        return "rounded"
+        if (s === "solid" || s === "sharp" || s === "gotham") return "solid"
+        return "glass"
     }
 
     function normalizeColorSource(src) {
@@ -245,7 +245,7 @@ Singleton {
     // ── Global Ayar Arama Dizini ─────────────────────────────────────
     readonly property var searchEntries: root.language === "en" ? [
         { tab: "profile",    title: "Profile & System Dossier",      keywords: "profile overview user host cpu gpu ram uptime palette" },
-        { tab: "appearance", title: "Style Profile & Color Palette", keywords: "theme style sharp rounded palette matugen gotham dynamic brutalist appearance colors" },
+        { tab: "appearance", title: "Surface Style & Color Palette", keywords: "theme style solid glass palette matugen gotham dynamic appearance colors" },
         { tab: "appearance", title: "Wallpaper Gallery",             keywords: "wallpaper background gallery" },
         { tab: "appearance", title: "Hyprland Window Geometry",      keywords: "rounding gaps border blur opacity shadow animations" },
         { tab: "appearance", title: "Low Power & Reduce Motion",     keywords: "animation reduce motion low power performance vm battery" },
@@ -262,7 +262,7 @@ Singleton {
         { tab: "system",     title: "NixOS, Maintenance & Reset",    keywords: "nixos generation kernel nh switch boot rollback flake config settings.json reset kit" }
     ] : [
         { tab: "profile",    title: "Profil ve Sistem Dosyası",      keywords: "profil genel bakış kullanıcı host cpu gpu ram açık süre palet" },
-        { tab: "appearance", title: "Stil Profili ve Renk Paleti",   keywords: "tema stil keskin yuvarlatılmış palet matugen gotham dinamik brutalist görünüm renk" },
+        { tab: "appearance", title: "Yüzey Stili ve Renk Paleti",    keywords: "tema stil solid glass mat cam palet matugen gotham dinamik görünüm renk" },
         { tab: "appearance", title: "Duvar Kağıdı Galerisi",         keywords: "wallpaper duvar kağıdı arka plan" },
         { tab: "appearance", title: "Hyprland Pencere Geometrisi",   keywords: "köşe yuvarlaklık rounding boşluk gaps kenarlık border bulanıklık blur opaklık opacity gölge shadow animasyon" },
         { tab: "appearance", title: "Düşük Güç ve Hareket Azalt",    keywords: "animasyon reduce motion düşük güç performans vm pil" },
@@ -453,7 +453,7 @@ Singleton {
         }
         root.styleProfile = next
         root.customHyprRounding = false
-        root.hyprRounding = (next === "sharp") ? 0 : 8
+        root.hyprRounding = (next === "solid") ? 0 : 8
         if (root.customHyprStyle) applyHyprStyle()
         if (root._loaded) save()
     }
@@ -481,14 +481,14 @@ Singleton {
         if (!root._needsThemeMigration) return
         var isLegacySharp = (String(legacyTheme || "").trim().toLowerCase() === "gotham")
         if (isLegacySharp) {
-            root.styleProfile = "sharp"
+            root.styleProfile = "solid"
             root.colorSource = "palette"
             var tone = String(legacyTone || "").trim().toLowerCase()
             root.paletteId = (tone === "crimson" || tone === "arkham") ? tone : "amber"
             root.wallpaperStage = "console"
             if (!root.customHyprRounding) root.hyprRounding = 0
         } else {
-            root.styleProfile = "rounded"
+            root.styleProfile = "glass"
             root.wallpaperStage = "carousel"
             var normPal = root.normalizePaletteId(legacyPaletteId)
             if (normPal !== "auto") {
@@ -529,7 +529,7 @@ Singleton {
         if (!root.customHyprStyle) return
         var actOp = Number(root.hyprActiveOpacity).toFixed(2)
         var inactOp = Number(root.hyprInactiveOpacity).toFixed(2)
-        var effRounding = (root.styleProfile === "sharp" && !root.customHyprRounding) ? 0 : root.hyprRounding
+        var effRounding = (root.styleProfile === "solid" && !root.customHyprRounding) ? 0 : root.hyprRounding
         var luaExpr = "hl.config({ general = { gaps_in = " + root.hyprGapsIn
             + ", gaps_out = " + root.hyprGapsOut
             + ", border_size = " + root.hyprBorderSize
@@ -898,7 +898,7 @@ Singleton {
     function resetDefaults() {
         recordUndo(root.language === "en" ? "Reset to defaults" : "Varsayılan ayarlara dönüldü")
         language = root.defaultLanguage
-        styleProfile = "rounded"
+        styleProfile = "glass"
         colorSource = "wallpaper"
         paletteId = "auto"
         wallpaperStage = "carousel"
@@ -1181,7 +1181,7 @@ Singleton {
         if (s.indexOf("clipboard") >= 0) return en ? "Clipboard history" : "Pano geçmişi"
         if (s.indexOf("\"settings\"") >= 0) return en ? "Enyxma Settings window" : "Enyxma Ayarlar penceresi"
         if (s.indexOf("\"kit\"") >= 0) return en ? "Enyxma Kit — Shortcuts, Commands, Tools" : "Enyxma Kit — Kısayollar, Komutlar, Araçlar"
-        if (s.indexOf("\"wallpaper\", \"cycle\"") >= 0 || s.indexOf("\"theme\", \"cycleProfile\"") >= 0) return en ? "Cycle style profile — Sharp / Rounded" : "Stil profilini değiştir — Keskin / Yuvarlatılmış"
+        if (s.indexOf("\"wallpaper\", \"cycle\"") >= 0 || s.indexOf("\"theme\", \"cycleProfile\"") >= 0) return en ? "Cycle surface style — Solid / Glass" : "Yüzey stilini değiştir — Solid / Glass"
         if (s.indexOf("\"wallpaper\", \"toggle\"") >= 0) return en ? "Wallpaper gallery" : "Duvar kağıdı galerisi"
         if (s.indexOf("screenshot_studio") >= 0) return en ? "Screenshot & annotation studio" : "Ekran alıntısı ve çizim stüdyosu"
         if (s.indexOf("screenshot_save_full") >= 0) return en ? "Save full-screen capture" : "Tam ekran görüntüsü kaydet"

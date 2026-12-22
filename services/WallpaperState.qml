@@ -35,7 +35,7 @@ Singleton {
     property string _lastTechnicalTone: "amber"
 
     // Geriye dönük uyumluluk salt-okunur köprüleri
-    readonly property string currentTheme: (SettingsState.styleProfile === "sharp") ? "gotham" : "dynamic"
+    readonly property string currentTheme: (SettingsState.styleProfile === "solid") ? "gotham" : "dynamic"
     readonly property string gothamTone: (SettingsState.paletteId === "crimson" || SettingsState.paletteId === "arkham" || SettingsState.paletteId === "amber")
         ? SettingsState.paletteId
         : root._lastTechnicalTone
@@ -121,7 +121,7 @@ Singleton {
 
     // ── Kanonik Tema Motoru Tetikleyicisi ────────────────────────────
     function applyCurrentTheme() {
-        var prof = SettingsState.styleProfile || "rounded"
+        var prof = SettingsState.styleProfile || "glass"
         var src = SettingsState.colorSource || "wallpaper"
         var pal = SettingsState.paletteId || "auto"
 
@@ -152,10 +152,10 @@ Singleton {
     }
 
     function cycleStyleProfile() {
-        var next = (SettingsState.styleProfile === "sharp") ? "rounded" : "sharp"
-        var label = (next === "sharp")
-            ? I18n.t("Keskin Stil — Kenara Yaslı Mimari", "Sharp Style — Docked Architecture")
-            : I18n.t("Yuvarlatılmış Stil — Yüzen Cam", "Rounded Style — Floating Glass")
+        var next = (SettingsState.styleProfile === "solid") ? "glass" : "solid"
+        var label = (next === "solid")
+            ? I18n.t("Solid — Mat Koyu Yüzey", "Solid — Matte Dark Surface")
+            : I18n.t("Glass — Yüzen Cam Yüzey", "Glass — Floating Glass Surface")
         root.setStyleProfile(next)
         Quickshell.execDetached([
             "notify-send", "-a", "Enyxma", "-t", "2200",
@@ -196,14 +196,14 @@ Singleton {
 
     function setThemePreset(presetName) {
         var name = String(presetName || "").trim().toLowerCase()
-        if (name === "gotham" || name === "sharp") {
-            SettingsState.setStyleProfile("sharp", false)
+        if (name === "gotham" || name === "sharp" || name === "solid") {
+            SettingsState.setStyleProfile("solid", false)
             if (SettingsState.colorSource !== "palette" || !ColorPalette.isFixedTechnicalPalette(SettingsState.paletteId)) {
                 SettingsState.setColorPalette("palette", root._lastTechnicalTone || "amber", true)
             }
             root.applyCurrentTheme()
         } else {
-            SettingsState.setStyleProfile("rounded", false)
+            SettingsState.setStyleProfile("glass", false)
             SettingsState.setColorPalette("wallpaper", "auto", true)
             root.applyCurrentTheme()
         }
@@ -253,7 +253,7 @@ Singleton {
     function generateThemeFromImage(rawPath) {
         if (!rawPath || rawPath.length === 0) return
         runThemeApply([
-            root.themeApplyBin, "image", rawPath, SettingsState.styleProfile || "rounded"
+            root.themeApplyBin, "image", rawPath, SettingsState.styleProfile || "glass"
         ])
     }
 
@@ -262,7 +262,7 @@ Singleton {
         var hex = String(hexColor).trim()
         if (!/^#?[0-9a-fA-F]{6}$/.test(hex)) return
         runThemeApply([
-            root.themeApplyBin, "color", hex, SettingsState.styleProfile || "rounded", SettingsState.paletteId || "custom"
+            root.themeApplyBin, "color", hex, SettingsState.styleProfile || "glass", SettingsState.paletteId || "custom"
         ])
     }
 
@@ -353,7 +353,7 @@ Singleton {
         SettingsState.migrateLegacyTheme(root._legacyTheme, root._legacyTone, root._legacyPaletteId)
 
         if (!root.currentWallpaper || root.currentWallpaper.length === 0) {
-            root.currentWallpaper = (SettingsState.styleProfile === "sharp")
+            root.currentWallpaper = (SettingsState.styleProfile === "solid")
                 ? root.defaultGothamWallpaper
                 : root.defaultWallpaper
         } else if (migrated) {

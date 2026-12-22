@@ -126,8 +126,25 @@ Singleton {
     readonly property color danger: root._fixed ? root._fixed.danger : root._liveDanger
     readonly property color dangerFg: root._fixed ? root._fixed.dangerFg : root._liveDangerFg
 
+    // Solid profil için yüksek kontrastlı nötr koyu mat yüzey katmanları
+    readonly property color solidBg: "#07080b"
+    readonly property color solidSurface: "#0b0d12"
+    readonly property color solidContainer: "#11141c"
+    readonly property color solidContainerHigh: "#171b26"
+    readonly property color solidOutline: "#222834"
+    readonly property color solidFg: "#e2e8f0"
+    readonly property color solidVariantFg: "#94a3b8"
+
     // Gelecek açık tema desteği için yüzey parlaklık ölçümü
     readonly property bool isLight: (0.299 * root.surface.r + 0.587 * root.surface.g + 0.114 * root.surface.b) > 0.5
+
+    function activePaletteName(isEn) {
+        if (root.colorSource === "wallpaper" || root.paletteId === "auto") {
+            return isEn ? "Wallpaper Auto" : "Duvar Kağıdı"
+        }
+        var entry = root.paletteById(root.paletteId)
+        return entry ? entry.name : root.paletteId
+    }
 
     function paletteById(id) {
         var key = String(id || "").trim().toLowerCase()

@@ -4,33 +4,35 @@ import QtQuick
 import "."
 
 /**
- * StyleTokens — tema adından bağımsız geometri, yüzey, tipografi ve hareket token'ları.
+ * StyleTokens — evrensel yüzey ve geometri token'ları.
  *
  * Renk bilgisi taşımaz; tüm renkler ColorPalette singleton'ından gelir.
  * Profil kimliği SettingsState.styleProfile üzerinden okunur:
- *   - "sharp"   : keskin 0 px köşeler, kenara yaslı bar, üst vurgu şeridi
- *   - "rounded" : yuvarlatılmış köşeler, yüzen cam bar, yumuşak kartlar
+ *   - "solid" : opak mat koyu yüzey, 0 px keskin köşeler, kenara yaslı bar
+ *   - "glass" : yarı saydam buzlu cam yüzey, yumuşak köşeler, yüzen bar
  */
 Singleton {
     id: root
 
-    readonly property string profileId: (SettingsState.styleProfile === "sharp") ? "sharp" : "rounded"
-    readonly property bool isSharp: root.profileId === "sharp"
+    readonly property string profileId: (SettingsState.styleProfile === "solid" || SettingsState.styleProfile === "sharp") ? "solid" : "glass"
+    readonly property bool isSolid: root.profileId === "solid"
+    readonly property bool isSharp: root.isSolid
+    readonly property string profileLabel: root.isSolid ? "Solid" : "Glass"
 
     readonly property var profiles: [
         {
-            id: "sharp",
-            nameTr: "Keskin",
-            nameEn: "Sharp",
-            descTr: "0 px köşe, kenara yaslı çubuk, teknik çizgi dili",
-            descEn: "0 px corners, docked bar, technical hairline chrome"
+            id: "solid",
+            nameTr: "Solid",
+            nameEn: "Solid",
+            descTr: "Mat koyu yüzey, 0 px köşe, kenara yaslı düz çubuk",
+            descEn: "Matte dark surface, 0 px corners, docked flat bar"
         },
         {
-            id: "rounded",
-            nameTr: "Yuvarlatılmış",
-            nameEn: "Rounded",
-            descTr: "Yumuşak köşeler, yüzen cam çubuk, katmanlı kartlar",
-            descEn: "Soft corners, floating glass bar, layered cards"
+            id: "glass",
+            nameTr: "Glass",
+            nameEn: "Glass",
+            descTr: "Yarı saydam cam yüzey, yumuşak köşe, yüzen çubuk",
+            descEn: "Translucent glass surface, soft corners, floating bar"
         }
     ]
 
@@ -46,35 +48,35 @@ Singleton {
 
     // ── Geometri ve Yarıçaplar ───────────────────────────────────────
     readonly property int borderWidth: 1
-    readonly property int radiusPanel: root.isSharp ? 0 : 14
-    readonly property int radiusCard: root.isSharp ? 0 : 10
+    readonly property int radiusPanel: root.isSolid ? 0 : 14
+    readonly property int radiusCard: root.isSolid ? 0 : 10
     readonly property int radiusWidget: root.radiusCard
-    readonly property int radiusButton: root.isSharp ? 0 : 8
-    readonly property int radiusSmall: root.isSharp ? 0 : 6
-    readonly property int radiusPill: root.isSharp ? 0 : 999
+    readonly property int radiusButton: root.isSolid ? 0 : 8
+    readonly property int radiusSmall: root.isSolid ? 0 : 6
+    readonly property int radiusPill: root.isSolid ? 0 : 999
 
-    readonly property int sliderThumbWidth: root.isSharp ? 8 : 14
+    readonly property int sliderThumbWidth: root.isSolid ? 8 : 14
     readonly property int sliderThumbHeight: 14
-    readonly property int sliderThumbRadius: root.isSharp ? 0 : 7
+    readonly property int sliderThumbRadius: root.isSolid ? 0 : 7
 
     // ── Yapısal Yüzey ve Krom Kuralları ──────────────────────────────
-    readonly property bool hasTopAccentBar: root.isSharp
-    readonly property bool hasLeftAccentBar: root.isSharp
-    readonly property bool uppercaseLabels: root.isSharp
-    readonly property bool osdSegmented: root.isSharp
-    readonly property bool clockStacked: root.isSharp
-    readonly property string workspaceStyle: root.isSharp ? "cells" : "pills"
-    readonly property string barMode: root.isSharp ? "docked" : "floating"
-    readonly property string closeGlyph: root.isSharp ? "×" : "✕"
+    readonly property bool hasTopAccentBar: root.isSolid
+    readonly property bool hasLeftAccentBar: root.isSolid
+    readonly property bool uppercaseLabels: root.isSolid
+    readonly property bool osdSegmented: root.isSolid
+    readonly property bool clockStacked: root.isSolid
+    readonly property string workspaceStyle: root.isSolid ? "cells" : "pills"
+    readonly property string barMode: root.isSolid ? "docked" : "floating"
+    readonly property string closeGlyph: root.isSolid ? "×" : "✕"
 
     // ── Üst Çubuk ve Açılır Panel Ölçüleri ───────────────────────────
-    readonly property int barMarginTop: root.isSharp ? 0 : 4
-    readonly property int barMarginSide: root.isSharp ? 0 : 8
-    readonly property int barHeight: (root.isSharp ? 34 : 36) + SettingsState.barHeightOffset
-    readonly property int panelTopMargin: root.isSharp
+    readonly property int barMarginTop: root.isSolid ? 0 : 4
+    readonly property int barMarginSide: root.isSolid ? 0 : 8
+    readonly property int barHeight: (root.isSolid ? 34 : 36) + SettingsState.barHeightOffset
+    readonly property int panelTopMargin: root.isSolid
         ? (root.barHeight + 8)
         : (root.barHeight + root.barMarginTop + 8)
-    readonly property int panelRightMargin: root.isSharp ? 8 : 12
+    readonly property int panelRightMargin: root.isSolid ? 8 : 12
 
     readonly property int panelWidthCompact: 360
     readonly property int panelWidthStandard: 384
@@ -92,9 +94,9 @@ Singleton {
 
     // ── Tipografi ────────────────────────────────────────────────────
     readonly property string fontFamily: "Inter"
-    readonly property string fontDisplay: root.isSharp ? "Orbitron" : "Inter"
+    readonly property string fontDisplay: root.isSolid ? "Orbitron" : "Inter"
     readonly property string fontMono: "JetBrainsMono Nerd Font"
-    readonly property string fontPanelBody: root.isSharp ? root.fontMono : root.fontFamily
+    readonly property string fontPanelBody: root.isSolid ? root.fontMono : root.fontFamily
     readonly property int fontSizeXS: 9
     readonly property int fontSizeSmall: 11
     readonly property int fontSizeNormal: 13
@@ -105,12 +107,12 @@ Singleton {
     readonly property real panelOpacity: 0.95
     readonly property real surface1Opacity: 0.50
     readonly property real surface2Opacity: 0.70
-    readonly property real scrimOpacity: root.isSharp ? 0.88 : 1.0
-    readonly property real borderSubtleAlpha: root.isSharp ? 0.65 : 0.20
-    readonly property real borderFocusAlpha: 0.60
+    readonly property real scrimOpacity: root.isSolid ? 0.88 : 1.0
+    readonly property real borderSubtleAlpha: root.isSolid ? 0.72 : 0.24
+    readonly property real borderFocusAlpha: 0.55
 
     // ── Profil Varsayılan Hyprland Geometrisi ────────────────────────
-    readonly property int defaultHyprRounding: root.isSharp ? 0 : 8
+    readonly property int defaultHyprRounding: root.isSolid ? 0 : 8
     readonly property int defaultHyprGapsIn: 4
     readonly property int defaultHyprGapsOut: 8
     readonly property int defaultHyprBorderSize: 2

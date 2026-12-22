@@ -218,7 +218,7 @@ PanelWindow {
             anchors.fill: parent
             active: WallpaperState.pickerVisible || root.reveal > 0.0
             visible: root.showPalettes || root.filteredWallpapers.length > 0
-            sourceComponent: Theme.isGotham ? gothamStageComponent : dynamicStageComponent
+            sourceComponent: (SettingsState.wallpaperStage === "console") ? gothamStageComponent : dynamicStageComponent
             onLoaded: {
                 if (WallpaperState.pickerVisible) {
                     stageHost.forceActiveFocus()

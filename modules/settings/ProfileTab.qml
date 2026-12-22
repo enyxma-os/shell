@@ -47,7 +47,7 @@ Flickable {
                 spacing: 4
 
                 Text {
-                    text: "ENYXMA OS // " + (Theme.isGotham ? "GOTHAM 2.0" : I18n.t("DİNAMİK MATUGEN", "DYNAMIC MATUGEN"))
+                    text: "ENYXMA OS // " + I18n.upper(StyleTokens.profileLabel) + " · " + I18n.upper(ColorPalette.activePaletteName(I18n.isEn))
                     color: Theme.accent
                     font.family: Theme.fontMono
                     font.pixelSize: 10

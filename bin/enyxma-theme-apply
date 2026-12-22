@@ -31,43 +31,43 @@ fi
 CFG="$SHELL_DIR/matugen.toml"
 
 normalize_profile() {
-  case "${1:-rounded}" in
-    sharp|gotham) printf '%s\n' "sharp" ;;
-    *) printf '%s\n' "rounded" ;;
+  case "${1:-glass}" in
+    solid|sharp|gotham) printf '%s\n' "solid" ;;
+    *) printf '%s\n' "glass" ;;
   esac
 }
 
 # Geriye dönük `preset` CLI uyumluluğunu yeni kanonik modlara çevir
-STYLE_PROFILE="rounded"
+STYLE_PROFILE="glass"
 COLOR_SOURCE="wallpaper"
 PALETTE_ID="auto"
 
 if [ "$MODE" = "preset" ]; then
-  if [ "$TARGET" = "gotham" ] || [ "$TARGET" = "sharp" ]; then
+  if [ "$TARGET" = "gotham" ] || [ "$TARGET" = "sharp" ] || [ "$TARGET" = "solid" ]; then
     MODE="palette"
     TARGET="${ARG3:-amber}"
-    STYLE_PROFILE="sharp"
+    STYLE_PROFILE="solid"
   else
     MODE="image"
     TARGET="${ARG3:-$SHELL_DIR/assets/wallpapers/enyxma-obsidian-monolith.jpg}"
-    STYLE_PROFILE="rounded"
+    STYLE_PROFILE="glass"
   fi
 elif [ "$MODE" = "palette" ]; then
-  STYLE_PROFILE="$(normalize_profile "${ARG3:-rounded}")"
+  STYLE_PROFILE="$(normalize_profile "${ARG3:-glass}")"
   COLOR_SOURCE="palette"
   PALETTE_ID="$TARGET"
 elif [ "$MODE" = "color" ]; then
-  STYLE_PROFILE="$(normalize_profile "${ARG3:-rounded}")"
+  STYLE_PROFILE="$(normalize_profile "${ARG3:-glass}")"
   COLOR_SOURCE="palette"
   PALETTE_ID="${ARG4:-custom}"
 else
   MODE="image"
-  STYLE_PROFILE="$(normalize_profile "${ARG3:-rounded}")"
+  STYLE_PROFILE="$(normalize_profile "${ARG3:-glass}")"
   COLOR_SOURCE="wallpaper"
   PALETTE_ID="auto"
 fi
 
-if [ "$STYLE_PROFILE" = "sharp" ]; then
+if [ "$STYLE_PROFILE" = "solid" ]; then
   LEGACY_PRESET="gotham"
   STYLE_ROUNDING="0"
   STYLE_GAPS_IN="4"
@@ -313,7 +313,7 @@ run_matugen_atomic() {
   fi
 
   if [ -f "$stage_dir/hyprlock.conf" ]; then
-    if [ "$STYLE_PROFILE" = "sharp" ]; then
+    if [ "$STYLE_PROFILE" = "solid" ]; then
       sed -i \
         -e "s|rounding = 16|rounding = 0|g" \
         -e "s|font_family = JetBrainsMono Nerd Font Bold|font_family = Orbitron|g" \
@@ -340,7 +340,7 @@ apply_technical_palette() {
 
   local lock_round="16"
   local lock_font="JetBrainsMono Nerd Font"
-  if [ "$STYLE_PROFILE" = "sharp" ]; then
+  if [ "$STYLE_PROFILE" = "solid" ]; then
     lock_round="0"
     lock_font="Orbitron"
   fi

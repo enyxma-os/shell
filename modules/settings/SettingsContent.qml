@@ -379,7 +379,7 @@ Item {
                 spacing: 6
 
                 Text {
-                    text: Theme.isGotham ? "GOTHAM 2.0" : I18n.t("DİNAMİK", "DYNAMIC")
+                    text: I18n.upper(StyleTokens.profileLabel) + " · " + I18n.upper(ColorPalette.activePaletteName(I18n.isEn))
                     color: Theme.accent
                     font.family: Theme.fontMono
                     font.pixelSize: 9

@@ -4,14 +4,13 @@ import QtQuick
 import "../services"
 
 /**
- * EnyxmaOverlayWindow — Ortak tembel yüklemeli (lazy-loading) overlay pencere bileşeni.
+ * EnyxmaOverlayWindow — Ortak tembel yüklemeli overlay pencere bileşeni.
  *
  * Tüm açılır panellerin ortak davranışını tek noktada toplar:
  *   - Dışarıya tıklama ve Esc ile kapatma
- *   - Klavye odağı yönetimi (OnDemand)
- *   - Aktif temaya göre Dynamic / Gotham bileşen seçimi
- *   - Kapalıyken iç panel ağacını bellekten düşüren tembel Loader (keepLoaded: false)
- *   - Gizli pencere animasyon kilitlenmesini önleyen visible koruyucusu
+ *   - Klavye odağı yönetimi (OnDemand / Exclusive)
+ *   - Tek `contentComponent` veya geçiş dönemi ikili bileşen desteği
+ *   - Kapalıyken iç panel ağacını bellekten düşüren tembel Loader
  */
 PanelWindow {
     id: root
@@ -24,6 +23,7 @@ PanelWindow {
     property bool keepLoaded: false
     property bool exclusiveFocus: false
     property real scrimOpacity: 0.0
+    property Component contentComponent: null
     property Component dynamicComponent: null
     property Component gothamComponent: null
     readonly property alias panelItem: panelLoader.item
@@ -96,7 +96,9 @@ PanelWindow {
             anchors.fill: parent
             focus: root.isOpen
             active: root.keepLoaded || root.isOpen || contentHost.opacity > 0.0
-            sourceComponent: Theme.isGotham ? root.gothamComponent : root.dynamicComponent
+            sourceComponent: root.contentComponent
+                ? root.contentComponent
+                : (StyleTokens.isSharp ? root.gothamComponent : root.dynamicComponent)
 
             onLoaded: {
                 if (root.isOpen) {

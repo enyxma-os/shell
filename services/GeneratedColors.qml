@@ -38,7 +38,7 @@ Singleton {
     readonly property color dangerFg: ColorPalette.dangerFg
 
     function setPreset(name) {
-        SettingsState.setStyleProfile((name === "gotham" || name === "sharp") ? "sharp" : "rounded", true)
+        SettingsState.setStyleProfile((name === "gotham" || name === "sharp" || name === "solid") ? "solid" : "glass", true)
     }
 
     function setGothamTone(tone) {
