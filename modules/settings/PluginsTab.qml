@@ -13,7 +13,7 @@ Flickable {
     clip: true
     boundsBehavior: Flickable.StopAtBounds
 
-    readonly property int r: Theme.isGotham ? 0 : Theme.radiusSmall
+    readonly property int r: StyleTokens.isSolid ? 0 : Theme.radiusSmall
 
     readonly property var builtinModules: {
         var _l = I18n.lang
@@ -59,14 +59,14 @@ Flickable {
             headerRight: Row {
                 spacing: 6
                 Rectangle {
-                    implicitWidth: 84; implicitHeight: 22; radius: Theme.isGotham ? 0 : 6
+                    implicitWidth: 84; implicitHeight: 22; radius: StyleTokens.isSolid ? 0 : 6
                     color: plOpenMa.containsMouse ? Theme.surfaceHover : Theme.surface2
                     border.color: plOpenMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
                     Text { anchors.centerIn: parent; text: I18n.t("KLASÖRÜ AÇ", "OPEN FOLDER"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
                     MouseArea { id: plOpenMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: PluginState.openPluginsDir() }
                 }
                 Rectangle {
-                    implicitWidth: 58; implicitHeight: 22; radius: Theme.isGotham ? 0 : 6
+                    implicitWidth: 58; implicitHeight: 22; radius: StyleTokens.isSolid ? 0 : 6
                     color: plRefMa.containsMouse ? Theme.surfaceHover : Theme.surface2
                     border.color: plRefMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
                     Text { anchors.centerIn: parent; text: I18n.t("YENİLE", "REFRESH"); color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }

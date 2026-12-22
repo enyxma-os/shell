@@ -186,7 +186,7 @@ PanelWindow {
                 anchors.centerIn: parent
                 width: Math.min(parent.width - 80, 980)
                 height: Math.min(parent.height - 96, 650)
-                radius: Theme.isGotham ? 0 : Theme.radiusPanel
+                radius: StyleTokens.isSolid ? 0 : Theme.radiusPanel
                 color: Theme.bgPanel
                 border.color: Theme.borderSubtle
                 border.width: 1
@@ -194,7 +194,7 @@ PanelWindow {
 
                 // Gotham 2.0 üst 2px kehribar vurgu çizgisi
                 Rectangle {
-                    visible: Theme.isGotham
+                    visible: StyleTokens.isSolid
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -226,12 +226,12 @@ PanelWindow {
                             spacing: 10
 
                             Text {
-                                text: Theme.isGotham ? "ENYXMA // MEDYA" : I18n.t("Medya Stüdyosu", "Media Studio")
-                                color: Theme.isGotham ? Theme.accent : Theme.textPrimary
+                                text: StyleTokens.isSolid ? "ENYXMA // MEDYA" : I18n.t("Medya Stüdyosu", "Media Studio")
+                                color: StyleTokens.isSolid ? Theme.accent : Theme.textPrimary
                                 font.family: Theme.fontDisplay
                                 font.pixelSize: 13
                                 font.bold: true
-                                font.letterSpacing: Theme.isGotham ? 1.5 : 0.4
+                                font.letterSpacing: StyleTokens.isSolid ? 1.5 : 0.4
                             }
 
                             // Sekme Geçişi: Ekran Görüntüleri | Ekran Kayıtları
@@ -241,7 +241,7 @@ PanelWindow {
                                 Rectangle {
                                     implicitWidth: ssTabTxt.implicitWidth + 20
                                     implicitHeight: 28
-                                    radius: Theme.isGotham ? 0 : Theme.radiusButton
+                                    radius: StyleTokens.isSolid ? 0 : Theme.radiusButton
                                     color: MediaBrowserState.mode === "screenshots" ? Theme.surfaceActive : (ssTabMa.containsMouse ? Theme.surfaceHover : "transparent")
                                     border.color: MediaBrowserState.mode === "screenshots" ? Theme.accent : Theme.borderSubtle
                                     border.width: 1
@@ -268,7 +268,7 @@ PanelWindow {
                                 Rectangle {
                                     implicitWidth: vidTabTxt.implicitWidth + 20
                                     implicitHeight: 28
-                                    radius: Theme.isGotham ? 0 : Theme.radiusButton
+                                    radius: StyleTokens.isSolid ? 0 : Theme.radiusButton
                                     color: MediaBrowserState.mode === "videos" ? Theme.surfaceActive : (vidTabMa.containsMouse ? Theme.surfaceHover : "transparent")
                                     border.color: MediaBrowserState.mode === "videos" ? Theme.accent : Theme.borderSubtle
                                     border.width: 1
@@ -300,7 +300,7 @@ PanelWindow {
                                 visible: modalRoot.filterText.length > 0
                                 implicitWidth: fltTxt.implicitWidth + 16
                                 implicitHeight: 26
-                                radius: Theme.isGotham ? 0 : Theme.radiusSmall
+                                radius: StyleTokens.isSolid ? 0 : Theme.radiusSmall
                                 color: Theme.surface1
                                 border.color: Theme.accent
                                 border.width: 1
@@ -320,7 +320,7 @@ PanelWindow {
                             Rectangle {
                                 implicitWidth: newShotTxt.implicitWidth + 18
                                 implicitHeight: 28
-                                radius: Theme.isGotham ? 0 : Theme.radiusButton
+                                radius: StyleTokens.isSolid ? 0 : Theme.radiusButton
                                 color: newShotMa.containsMouse ? Theme.accent : Theme.surface1
                                 border.color: Theme.accent
                                 border.width: 1
@@ -347,7 +347,7 @@ PanelWindow {
                             Rectangle {
                                 implicitWidth: recBtnTxt.implicitWidth + 18
                                 implicitHeight: 28
-                                radius: Theme.isGotham ? 0 : Theme.radiusButton
+                                radius: StyleTokens.isSolid ? 0 : Theme.radiusButton
                                 color: recBtnMa.containsMouse ? Theme.surfaceHover : Theme.surface1
                                 border.color: recBtnMa.containsMouse ? Theme.accent : Theme.borderSubtle
                                 border.width: 1
@@ -375,7 +375,7 @@ PanelWindow {
                             Rectangle {
                                 width: 28
                                 height: 28
-                                radius: Theme.isGotham ? 0 : Theme.radiusButton
+                                radius: StyleTokens.isSolid ? 0 : Theme.radiusButton
                                 color: closeMa.containsMouse ? Theme.surfaceHover : Theme.surface1
                                 border.color: closeMa.containsMouse ? Theme.accent : Theme.borderSubtle
                                 border.width: 1
@@ -450,7 +450,7 @@ PanelWindow {
                             Rectangle {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                radius: Theme.isGotham ? 0 : Theme.radiusWidget
+                                radius: StyleTokens.isSolid ? 0 : Theme.radiusWidget
                                 color: Theme.bgDark
                                 border.color: modalRoot.confirmDelete ? Theme.danger : Theme.borderSubtle
                                 border.width: 1
@@ -478,7 +478,7 @@ PanelWindow {
                                         Layout.alignment: Qt.AlignHCenter
                                         width: 64
                                         height: 64
-                                        radius: Theme.isGotham ? 0 : 32
+                                        radius: StyleTokens.isSolid ? 0 : 32
                                         color: Theme.surface1
                                         border.color: Theme.accent
                                         border.width: 1
@@ -525,7 +525,7 @@ PanelWindow {
                                     anchors.margins: 12
                                     implicitWidth: toastTxt.implicitWidth + 20
                                     implicitHeight: 28
-                                    radius: Theme.isGotham ? 0 : Theme.radiusButton
+                                    radius: StyleTokens.isSolid ? 0 : Theme.radiusButton
                                     color: Theme.bgPanel
                                     border.color: Theme.accent
                                     border.width: 1
@@ -575,7 +575,7 @@ PanelWindow {
                                 Rectangle {
                                     implicitWidth: cpTxt.implicitWidth + 18
                                     implicitHeight: 30
-                                    radius: Theme.isGotham ? 0 : Theme.radiusButton
+                                    radius: StyleTokens.isSolid ? 0 : Theme.radiusButton
                                     color: cpMa.containsMouse ? Theme.accent : Theme.surface1
                                     border.color: cpMa.containsMouse ? Theme.accent : Theme.borderSubtle
                                     border.width: 1
@@ -606,7 +606,7 @@ PanelWindow {
                                     visible: modalRoot.currentItem && !modalRoot.currentItem.isVideo
                                     implicitWidth: edTxt.implicitWidth + 18
                                     implicitHeight: 30
-                                    radius: Theme.isGotham ? 0 : Theme.radiusButton
+                                    radius: StyleTokens.isSolid ? 0 : Theme.radiusButton
                                     color: edMa.containsMouse ? Theme.surfaceHover : Theme.surface1
                                     border.color: edMa.containsMouse ? Theme.accent : Theme.borderSubtle
                                     border.width: 1
@@ -634,7 +634,7 @@ PanelWindow {
                                 Rectangle {
                                     implicitWidth: dirTxt.implicitWidth + 16
                                     implicitHeight: 30
-                                    radius: Theme.isGotham ? 0 : Theme.radiusButton
+                                    radius: StyleTokens.isSolid ? 0 : Theme.radiusButton
                                     color: dirMa.containsMouse ? Theme.surfaceHover : Theme.surface1
                                     border.color: dirMa.containsMouse ? Theme.accent : Theme.borderSubtle
                                     border.width: 1
@@ -661,7 +661,7 @@ PanelWindow {
                                 Rectangle {
                                     implicitWidth: delTxt.implicitWidth + 16
                                     implicitHeight: 30
-                                    radius: Theme.isGotham ? 0 : Theme.radiusButton
+                                    radius: StyleTokens.isSolid ? 0 : Theme.radiusButton
                                     color: modalRoot.confirmDelete ? Theme.danger : (delMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
                                     border.color: (modalRoot.confirmDelete || delMa.containsMouse) ? Theme.danger : Theme.borderSubtle
                                     border.width: 1
@@ -730,7 +730,7 @@ PanelWindow {
 
                                 width: 136
                                 height: thumbStrip.height
-                                radius: Theme.isGotham ? 0 : Theme.radiusSmall
+                                radius: StyleTokens.isSolid ? 0 : Theme.radiusSmall
                                 color: Theme.surface1
                                 border.width: thumbCard.selected ? 2 : 1
                                 border.color: thumbCard.selected ? Theme.accent : (thumbMa.containsMouse ? Theme.borderFocus : Theme.borderSubtle)

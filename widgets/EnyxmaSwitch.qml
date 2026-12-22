@@ -5,11 +5,11 @@ Rectangle {
     id: root
 
     property bool checked: false
-    property bool gotham: Theme.isGotham
+    readonly property bool solid: StyleTokens.isSolid
 
     implicitWidth: 42
-    implicitHeight: gotham ? 20 : 22
-    radius: gotham ? 0 : 11
+    implicitHeight: solid ? 20 : 22
+    radius: solid ? 0 : 11
     color: checked ? Theme.accent : Theme.surface2
     border.color: checked ? Theme.accent : Theme.borderSubtle
     border.width: 1
@@ -20,9 +20,9 @@ Rectangle {
     }
 
     Rectangle {
-        width: root.gotham ? 14 : 16
-        height: root.gotham ? 14 : 16
-        radius: root.gotham ? 0 : 8
+        width: root.solid ? 14 : 16
+        height: root.solid ? 14 : 16
+        radius: root.solid ? 0 : 8
         anchors.verticalCenter: parent.verticalCenter
         x: root.checked ? parent.width - width - 3 : 3
         color: root.checked ? Theme.accentOn : Theme.textSecondary
@@ -33,4 +33,3 @@ Rectangle {
         }
     }
 }
-

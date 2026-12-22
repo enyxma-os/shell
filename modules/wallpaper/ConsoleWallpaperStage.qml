@@ -3,10 +3,9 @@ import QtQuick.Layouts
 import "../../services"
 
 /**
- * GothamWallpaperStage — Gotham 2.0 Mimari Gorsel Arsiv ve Indeks Konsolu.
+ * ConsoleWallpaperStage — Enyxma OS Film Şeridi Duvar Kağıdı Konsolu.
  *
- * Genis 16:9 ana onizleme ekrani ve altta yatay indeks film seridi ile
- * endustriyel duvar kagidi secim arayuzu sunar.
+ * Geniş 16:9 ana önizleme ekranı, birleşik 10 palet seçici ve alt film şeridi.
  */
 Item {
     id: stage
@@ -38,19 +37,20 @@ Item {
         anchors.centerIn: parent
         width: Math.min(parent.width - 80, 920)
         implicitHeight: consoleCol.implicitHeight + Theme.spacingMedium * 2
-        radius: 0
+        radius: Theme.radiusPanel
         color: Theme.bgPanel
         border.width: 1
         border.color: Theme.borderSubtle
 
-        // Ust 1px kehribar vurgu hatti
+        // Üst 2px vurgu hattı (Solid profilde)
         Rectangle {
+            visible: Theme.hasTopAccentBar
             anchors {
                 left: parent.left
                 right: parent.right
                 top: parent.top
             }
-            height: 1
+            height: 2
             color: Theme.accent
         }
 
@@ -79,7 +79,7 @@ Item {
                 spacing: Theme.spacingMedium
 
                 Text {
-                    text: I18n.t("GOTHAM // GÖRSEL ARŞİV", "GOTHAM // VISUAL ARCHIVE")
+                    text: I18n.t("ENYXMA // GÖRSEL ARŞİV", "ENYXMA // VISUAL ARCHIVE")
                     color: Theme.textPrimary
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeSmall
@@ -91,9 +91,9 @@ Item {
                     Layout.fillWidth: true
                 }
 
-                // Keskin segmentli tema secici
+                // Segmentli yüzey stili seçici (Solid / Glass)
                 Rectangle {
-                    implicitWidth: 196
+                    implicitWidth: 164
                     implicitHeight: 28
                     radius: Theme.radiusButton
                     color: Theme.bgDark
@@ -106,17 +106,12 @@ Item {
                         spacing: 2
 
                         Repeater {
-                            model: {
-                                var _l = I18n.lang
-                                return [
-                                    { id: "dynamic", label: I18n.t("DİNAMİK", "DYNAMIC") },
-                                    { id: "gotham",  label: "GOTHAM" }
-                                ]
-                            }
+                            model: StyleTokens.profiles
 
                             delegate: Rectangle {
+                                id: segBtn
                                 required property var modelData
-                                readonly property bool isSelected: WallpaperState.currentTheme === modelData.id
+                                readonly property bool isSelected: StyleTokens.profileId === modelData.id
 
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
@@ -127,8 +122,8 @@ Item {
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: modelData.label
-                                    color: isSelected ? Theme.accentOn : Theme.textSecondary
+                                    text: I18n.upper(I18n.isEn ? segBtn.modelData.nameEn : segBtn.modelData.nameTr)
+                                    color: segBtn.isSelected ? Theme.accentOn : Theme.textSecondary
                                     font.family: Theme.fontMono
                                     font.pixelSize: 10
                                     font.bold: true
@@ -141,8 +136,8 @@ Item {
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
-                                        if (WallpaperState.currentTheme !== modelData.id) {
-                                            Qt.callLater(function() { WallpaperState.setThemePreset(modelData.id) })
+                                        if (StyleTokens.profileId !== segBtn.modelData.id) {
+                                            Qt.callLater(function() { WallpaperState.setStyleProfile(segBtn.modelData.id) })
                                         }
                                         stage.refocusRequested()
                                     }
@@ -255,12 +250,12 @@ Item {
                 }
             }
 
-            // 2A. Gotham Renk Paletleri Gorunumu (showPalettes aktifken)
+            // 2A. Birleşik 10 Palet Seçici (showPalettes aktifken)
             Rectangle {
                 visible: stage.showPalettes
                 Layout.fillWidth: true
                 implicitHeight: 370
-                radius: 0
+                radius: Theme.radiusCard
                 color: Theme.bgDark
                 border.width: 1
                 border.color: Theme.borderSubtle
@@ -271,7 +266,7 @@ Item {
                     spacing: 14
 
                     Text {
-                        text: I18n.t("GOTHAM RENK TONU PALETLERİ", "GOTHAM TONE PALETTES")
+                        text: I18n.t("ENYXMA RENK PALETLERİ", "ENYXMA COLOR PALETTES")
                         color: Theme.textSecondary
                         font.family: Theme.fontMono
                         font.pixelSize: 11
@@ -279,34 +274,37 @@ Item {
                         font.letterSpacing: 1.4
                     }
 
-                    RowLayout {
+                    GridLayout {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        spacing: 12
+                        columns: 5
+                        columnSpacing: 10
+                        rowSpacing: 10
 
                         Repeater {
-                            model: WallpaperState.gothamPalettes
+                            model: ColorPalette.curatedPalettes
                             delegate: Rectangle {
+                                id: palTile
                                 required property var modelData
-                                readonly property bool active: WallpaperState.gothamTone === modelData.id
+                                readonly property bool active: ColorPalette.paletteId === modelData.id
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                radius: 0
+                                radius: Theme.radiusSmall
                                 color: Theme.surface1
                                 border.width: active ? 2 : 1
                                 border.color: active ? Theme.accent : (gpMa.containsMouse ? Theme.borderFocus : Theme.borderSubtle)
 
                                 ColumnLayout {
                                     anchors.fill: parent
-                                    anchors.margins: 10
-                                    spacing: 10
+                                    anchors.margins: 8
+                                    spacing: 8
 
                                     RowLayout {
                                         Layout.fillWidth: true
                                         Layout.fillHeight: true
                                         spacing: 0
                                         Repeater {
-                                            model: modelData.swatches
+                                            model: palTile.modelData.swatches
                                             delegate: Rectangle {
                                                 required property string modelData
                                                 Layout.fillWidth: true
@@ -319,20 +317,15 @@ Item {
                                     RowLayout {
                                         Layout.fillWidth: true
                                         Text {
-                                            text: modelData.name.toUpperCase()
-                                            color: active ? Theme.accent : Theme.textPrimary
+                                            text: palTile.modelData.id === "auto"
+                                                ? I18n.t("DUVAR KAĞIDI", "WALLPAPER")
+                                                : I18n.upper(palTile.modelData.name)
+                                            color: palTile.active ? Theme.accent : Theme.textPrimary
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 11
+                                            font.pixelSize: 10
                                             font.bold: true
+                                            elide: Text.ElideRight
                                             Layout.fillWidth: true
-                                        }
-                                        Text {
-                                            visible: active
-                                            text: I18n.t("AKTİF", "ACTIVE")
-                                            color: Theme.accent
-                                            font.family: Theme.fontMono
-                                            font.pixelSize: 9
-                                            font.bold: true
                                         }
                                     }
                                 }
@@ -343,7 +336,7 @@ Item {
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
-                                        WallpaperState.setGothamTone(modelData.id)
+                                        WallpaperState.setPalette(palTile.modelData.id)
                                         stage.refocusRequested()
                                     }
                                 }

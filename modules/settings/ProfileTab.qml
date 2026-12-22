@@ -17,7 +17,7 @@ Flickable {
     clip: true
     boundsBehavior: Flickable.StopAtBounds
 
-    readonly property int r: Theme.isGotham ? 0 : Theme.radiusSmall
+    readonly property int r: StyleTokens.isSolid ? 0 : Theme.radiusSmall
     readonly property string userName: Quickshell.env("USER") || "user"
     readonly property string facePath: (Quickshell.env("HOME") || "") + "/.face"
     property bool hasFace: false
@@ -79,7 +79,7 @@ Flickable {
             Rectangle {
                 width: 80
                 height: 80
-                radius: Theme.isGotham ? 0 : 14
+                radius: StyleTokens.isSolid ? 0 : 14
                 color: Theme.surface1
                 border.color: Theme.accent
                 border.width: 1
@@ -204,7 +204,7 @@ Flickable {
                         required property color modelData
                         width: 28
                         height: 12
-                        radius: Theme.isGotham ? 0 : 3
+                        radius: StyleTokens.isSolid ? 0 : 3
                         color: modelData
                         border.color: Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.5)
                         border.width: 1

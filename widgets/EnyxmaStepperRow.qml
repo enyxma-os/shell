@@ -8,7 +8,7 @@ Rectangle {
     property string title: ""
     property string subtitle: ""
     property string valueText: ""
-    property bool gotham: Theme.isGotham
+    readonly property bool solid: StyleTokens.isSolid
     property bool flat: false
     property bool showDivider: true
 
@@ -17,7 +17,7 @@ Rectangle {
 
     width: parent ? parent.width : 0
     height: 50
-    radius: flat ? 0 : (gotham ? 0 : Theme.radiusButton)
+    radius: flat ? 0 : (solid ? 0 : Theme.radiusButton)
     color: flat ? "transparent" : Theme.surface1
     border.color: Theme.borderSubtle
     border.width: flat ? 0 : 1
@@ -46,8 +46,8 @@ Rectangle {
                 width: parent.width
                 text: stp.title
                 color: Theme.textPrimary
-                font.family: stp.gotham ? Theme.fontMono : Theme.fontFamily
-                font.pixelSize: stp.gotham ? 11 : 12
+                font.family: stp.solid ? Theme.fontMono : Theme.fontFamily
+                font.pixelSize: stp.solid ? 11 : 12
                 font.bold: true
                 elide: Text.ElideRight
             }
@@ -65,7 +65,7 @@ Rectangle {
         Rectangle {
             implicitWidth: 28
             implicitHeight: 26
-            radius: stp.gotham ? 0 : Theme.radiusSmall
+            radius: stp.solid ? 0 : Theme.radiusSmall
             color: decMa.containsMouse ? Theme.surfaceHover : Theme.surface2
             border.color: decMa.containsMouse ? Theme.accent : Theme.borderSubtle
             border.width: 1
@@ -87,7 +87,7 @@ Rectangle {
         Rectangle {
             implicitWidth: 28
             implicitHeight: 26
-            radius: stp.gotham ? 0 : Theme.radiusSmall
+            radius: stp.solid ? 0 : Theme.radiusSmall
             color: incMa.containsMouse ? Theme.surfaceHover : Theme.surface2
             border.color: incMa.containsMouse ? Theme.accent : Theme.borderSubtle
             border.width: 1

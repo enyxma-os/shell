@@ -330,7 +330,7 @@ FocusScope {
         radius: Theme.radiusPanel
         color: Theme.bgPanel
         border.width: Theme.borderWidth
-        border.color: Theme.isGotham ? Theme.accent : Theme.borderSubtle
+        border.color: StyleTokens.isSolid ? Theme.accent : Theme.borderSubtle
         clip: true
 
         // Iceriye tiklamalar overlay'i kapatmasin
@@ -341,7 +341,7 @@ FocusScope {
 
         // Gotham ust vurgu seridi
         Rectangle {
-            visible: Theme.isGotham
+            visible: StyleTokens.isSolid
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
@@ -360,12 +360,12 @@ FocusScope {
                 spacing: 10
 
                 Text {
-                    text: Theme.isGotham ? "ENYXMA // KIT" : "✦ Enyxma Kit"
+                    text: StyleTokens.isSolid ? "ENYXMA // KIT" : "✦ Enyxma Kit"
                     color: Theme.accent
                     font.family: Theme.fontDisplay
                     font.pixelSize: 16
                     font.bold: true
-                    font.letterSpacing: Theme.isGotham ? 2.0 : 0.4
+                    font.letterSpacing: StyleTokens.isSolid ? 2.0 : 0.4
                 }
 
                 Text {

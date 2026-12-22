@@ -13,7 +13,7 @@ Flickable {
     clip: true
     boundsBehavior: Flickable.StopAtBounds
 
-    readonly property int r: Theme.isGotham ? 0 : Theme.radiusSmall
+    readonly property int r: StyleTokens.isSolid ? 0 : Theme.radiusSmall
 
     SettingsGrid {
         id: grid

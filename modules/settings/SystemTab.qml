@@ -14,7 +14,7 @@ Flickable {
     boundsBehavior: Flickable.StopAtBounds
 
     property int subTab: 0
-    readonly property int r: Theme.isGotham ? 0 : Theme.radiusSmall
+    readonly property int r: StyleTokens.isSolid ? 0 : Theme.radiusSmall
 
     SettingsGrid {
         id: grid
@@ -151,7 +151,7 @@ Flickable {
                 visible: SettingsState.isNixos
                 width: parent.width; height: 48; spacing: 10
                 Rectangle {
-                    width: 7; height: 7; radius: Theme.isGotham ? 0 : 4
+                    width: 7; height: 7; radius: StyleTokens.isSolid ? 0 : 4
                     color: !UpdateState.hasData ? Theme.textMuted : (UpdateState.staleCount > 0 ? Theme.accent : Theme.success)
                 }
                 Column {
@@ -170,7 +170,7 @@ Flickable {
                     }
                 }
                 Rectangle {
-                    implicitWidth: updBtnTxt.implicitWidth + 14; implicitHeight: 26; radius: Theme.isGotham ? 0 : 6
+                    implicitWidth: updBtnTxt.implicitWidth + 14; implicitHeight: 26; radius: StyleTokens.isSolid ? 0 : 6
                     color: UpdateState.justChecked ? Theme.surfaceActive : (updMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
                     border.color: UpdateState.justChecked ? Theme.success : (updMa.containsMouse ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.4)); border.width: 1
                     Text {
@@ -208,7 +208,7 @@ Flickable {
                             Text { text: cmdRow.modelData.cmd; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 10; elide: Text.ElideMiddle; width: parent.width }
                         }
                         Rectangle {
-                            width: 62; height: 24; radius: Theme.isGotham ? 0 : 6
+                            width: 62; height: 24; radius: StyleTokens.isSolid ? 0 : 6
                             color: cmdMa.containsMouse ? Theme.accent : Theme.bgDark
                             border.color: Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35); border.width: 1
                             Text { anchors.centerIn: parent; text: I18n.t("KOPYALA", "COPY"); color: cmdMa.containsMouse ? Theme.accentOn : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }

@@ -41,24 +41,24 @@ Item {
     }
 
     implicitWidth: hasItems ? trayContainer.implicitWidth : 0
-    implicitHeight: Theme.isGotham ? (parent ? parent.height : (Theme.barHeight - 1)) : Math.max(24, Theme.barHeight - 8)
+    implicitHeight: StyleTokens.isSolid ? (parent ? parent.height : (Theme.barHeight - 1)) : Math.max(24, Theme.barHeight - 8)
 
     Rectangle {
         id: trayContainer
         anchors.fill: parent
-        implicitWidth: trayRow.implicitWidth + (Theme.isGotham ? 12 : 16)
+        implicitWidth: trayRow.implicitWidth + (StyleTokens.isSolid ? 12 : 16)
         implicitHeight: root.implicitHeight
-        radius: Theme.isGotham ? 0 : (height / 2)
-        color: Theme.isGotham ? "transparent" : Theme.surface1
-        border.color: Theme.isGotham ? "transparent" : Theme.borderSubtle
-        border.width: Theme.isGotham ? 0 : Theme.borderWidth
+        radius: StyleTokens.isSolid ? 0 : (height / 2)
+        color: StyleTokens.isSolid ? "transparent" : Theme.surface1
+        border.color: StyleTokens.isSolid ? "transparent" : Theme.borderSubtle
+        border.width: StyleTokens.isSolid ? 0 : Theme.borderWidth
 
         RowLayout {
             id: trayRow
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: Theme.isGotham ? 2 : 6
+            spacing: StyleTokens.isSolid ? 2 : 6
 
             Repeater {
                 model: SystemTray.items
@@ -71,10 +71,10 @@ Item {
                     readonly property bool isPassive: !!(trayCell.modelData && trayCell.modelData.status === Status.Passive)
                     readonly property bool needsAttention: !!(trayCell.modelData && trayCell.modelData.status === Status.NeedsAttention)
 
-                    Layout.preferredWidth: Theme.isGotham ? 28 : 22
-                    Layout.fillHeight: Theme.isGotham
-                    Layout.preferredHeight: Theme.isGotham ? -1 : 22
-                    radius: Theme.isGotham ? 0 : 11
+                    Layout.preferredWidth: StyleTokens.isSolid ? 28 : 22
+                    Layout.fillHeight: StyleTokens.isSolid
+                    Layout.preferredHeight: StyleTokens.isSolid ? -1 : 22
+                    radius: StyleTokens.isSolid ? 0 : 11
                     color: trayCell.hovered ? Theme.surfaceHover : "transparent"
                     visible: !!trayCell.modelData
 
@@ -85,7 +85,7 @@ Item {
 
                     // Gotham 2.0 aktif hover alt vurgu çizgisi
                     Rectangle {
-                        visible: Theme.isGotham && trayCell.hovered
+                        visible: StyleTokens.isSolid && trayCell.hovered
                         anchors.bottom: parent.bottom
                         anchors.left: parent.left
                         anchors.right: parent.right
@@ -129,11 +129,11 @@ Item {
                         visible: trayCell.needsAttention
                         anchors.top: parent.top
                         anchors.right: parent.right
-                        anchors.topMargin: Theme.isGotham ? 6 : 2
-                        anchors.rightMargin: Theme.isGotham ? 5 : 2
+                        anchors.topMargin: StyleTokens.isSolid ? 6 : 2
+                        anchors.rightMargin: StyleTokens.isSolid ? 5 : 2
                         width: 5
                         height: 5
-                        radius: Theme.isGotham ? 0 : 3
+                        radius: StyleTokens.isSolid ? 0 : 3
                         color: Theme.accent
                     }
 
@@ -223,7 +223,7 @@ Item {
             anchors.fill: parent
             anchors.topMargin: 4
             color: Theme.bgGlass
-            radius: Theme.isGotham ? 0 : Theme.radiusSmall
+            radius: StyleTokens.isSolid ? 0 : Theme.radiusSmall
             border.color: Theme.borderSubtle
             border.width: 1
 

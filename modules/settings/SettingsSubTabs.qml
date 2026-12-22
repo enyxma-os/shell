@@ -11,7 +11,7 @@ RowLayout {
     property var tabs: []
     property int currentIndex: 0
 
-    readonly property int r: Theme.isGotham ? 0 : Theme.radiusSmall
+    readonly property int r: StyleTokens.isSolid ? 0 : Theme.radiusSmall
 
     width: parent ? parent.width : 0
     spacing: 6
@@ -34,12 +34,12 @@ RowLayout {
             Text {
                 id: tabLbl
                 anchors.centerIn: parent
-                text: Theme.isGotham ? I18n.upper(tabBtn.modelData) : tabBtn.modelData
+                text: StyleTokens.isSolid ? I18n.upper(tabBtn.modelData) : tabBtn.modelData
                 color: tabBtn.active ? Theme.accentOn : Theme.textSecondary
-                font.family: Theme.isGotham ? Theme.fontMono : Theme.fontFamily
-                font.pixelSize: Theme.isGotham ? 10 : 11
+                font.family: StyleTokens.isSolid ? Theme.fontMono : Theme.fontFamily
+                font.pixelSize: StyleTokens.isSolid ? 10 : 11
                 font.bold: true
-                font.letterSpacing: Theme.isGotham ? 0.6 : 0
+                font.letterSpacing: StyleTokens.isSolid ? 0.6 : 0
             }
 
             MouseArea {

@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import "../../services"
 
 /**
- * DynamicWallpaperStage — Tanzaku Akici Serit Karusel Duvar Kagidi Secicisi.
+ * CarouselWallpaperStage — Enyxma OS Yatay Akordeon Karusel Duvar Kağıdı Seçicisi.
  */
 Item {
     id: stage
@@ -53,7 +53,7 @@ Item {
         return xr
     }
 
-    // Tema Profili Secici Seridi
+    // Yüzey Stili Seçici Şeridi (Solid / Glass)
     Row {
         id: themePresetRow
         anchors.horizontalCenter: parent.horizontalCenter
@@ -62,17 +62,12 @@ Item {
         spacing: 10
 
         Repeater {
-            model: {
-                var _l = I18n.lang
-                return [
-                    { id: "dynamic", label: I18n.t("✦ DİNAMİK", "✦ DYNAMIC") },
-                    { id: "gotham",  label: "🦇 GOTHAM" }
-                ]
-            }
+            model: StyleTokens.profiles
 
             delegate: Rectangle {
+                id: profPill
                 required property var modelData
-                readonly property bool isSelected: WallpaperState.currentTheme === modelData.id
+                readonly property bool isSelected: StyleTokens.profileId === modelData.id
 
                 height: 28
                 width: presetTxt.implicitWidth + 24
@@ -86,28 +81,28 @@ Item {
                 Text {
                     id: presetTxt
                     anchors.centerIn: parent
-                    text: modelData.label
-                    color: isSelected ? Theme.accentOn : Theme.textPrimary
+                    text: I18n.upper(I18n.isEn ? profPill.modelData.nameEn : profPill.modelData.nameTr)
+                    color: profPill.isSelected ? Theme.accentOn : Theme.textPrimary
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeSmall
                     font.bold: true
                     font.letterSpacing: 1
                 }
 
-                    MouseArea {
-                        id: presetMa
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (WallpaperState.currentTheme !== modelData.id) {
-                                Qt.callLater(function() { WallpaperState.setThemePreset(modelData.id) })
-                            }
-                            stage.refocusRequested()
+                MouseArea {
+                    id: presetMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        if (StyleTokens.profileId !== profPill.modelData.id) {
+                            Qt.callLater(function() { WallpaperState.setStyleProfile(profPill.modelData.id) })
                         }
+                        stage.refocusRequested()
                     }
                 }
             }
+        }
 
         // Favori filtresi
         Rectangle {
@@ -137,13 +132,13 @@ Item {
         }
     }
 
-    // Dynamic Renk Paletleri Paneli (showPalettes aktifken)
+    // Birleşik Renk Paletleri Paneli (showPalettes aktifken)
     Rectangle {
         visible: stage.showPalettes
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -20
-        width: Math.min(parent.width - 120, 880)
-        height: 260
+        width: Math.min(parent.width - 120, 900)
+        height: 270
         radius: Theme.radiusPanel
         color: Theme.bgPanel
         border.width: 1
@@ -152,15 +147,16 @@ Item {
         GridLayout {
             anchors.fill: parent
             anchors.margins: 16
-            columns: 4
+            columns: 5
             columnSpacing: 10
             rowSpacing: 10
 
             Repeater {
-                model: WallpaperState.dynamicPalettes
+                model: ColorPalette.curatedPalettes
                 delegate: Rectangle {
+                    id: carPalTile
                     required property var modelData
-                    readonly property bool active: WallpaperState.activePaletteId === modelData.id
+                    readonly property bool active: ColorPalette.paletteId === modelData.id
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     radius: Theme.radiusWidget
@@ -178,7 +174,7 @@ Item {
                             Layout.fillHeight: true
                             spacing: 0
                             Repeater {
-                                model: modelData.swatches
+                                model: carPalTile.modelData.swatches
                                 delegate: Rectangle {
                                     required property string modelData
                                     Layout.fillWidth: true
@@ -190,11 +186,13 @@ Item {
 
                         Text {
                             Layout.fillWidth: true
-                            text: modelData.name
-                            color: active ? Theme.accent : Theme.textPrimary
+                            text: carPalTile.modelData.id === "auto"
+                                ? I18n.t("Duvar Kağıdı", "Wallpaper")
+                                : carPalTile.modelData.name
+                            color: carPalTile.active ? Theme.accent : Theme.textPrimary
                             font.family: Theme.fontFamily
                             font.pixelSize: 11
-                            font.bold: active
+                            font.bold: carPalTile.active
                             elide: Text.ElideRight
                         }
                     }
@@ -205,7 +203,7 @@ Item {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            WallpaperState.applyDynamicPalette(modelData.id, modelData.seed)
+                            WallpaperState.setPalette(carPalTile.modelData.id)
                             stage.refocusRequested()
                         }
                     }
@@ -214,7 +212,7 @@ Item {
         }
     }
 
-    // Ust Bilgi Satiri
+    // Üst Bilgi Satırı
     Item {
         id: headerRow
         visible: !stage.showPalettes
@@ -227,7 +225,7 @@ Item {
         Text {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            text: I18n.t("✦ ENYXMA DİNAMİK DUVAR KAĞITLARI", "✦ ENYXMA DYNAMIC WALLPAPERS")
+            text: I18n.t("ENYXMA DUVAR KAĞITLARI", "ENYXMA WALLPAPERS")
             color: Theme.textSecondary
             font.family: Theme.fontDisplay
             font.pixelSize: Theme.fontSizeSmall
@@ -274,21 +272,16 @@ Item {
                 opacity: near ? 1.0 : 0.0
 
                 Behavior on x {
-                    NumberAnimation {
-                        duration: 250
-                        easing.type: Easing.OutCubic
-                    }
+                    enabled: !Theme.reduceMotion
+                    NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
                 }
                 Behavior on width {
-                    NumberAnimation {
-                        duration: 250
-                        easing.type: Easing.OutCubic
-                    }
+                    enabled: !Theme.reduceMotion
+                    NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
                 }
                 Behavior on opacity {
-                    NumberAnimation {
-                        duration: 200
-                    }
+                    enabled: !Theme.reduceMotion
+                    NumberAnimation { duration: 200 }
                 }
 
                 // Dis Kart Cercevesi
@@ -301,9 +294,8 @@ Item {
                     border.color: cardItem.focused ? Theme.accent : Theme.borderSubtle
 
                     Behavior on border.color {
-                        ColorAnimation {
-                            duration: 180
-                        }
+                        enabled: !Theme.reduceMotion
+                        ColorAnimation { duration: 180 }
                     }
 
                     Item {
@@ -329,10 +321,41 @@ Item {
                             color: Theme.bgDark
                             opacity: cardItem.focused ? 0.0 : (Math.abs(cardItem.relIdx) === 1 ? 0.25 : 0.55)
                             Behavior on opacity {
-                                NumberAnimation {
-                                    duration: 180
-                                }
+                                enabled: !Theme.reduceMotion
+                                NumberAnimation { duration: 180 }
                             }
+                        }
+                    }
+                }
+
+                // Favori yıldız butonu (odaklı kartta sağ üst)
+                Rectangle {
+                    visible: cardItem.focused && !!cardItem.entry
+                    readonly property bool fav: cardItem.entry ? WallpaperState.isFavorite(cardItem.entry.filePath) : false
+                    width: 26
+                    height: 26
+                    radius: Theme.radiusSmall
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.margins: 10
+                    z: 12
+                    color: fav ? Theme.accent : Theme.bgDark
+                    border.color: fav ? Theme.accent : Theme.borderSubtle
+                    border.width: 1
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: parent.fav ? "★" : "☆"
+                        color: parent.fav ? Theme.accentOn : Theme.textPrimary
+                        font.pixelSize: 13
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (cardItem.entry) WallpaperState.toggleFavorite(cardItem.entry.filePath)
+                            stage.refocusRequested()
                         }
                     }
                 }

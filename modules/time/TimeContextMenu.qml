@@ -57,11 +57,11 @@ PanelWindow {
 
         color: Theme.bgPanel
         radius: Theme.radiusPanel
-        border.color: Theme.isGotham ? Theme.borderFocus : Theme.borderSubtle
+        border.color: StyleTokens.isSolid ? Theme.borderFocus : Theme.borderSubtle
         border.width: Theme.borderWidth
 
         Rectangle {
-            visible: Theme.isGotham
+            visible: StyleTokens.isSolid
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
@@ -136,7 +136,7 @@ PanelWindow {
                     Rectangle {
                         width: 16
                         height: 16
-                        radius: Theme.isGotham ? 0 : 4
+                        radius: StyleTokens.isSolid ? 0 : 4
                         color: TimeState.use24h ? Theme.accent : Theme.surface1
                         border.color: TimeState.use24h ? Theme.accent : Theme.borderSubtle
 
@@ -183,7 +183,7 @@ PanelWindow {
                     Rectangle {
                         width: 16
                         height: 16
-                        radius: Theme.isGotham ? 0 : 4
+                        radius: StyleTokens.isSolid ? 0 : 4
                         color: TimeState.showSeconds ? Theme.accent : Theme.surface1
                         border.color: TimeState.showSeconds ? Theme.accent : Theme.borderSubtle
 
@@ -282,7 +282,7 @@ PanelWindow {
                     Rectangle {
                         width: 50
                         height: 22
-                        radius: Theme.isGotham ? 0 : 4
+                        radius: StyleTokens.isSolid ? 0 : 4
                         color: FocusState.running ? Theme.danger : Theme.accent
 
                         Text {

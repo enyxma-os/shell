@@ -4,10 +4,11 @@ import QtQuick
 import "../../services"
 
 /**
- * WallpaperPicker — Enyxma Shell Duvar Kagidi Secici Yonlendiricisi.
+ * WallpaperPicker — Enyxma Shell Duvar Kağıdı Seçici Yönlendiricisi.
  *
- * Ortak filtreleme, klavye kisayollari, karartma katmani ve durum esitlemesini
- * yonetir; temaya gore DynamicWallpaperStage veya GothamWallpaperStage yukler.
+ * Ortak filtreleme, klavye kısayolları ve durum eşitlemesini yönetir;
+ * SettingsState.wallpaperStage tercihine göre ConsoleWallpaperStage veya
+ * CarouselWallpaperStage yükler.
  */
 PanelWindow {
     id: root
@@ -125,7 +126,7 @@ PanelWindow {
     Rectangle {
         anchors.fill: parent
         color: Theme.scrim
-        opacity: Theme.isGotham ? root.reveal : (root.reveal * 0.85)
+        opacity: StyleTokens.isSolid ? root.reveal : (root.reveal * 0.85)
 
         MouseArea {
             anchors.fill: parent
@@ -218,7 +219,7 @@ PanelWindow {
             anchors.fill: parent
             active: WallpaperState.pickerVisible || root.reveal > 0.0
             visible: root.showPalettes || root.filteredWallpapers.length > 0
-            sourceComponent: (SettingsState.wallpaperStage === "console") ? gothamStageComponent : dynamicStageComponent
+            sourceComponent: (SettingsState.wallpaperStage === "console") ? consoleStageComponent : carouselStageComponent
             onLoaded: {
                 if (WallpaperState.pickerVisible) {
                     stageHost.forceActiveFocus()
@@ -227,8 +228,8 @@ PanelWindow {
         }
 
         Component {
-            id: dynamicStageComponent
-            DynamicWallpaperStage {
+            id: carouselStageComponent
+            CarouselWallpaperStage {
                 anchors.fill: parent
                 wallpapers: root.filteredWallpapers
                 selectedIndex: root.selectedIndex
@@ -245,8 +246,8 @@ PanelWindow {
         }
 
         Component {
-            id: gothamStageComponent
-            GothamWallpaperStage {
+            id: consoleStageComponent
+            ConsoleWallpaperStage {
                 anchors.fill: parent
                 wallpapers: root.filteredWallpapers
                 selectedIndex: root.selectedIndex

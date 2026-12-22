@@ -15,11 +15,11 @@ Item {
     property var hostWindow: null
     property string globalFilter: ""
 
-    readonly property int r: Theme.isGotham ? 0 : Theme.radiusSmall
+    readonly property int r: StyleTokens.isSolid ? 0 : Theme.radiusSmall
 
     readonly property var navGroups: {
         var _l = I18n.lang
-        var up = Theme.isGotham
+        var up = StyleTokens.isSolid
         return [
             {
                 heading: I18n.t("01 · GENEL", "01 · OVERVIEW"),
@@ -127,12 +127,12 @@ Item {
                     Layout.fillWidth: true
                     spacing: 1
                     Text {
-                        text: Theme.isGotham ? "ENYXMA" : "Enyxma"
+                        text: StyleTokens.isSolid ? "ENYXMA" : "Enyxma"
                         color: Theme.textPrimary
                         font.family: Theme.fontDisplay
-                        font.pixelSize: Theme.isGotham ? 13 : 15
+                        font.pixelSize: StyleTokens.isSolid ? 13 : 15
                         font.bold: true
-                        font.letterSpacing: Theme.isGotham ? 1.4 : 0.2
+                        font.letterSpacing: StyleTokens.isSolid ? 1.4 : 0.2
                     }
                     Text {
                         text: I18n.t("AYARLAR", "SETTINGS")
@@ -278,10 +278,10 @@ Item {
                                     Rectangle {
                                         visible: navBtn.active
                                         anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
-                                        anchors.topMargin: Theme.isGotham ? 0 : 6
-                                        anchors.bottomMargin: Theme.isGotham ? 0 : 6
+                                        anchors.topMargin: StyleTokens.isSolid ? 0 : 6
+                                        anchors.bottomMargin: StyleTokens.isSolid ? 0 : 6
                                         width: 3
-                                        radius: Theme.isGotham ? 0 : 2
+                                        radius: StyleTokens.isSolid ? 0 : 2
                                         color: Theme.accent
                                     }
 
@@ -297,8 +297,8 @@ Item {
                                             Layout.fillWidth: true
                                             text: navBtn.modelData.label
                                             color: navBtn.active ? Theme.textPrimary : Theme.textSecondary
-                                            font.family: Theme.isGotham ? Theme.fontMono : Theme.fontFamily
-                                            font.pixelSize: Theme.isGotham ? 11 : 12
+                                            font.family: StyleTokens.isSolid ? Theme.fontMono : Theme.fontFamily
+                                            font.pixelSize: StyleTokens.isSolid ? 11 : 12
                                             font.bold: navBtn.active
                                             elide: Text.ElideRight
                                         }
@@ -437,12 +437,12 @@ Item {
                         spacing: 2
                         Text {
                             width: parent.width
-                            text: Theme.isGotham ? I18n.upper(root.currentNav.title) : root.currentNav.title
+                            text: StyleTokens.isSolid ? I18n.upper(root.currentNav.title) : root.currentNav.title
                             color: Theme.textPrimary
-                            font.family: Theme.isGotham ? Theme.fontMono : Theme.fontDisplay
-                            font.pixelSize: Theme.isGotham ? 15 : 17
+                            font.family: StyleTokens.isSolid ? Theme.fontMono : Theme.fontDisplay
+                            font.pixelSize: StyleTokens.isSolid ? 15 : 17
                             font.bold: true
-                            font.letterSpacing: Theme.isGotham ? 0.8 : 0
+                            font.letterSpacing: StyleTokens.isSolid ? 0.8 : 0
                             elide: Text.ElideRight
                         }
                         Text {

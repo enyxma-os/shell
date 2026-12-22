@@ -14,7 +14,7 @@ Flickable {
     boundsBehavior: Flickable.StopAtBounds
 
     property int subTab: 0
-    readonly property int r: Theme.isGotham ? 0 : Theme.radiusSmall
+    readonly property int r: StyleTokens.isSolid ? 0 : Theme.radiusSmall
 
     SettingsGrid {
         id: grid
@@ -33,7 +33,7 @@ Flickable {
             subtitle: I18n.t("Çözünürlük, yenileme hızı ve görüntü ölçeği", "Resolution, refresh rate, and display scale")
 
             headerRight: Rectangle {
-                implicitWidth: 64; implicitHeight: 22; radius: Theme.isGotham ? 0 : 6
+                implicitWidth: 64; implicitHeight: 22; radius: StyleTokens.isSolid ? 0 : 6
                 color: refMonMa.containsMouse ? Theme.surfaceHover : Theme.surface2
                 border.color: refMonMa.containsMouse ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.5); border.width: 1
                 Text { anchors.centerIn: parent; text: I18n.t("YENİLE", "REFRESH"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
@@ -150,7 +150,7 @@ Flickable {
             }
 
             EnyxmaStepperRow {
-                flat: true; showDivider: false; gotham: Theme.isGotham
+                flat: true; showDivider: false
                 title: I18n.t("Renk Sıcaklığı", "Color Temperature")
                 subtitle: I18n.t("Düşük Kelvin daha sıcak ton verir", "Lower Kelvin gives warmer tones")
                 valueText: SettingsState.nightLightTemp + " K"
@@ -209,7 +209,7 @@ Flickable {
             }
 
             EnyxmaStepperRow {
-                flat: true; gotham: Theme.isGotham
+                flat: true
                 title: I18n.t("Tuş Tekrar Hızı", "Repeat Rate")
                 subtitle: I18n.t("Saniyedeki tuş tekrar sayısı", "Key repeats per second")
                 valueText: SettingsState.kbRepeatRate + " /sn"
@@ -218,7 +218,7 @@ Flickable {
             }
 
             EnyxmaStepperRow {
-                flat: true; gotham: Theme.isGotham
+                flat: true
                 title: I18n.t("Tuş Tekrar Gecikmesi", "Repeat Delay")
                 subtitle: I18n.t("Tekrar başlamadan önce bekleme", "Delay before key repeat starts")
                 valueText: SettingsState.kbRepeatDelay + " ms"
@@ -227,7 +227,7 @@ Flickable {
             }
 
             EnyxmaStepperRow {
-                flat: true; gotham: Theme.isGotham
+                flat: true
                 title: I18n.t("Fare Hassasiyeti", "Pointer Sensitivity")
                 subtitle: I18n.t("Hyprland işaretçi hız çarpanı", "Hyprland pointer speed multiplier")
                 valueText: SettingsState.mouseSensitivity.toFixed(1)

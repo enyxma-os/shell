@@ -20,7 +20,7 @@ Rectangle {
 
     width: parent ? parent.width : 0
     height: subtitle.length > 0 ? 50 : 42
-    radius: Theme.isGotham ? 0 : Theme.radiusSmall
+    radius: StyleTokens.isSolid ? 0 : Theme.radiusSmall
     color: rowMa.containsMouse ? Theme.surfaceHover : "transparent"
 
     Rectangle {
@@ -73,7 +73,6 @@ Rectangle {
         }
 
         EnyxmaSwitch {
-            gotham: Theme.isGotham
             checked: root.checked
         }
     }

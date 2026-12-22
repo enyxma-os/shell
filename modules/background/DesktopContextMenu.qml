@@ -74,7 +74,7 @@ PanelWindow {
             radius: Theme.radiusPanel
             color: Theme.bgPanel
             border.width: Theme.borderWidth
-            border.color: Theme.isGotham ? Theme.accent : Theme.borderSubtle
+            border.color: StyleTokens.isSolid ? Theme.accent : Theme.borderSubtle
             clip: true
 
             scale: SystemState.desktopMenuVisible ? 1.0 : 0.96
@@ -93,7 +93,7 @@ PanelWindow {
 
             // Gotham ust vurgu cizgisi
             Rectangle {
-                visible: Theme.isGotham
+                visible: StyleTokens.isSolid
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.right: parent.right
@@ -115,14 +115,14 @@ PanelWindow {
                     spacing: 6
 
                     Text {
-                        text: Theme.isGotham
+                        text: StyleTokens.isSolid
                             ? I18n.t("ENYXMA // MASAÜSTÜ", "ENYXMA // DESKTOP")
                             : I18n.t("✦ Masaüstü", "✦ Desktop")
                         color: Theme.accent
-                        font.family: Theme.isGotham ? Theme.fontMono : Theme.fontDisplay
+                        font.family: StyleTokens.isSolid ? Theme.fontMono : Theme.fontDisplay
                         font.pixelSize: 10
                         font.bold: true
-                        font.letterSpacing: Theme.isGotham ? 1.4 : 0.4
+                        font.letterSpacing: StyleTokens.isSolid ? 1.4 : 0.4
                     }
 
                     Rectangle {

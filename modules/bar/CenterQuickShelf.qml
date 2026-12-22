@@ -45,7 +45,7 @@ Item {
         onTriggered: root.keepOpen = false
     }
 
-    implicitHeight: Theme.isGotham ? (Theme.barHeight - 1) : 24
+    implicitHeight: StyleTokens.isSolid ? (Theme.barHeight - 1) : 24
     width: isExpanded ? shelfBox.implicitWidth : (showPinnedBadges ? pinnedRow.implicitWidth : 0)
     visible: (SettingsState.centerQuickShelf && (width > 1 || isExpanded)) || showPinnedBadges
     clip: true
@@ -64,16 +64,16 @@ Item {
         signal clicked()
         signal rightClicked()
 
-        Layout.fillHeight: Theme.isGotham
-        implicitWidth: Theme.isGotham ? 30 : 24
-        implicitHeight: Theme.isGotham ? (Theme.barHeight - 1) : 22
-        radius: Theme.isGotham ? 0 : 11
+        Layout.fillHeight: StyleTokens.isSolid
+        implicitWidth: StyleTokens.isSolid ? 30 : 24
+        implicitHeight: StyleTokens.isSolid ? (Theme.barHeight - 1) : 22
+        radius: StyleTokens.isSolid ? 0 : 11
         color: btn.active
             ? Theme.surfaceActive
             : (btn.hovered ? Theme.surfaceHover : "transparent")
 
         Rectangle {
-            visible: Theme.isGotham && btn.active
+            visible: StyleTokens.isSolid && btn.active
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: 2
             color: btn.danger ? Theme.danger : Theme.accent
@@ -86,7 +86,7 @@ Item {
                 ? (btn.danger ? Theme.danger : Theme.accent)
                 : (btn.hovered ? Theme.textPrimary : Theme.textSecondary)
             font.family: Theme.fontMono
-            font.pixelSize: Theme.isGotham ? Theme.fontSizeNormal : 12
+            font.pixelSize: StyleTokens.isSolid ? Theme.fontSizeNormal : 12
         }
 
         MouseArea {
@@ -109,27 +109,27 @@ Item {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         height: parent.height
-        spacing: Theme.isGotham ? 0 : 4
+        spacing: StyleTokens.isSolid ? 0 : 4
 
         Rectangle {
             visible: FocusState.running
-            Layout.fillHeight: Theme.isGotham
-            implicitWidth: focusPinTxt.implicitWidth + (Theme.isGotham ? 12 : 14)
-            implicitHeight: Theme.isGotham ? parent.height : 24
-            radius: Theme.isGotham ? 0 : 12
-            color: Theme.isGotham ? Theme.surfaceActive : Theme.surface1
-            border.width: Theme.isGotham ? 0 : 1
+            Layout.fillHeight: StyleTokens.isSolid
+            implicitWidth: focusPinTxt.implicitWidth + (StyleTokens.isSolid ? 12 : 14)
+            implicitHeight: StyleTokens.isSolid ? parent.height : 24
+            radius: StyleTokens.isSolid ? 0 : 12
+            color: StyleTokens.isSolid ? Theme.surfaceActive : Theme.surface1
+            border.width: StyleTokens.isSolid ? 0 : 1
             border.color: Theme.accent
 
             Rectangle {
-                visible: Theme.isGotham
+                visible: StyleTokens.isSolid
                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
                 width: 1
                 color: Theme.borderSubtle
             }
 
             Rectangle {
-                visible: Theme.isGotham
+                visible: StyleTokens.isSolid
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                 height: 2
                 color: Theme.accent
@@ -154,23 +154,23 @@ Item {
 
         Rectangle {
             visible: SettingsState.keepAwake
-            Layout.fillHeight: Theme.isGotham
-            implicitWidth: Theme.isGotham ? 30 : 24
-            implicitHeight: Theme.isGotham ? parent.height : 24
-            radius: Theme.isGotham ? 0 : 12
-            color: Theme.isGotham ? Theme.surfaceActive : Theme.surface1
-            border.width: Theme.isGotham ? 0 : 1
+            Layout.fillHeight: StyleTokens.isSolid
+            implicitWidth: StyleTokens.isSolid ? 30 : 24
+            implicitHeight: StyleTokens.isSolid ? parent.height : 24
+            radius: StyleTokens.isSolid ? 0 : 12
+            color: StyleTokens.isSolid ? Theme.surfaceActive : Theme.surface1
+            border.width: StyleTokens.isSolid ? 0 : 1
             border.color: Theme.accent
 
             Rectangle {
-                visible: Theme.isGotham
+                visible: StyleTokens.isSolid
                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
                 width: 1
                 color: Theme.borderSubtle
             }
 
             Rectangle {
-                visible: Theme.isGotham
+                visible: StyleTokens.isSolid
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                 height: 2
                 color: Theme.accent
@@ -181,7 +181,7 @@ Item {
                 text: "󰅶"
                 color: Theme.accent
                 font.family: Theme.fontMono
-                font.pixelSize: Theme.isGotham ? Theme.fontSizeNormal : 12
+                font.pixelSize: StyleTokens.isSolid ? Theme.fontSizeNormal : 12
             }
 
             MouseArea {
@@ -197,11 +197,11 @@ Item {
         id: shelfBox
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        implicitWidth: shelfRow.implicitWidth + (Theme.isGotham ? 0 : 8)
-        implicitHeight: Theme.isGotham ? parent.height : 24
-        radius: Theme.isGotham ? 0 : 12
-        color: Theme.isGotham ? Theme.bgDark : Theme.surface1
-        border.width: Theme.isGotham ? 0 : Theme.borderWidth
+        implicitWidth: shelfRow.implicitWidth + (StyleTokens.isSolid ? 0 : 8)
+        implicitHeight: StyleTokens.isSolid ? parent.height : 24
+        radius: StyleTokens.isSolid ? 0 : 12
+        color: StyleTokens.isSolid ? Theme.bgDark : Theme.surface1
+        border.width: StyleTokens.isSolid ? 0 : Theme.borderWidth
         border.color: Theme.borderSubtle
         opacity: root.isExpanded ? 1.0 : 0.0
         visible: opacity > 0.01
@@ -215,10 +215,10 @@ Item {
             id: shelfRow
             anchors.centerIn: parent
             height: parent.height
-            spacing: Theme.isGotham ? 0 : 2
+            spacing: StyleTokens.isSolid ? 0 : 2
 
             Rectangle {
-                visible: Theme.isGotham
+                visible: StyleTokens.isSolid
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
                 color: Theme.borderSubtle
@@ -232,13 +232,13 @@ Item {
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeXS
                 font.bold: true
-                Layout.leftMargin: Theme.isGotham ? 8 : 6
-                Layout.rightMargin: Theme.isGotham ? 8 : 4
+                Layout.leftMargin: StyleTokens.isSolid ? 8 : 6
+                Layout.rightMargin: StyleTokens.isSolid ? 8 : 4
                 Layout.alignment: Qt.AlignVCenter
             }
 
             Rectangle {
-                visible: Theme.isGotham && root.hoveredLabel.length > 0
+                visible: StyleTokens.isSolid && root.hoveredLabel.length > 0
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
                 color: Theme.borderSubtle
@@ -253,7 +253,7 @@ Item {
             }
 
             Rectangle {
-                visible: Theme.isGotham
+                visible: StyleTokens.isSolid
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
                 color: Theme.borderSubtle
@@ -267,7 +267,7 @@ Item {
             }
 
             Rectangle {
-                visible: Theme.isGotham
+                visible: StyleTokens.isSolid
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
                 color: Theme.borderSubtle
@@ -281,7 +281,7 @@ Item {
             }
 
             Rectangle {
-                visible: Theme.isGotham
+                visible: StyleTokens.isSolid
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
                 color: Theme.borderSubtle
@@ -297,7 +297,7 @@ Item {
             }
 
             Rectangle {
-                visible: Theme.isGotham
+                visible: StyleTokens.isSolid
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
                 color: Theme.borderSubtle
@@ -313,7 +313,7 @@ Item {
             }
 
             Rectangle {
-                visible: Theme.isGotham
+                visible: StyleTokens.isSolid
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
                 color: Theme.borderSubtle

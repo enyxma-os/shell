@@ -13,7 +13,7 @@ Rectangle {
     default property alias content: bodyCol.data
     property alias headerRight: headerRightSlot.data
 
-    readonly property int r: Theme.isGotham ? 0 : Theme.radiusSmall
+    readonly property int r: StyleTokens.isSolid ? 0 : Theme.radiusSmall
 
     width: (parent && parent.colWidth > 0) ? parent.colWidth : 760
     implicitWidth: width
@@ -42,12 +42,12 @@ Rectangle {
 
                 Text {
                     Layout.fillWidth: true
-                    text: Theme.isGotham ? I18n.upper(root.title) : root.title
+                    text: StyleTokens.isSolid ? I18n.upper(root.title) : root.title
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
                     font.pixelSize: 10
                     font.bold: true
-                    font.letterSpacing: Theme.isGotham ? 1.0 : 0.3
+                    font.letterSpacing: StyleTokens.isSolid ? 1.0 : 0.3
                     elide: Text.ElideRight
                 }
 

@@ -24,8 +24,6 @@ PanelWindow {
     property bool exclusiveFocus: false
     property real scrimOpacity: 0.0
     property Component contentComponent: null
-    property Component dynamicComponent: null
-    property Component gothamComponent: null
     readonly property alias panelItem: panelLoader.item
 
     signal closeRequested()
@@ -97,8 +95,6 @@ PanelWindow {
             focus: root.isOpen
             active: root.keepLoaded || root.isOpen || contentHost.opacity > 0.0
             sourceComponent: root.contentComponent
-                ? root.contentComponent
-                : (StyleTokens.isSharp ? root.gothamComponent : root.dynamicComponent)
 
             onLoaded: {
                 if (root.isOpen) {

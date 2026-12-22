@@ -13,13 +13,7 @@ EnyxmaOverlayWindow {
     scrimOpacity: 0.56
     onCloseRequested: KitState.close()
 
-    dynamicComponent: Component {
-        KitContent {
-            anchors.fill: parent
-        }
-    }
-
-    gothamComponent: Component {
+    contentComponent: Component {
         KitContent {
             anchors.fill: parent
         }

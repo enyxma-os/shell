@@ -18,8 +18,7 @@ EnyxmaOverlayWindow {
     isOpen: ScreenTimeState.isOpen
     onCloseRequested: ScreenTimeState.close()
 
-    dynamicComponent: timePanelContent
-    gothamComponent: timePanelContent
+    contentComponent: timePanelContent
 
     Component {
         id: timePanelContent
@@ -27,8 +26,8 @@ EnyxmaOverlayWindow {
         Item {
             id: contentRoot
             anchors.fill: parent
-            readonly property real cardR: Theme.isGotham ? 0 : Theme.radiusWidget
-            readonly property real pillR: Theme.isGotham ? 0 : Theme.radiusSmall
+            readonly property real cardR: StyleTokens.isSolid ? 0 : Theme.radiusWidget
+            readonly property real pillR: StyleTokens.isSolid ? 0 : Theme.radiusSmall
 
             Rectangle {
                 id: panelCard
@@ -41,9 +40,9 @@ EnyxmaOverlayWindow {
                 width: 428
                 implicitHeight: bodyCol.implicitHeight + 28
                 color: Theme.bgPanel
-                radius: Theme.isGotham ? 0 : Theme.radiusPanel
+                radius: StyleTokens.isSolid ? 0 : Theme.radiusPanel
                 border.width: 1
-                border.color: Theme.isGotham ? Theme.borderFocus : Theme.borderSubtle
+                border.color: StyleTokens.isSolid ? Theme.borderFocus : Theme.borderSubtle
                 clip: true
 
         Behavior on anchors.topMargin {
@@ -53,7 +52,7 @@ EnyxmaOverlayWindow {
 
         // Gotham üst 2px vurgu çizgisi
         Rectangle {
-            visible: Theme.isGotham
+            visible: StyleTokens.isSolid
             anchors { left: parent.left; right: parent.right; top: parent.top }
             height: 2
             color: Theme.accent
@@ -250,7 +249,7 @@ EnyxmaOverlayWindow {
                                 spacing: 7
 
                                 Rectangle {
-                                    width: 8; height: 8; radius: Theme.isGotham ? 0 : 4
+                                    width: 8; height: 8; radius: StyleTokens.isSolid ? 0 : 4
                                     color: Theme.chartPalette[legRow.index % Theme.chartPalette.length]
                                 }
 
@@ -372,7 +371,7 @@ EnyxmaOverlayWindow {
                                             anchors.horizontalCenter: parent.horizontalCenter
                                             width: Math.min(26, parent.width - 6)
                                             height: wkBar.modelData.total > 0 ? Math.max(6, Math.round(parent.height * wkBar.ratio)) : 3
-                                            radius: Theme.isGotham ? 0 : 4
+                                            radius: StyleTokens.isSolid ? 0 : 4
                                             color: wkBar.sel ? Theme.accent
                                                 : (wkBar.modelData.total > 0 ? Theme.textSecondary : Theme.surface2)
                                             opacity: wkBar.sel ? 1.0 : (wkBar.modelData.total > 0 ? 0.55 : 0.35)
@@ -505,7 +504,7 @@ EnyxmaOverlayWindow {
                             Rectangle {
                                 Layout.fillWidth: true
                                 height: 10
-                                radius: Theme.isGotham ? 0 : 4
+                                radius: StyleTokens.isSolid ? 0 : 4
                                 color: Theme.surface2
                                 clip: true
 

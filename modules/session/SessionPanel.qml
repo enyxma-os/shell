@@ -20,8 +20,7 @@ EnyxmaOverlayWindow {
     scrimOpacity: 0.68
     onCloseRequested: SystemState.closeSessionMenu()
 
-    dynamicComponent: sessionModalComponent
-    gothamComponent: sessionModalComponent
+    contentComponent: sessionModalComponent
 
     Component {
         id: sessionModalComponent
@@ -90,15 +89,15 @@ EnyxmaOverlayWindow {
                 anchors.centerIn: parent
                 width: Math.min(parent.width - 64, 680)
                 implicitHeight: mainCol.implicitHeight + 36
-                radius: Theme.isGotham ? 0 : Theme.radiusPanel
+                radius: StyleTokens.isSolid ? 0 : Theme.radiusPanel
                 color: Theme.bgPanel
-                border.color: Theme.isGotham ? Theme.borderFocus : Theme.borderSubtle
+                border.color: Theme.panelBorder
                 border.width: 1
                 clip: true
 
                 // Gotham 2.0 üst 2px kehribar vurgu çizgisi
                 Rectangle {
-                    visible: Theme.isGotham
+                    visible: StyleTokens.isSolid
                     anchors { top: parent.top; left: parent.left; right: parent.right }
                     height: 2
                     color: Theme.accent
@@ -123,12 +122,12 @@ EnyxmaOverlayWindow {
                         Layout.fillWidth: true
 
                         Text {
-                            text: Theme.isGotham ? "ENYXMA // OTURUM" : I18n.t("Oturum ve Güç", "Session & Power")
-                            color: Theme.isGotham ? Theme.accent : Theme.textPrimary
+                            text: StyleTokens.isSolid ? I18n.t("ENYXMA // OTURUM", "ENYXMA // SESSION") : I18n.t("Oturum ve Güç", "Session & Power")
+                            color: StyleTokens.isSolid ? Theme.accent : Theme.textPrimary
                             font.family: Theme.fontDisplay
                             font.pixelSize: 13
                             font.bold: true
-                            font.letterSpacing: Theme.isGotham ? 1.5 : 0.4
+                            font.letterSpacing: StyleTokens.isSolid ? 1.5 : 0.4
                         }
 
                         Item { Layout.fillWidth: true }
@@ -145,7 +144,7 @@ EnyxmaOverlayWindow {
                     // 5 Oturum Kartı
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Theme.isGotham ? 8 : 10
+                        spacing: StyleTokens.isSolid ? 8 : 10
 
                         Repeater {
                             model: modalRoot.actions
@@ -160,13 +159,13 @@ EnyxmaOverlayWindow {
 
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 112
-                                radius: Theme.isGotham ? 0 : Theme.radiusWidget
+                                radius: StyleTokens.isSolid ? 0 : Theme.radiusWidget
                                 color: actionCard.active ? Theme.surfaceActive : Theme.surface1
                                 border.width: 1
-                                border.color: (actionCard.active && !Theme.isGotham) ? actionCard.accentTone : Theme.borderSubtle
+                                border.color: (actionCard.active && !StyleTokens.isSolid) ? actionCard.accentTone : Theme.borderSubtle
 
                                 Rectangle {
-                                    visible: actionCard.active && Theme.isGotham
+                                    visible: actionCard.active && StyleTokens.isSolid
                                     anchors {
                                         left: parent.left
                                         right: parent.right
@@ -176,7 +175,7 @@ EnyxmaOverlayWindow {
                                     color: actionCard.accentTone
                                 }
 
-                                scale: (actionCard.active && !Theme.isGotham) ? 1.03 : 1.0
+                                scale: (actionCard.active && !StyleTokens.isSolid) ? 1.03 : 1.0
 
                                 Behavior on scale {
                                     enabled: !Theme.reduceMotion

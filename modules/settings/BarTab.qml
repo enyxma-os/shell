@@ -14,7 +14,7 @@ Flickable {
     boundsBehavior: Flickable.StopAtBounds
 
     property int subTab: 0
-    readonly property int r: Theme.isGotham ? 0 : Theme.radiusSmall
+    readonly property int r: StyleTokens.isSolid ? 0 : Theme.radiusSmall
 
     readonly property var leftCenterModules: {
         var _l = I18n.lang
@@ -69,7 +69,6 @@ Flickable {
 
             EnyxmaStepperRow {
                 flat: true
-                gotham: Theme.isGotham
                 title: I18n.t("Üst Çubuk Yüksekliği", "Top Bar Height")
                 subtitle: I18n.t("Üst panelin dikey kalınlığı", "Vertical height offset")
                 valueText: Theme.barHeight + " px"
@@ -133,7 +132,7 @@ Flickable {
             subtitle: I18n.t("Sağdaki göstergeleri açıp kapatın ve sıralayın", "Toggle and reorder right-side modules")
 
             headerRight: Rectangle {
-                implicitWidth: resetBarTxt.implicitWidth + 14; height: 22; radius: Theme.isGotham ? 0 : 6
+                implicitWidth: resetBarTxt.implicitWidth + 14; height: 22; radius: StyleTokens.isSolid ? 0 : 6
                 color: resetBarMa.containsMouse ? Theme.surfaceHover : Theme.surface2
                 border.color: resetBarMa.containsMouse ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.4); border.width: 1
                 Text { id: resetBarTxt; anchors.centerIn: parent; text: I18n.t("SIRAYI SIFIRLA", "RESET ORDER"); color: resetBarMa.containsMouse ? Theme.accent : Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
@@ -170,29 +169,29 @@ Flickable {
                             Layout.fillWidth: true; spacing: 2
                             Text {
                                 width: parent.width
-                                text: Theme.isGotham ? I18n.upper(barRow.modelData.label) : barRow.modelData.label
-                                color: Theme.textPrimary; font.family: Theme.isGotham ? Theme.fontMono : Theme.fontFamily; font.pixelSize: 12; font.bold: true; elide: Text.ElideRight
+                                text: StyleTokens.isSolid ? I18n.upper(barRow.modelData.label) : barRow.modelData.label
+                                color: Theme.textPrimary; font.family: StyleTokens.isSolid ? Theme.fontMono : Theme.fontFamily; font.pixelSize: 12; font.bold: true; elide: Text.ElideRight
                             }
                             Text { width: parent.width; text: barRow.modelData.desc; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; elide: Text.ElideRight }
                         }
                         Row {
                             spacing: 4
                             Rectangle {
-                                width: 24; height: 24; radius: Theme.isGotham ? 0 : 6
+                                width: 24; height: 24; radius: StyleTokens.isSolid ? 0 : 6
                                 color: upMa.containsMouse ? Theme.surfaceActive : Theme.bgDark
                                 border.color: upMa.containsMouse ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35); border.width: 1
                                 Text { anchors.centerIn: parent; text: "↑"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
                                 MouseArea { id: upMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: (mouse) => { mouse.accepted = true; SettingsState.moveBarModule(barRow.modelData.orderKey, -1) } }
                             }
                             Rectangle {
-                                width: 24; height: 24; radius: Theme.isGotham ? 0 : 6
+                                width: 24; height: 24; radius: StyleTokens.isSolid ? 0 : 6
                                 color: dnMa.containsMouse ? Theme.surfaceActive : Theme.bgDark
                                 border.color: dnMa.containsMouse ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35); border.width: 1
                                 Text { anchors.centerIn: parent; text: "↓"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
                                 MouseArea { id: dnMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: (mouse) => { mouse.accepted = true; SettingsState.moveBarModule(barRow.modelData.orderKey, 1) } }
                             }
                         }
-                        EnyxmaSwitch { gotham: Theme.isGotham; checked: barRow.isOn }
+                        EnyxmaSwitch { checked: barRow.isOn }
                     }
                 }
             }
