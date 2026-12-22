@@ -302,6 +302,7 @@ Singleton {
             { keys: "SUPER + T", action: en ? "Switch surface style — Solid / Glass" : "Yüzey stilini değiştir — Solid / Glass" },
             { keys: "SUPER + SHIFT + T", action: en ? "Wallpaper gallery" : "Duvar kağıdı galerisi" },
             { keys: "SUPER + SHIFT + S", action: en ? "Screenshot & annotation studio" : "Ekran alıntısı ve çizim stüdyosu" },
+            { keys: "SUPER + SHIFT + O", action: en ? "Enyxma Lens — Offline OCR, QR & Color" : "Enyxma Lens — Çevrimdışı OCR, QR ve Renk" },
             { keys: "SUPER + ALT + S", action: en ? "Save full-screen capture" : "Tam ekran görüntüsü kaydet" },
             { keys: "SUPER + D", action: en ? "Control Center" : "Kontrol Merkezi" },
             { keys: "SUPER + N", action: en ? "Notification center" : "Bildirim merkezi" },

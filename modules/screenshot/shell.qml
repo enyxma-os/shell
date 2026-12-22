@@ -14,7 +14,15 @@ ShellRoot {
     property var globalSel: null
     property var pressPoint: null
     property bool capturing: false
-    property string phase: "selecting" // selecting | editing | beautify
+    property string phase: "selecting" // selecting | editing | beautify | lens
+    property string lensMode: {
+        var m = String(Quickshell.env("ENYXMA_SHOT_MODE") || "").trim().toLowerCase();
+        if (m === "auto" || m === "ocr" || m === "qr" || m === "color") return m;
+        return "";
+    }
+    property bool lensBusy: false
+    property string lensBusyLabel: ""
+    property var lensResult: null
     property string activeTool: "rect"
     property color activeColor: Theme.accent
     property int activeWidth: 4
@@ -192,9 +200,19 @@ ShellRoot {
 
     function endSelection() {
         capturing = false;
+        var pt = pressPoint;
         pressPoint = null;
+        if (root.lensMode === "color" && pt && (!globalSel || globalSel.w <= 4 || globalSel.h <= 4)) {
+            globalSel = { x: Math.max(0, pt.x - 6), y: Math.max(0, pt.y - 6), w: 12, h: 12 };
+            runLens("color");
+            return;
+        }
         if (globalSel && globalSel.w > 4 && globalSel.h > 4) {
-            phase = "editing";
+            if (root.lensMode !== "") {
+                runLens(root.lensMode);
+            } else {
+                phase = "editing";
+            }
         } else {
             globalSel = null;
         }
@@ -336,16 +354,19 @@ ShellRoot {
     function pointerPressed(gx, gy, mods) {
         openPopover = "";
         shortcutsOpen = false;
+        if (phase === "lens" || phase === "beautify") return;
         if (phase === "selecting") beginSelection(gx, gy);
         else beginDraw(gx, gy);
     }
 
     function pointerMoved(gx, gy, mods) {
+        if (phase === "lens" || phase === "beautify") return;
         if (phase === "selecting") updateSelection(gx, gy, mods);
         else updateDraw(gx, gy, mods);
     }
 
     function pointerReleased() {
+        if (phase === "lens" || phase === "beautify") return;
         if (phase === "selecting") endSelection();
         else endDraw();
     }
@@ -439,10 +460,107 @@ ShellRoot {
         });
     }
 
+    function handleLensOutput(rawText) {
+        var raw = String(rawText || "").trim();
+        if (!raw.length) return false;
+        try {
+            var parsed = JSON.parse(raw);
+            root.lensBusy = false;
+            root.lensResult = parsed;
+            if (parsed && parsed.ok && parsed.text) {
+                try { Quickshell.clipboardText = String(parsed.text); } catch (ce) {}
+            }
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    Process {
+        id: lensProc
+        running: false
+        stdout: StdioCollector {
+            id: lensOut
+            onStreamFinished: {
+                if (root.handleLensOutput(this.text)) return;
+                root.lensBusy = false;
+                if (!root.lensResult) {
+                    root.lensResult = {
+                        ok: false,
+                        kind: "error",
+                        error: Theme.t("Lens çıktısı çözümlenemedi", "Could not parse Lens output")
+                    };
+                }
+            }
+        }
+        onExited: (code) => {
+            if (root.handleLensOutput(lensOut.text)) return;
+            if (root.lensBusy) {
+                root.lensBusy = false;
+                root.lensResult = {
+                    ok: false,
+                    kind: "error",
+                    error: Theme.t("Lens işlemi tamamlanamadı", "Lens process could not complete")
+                };
+            }
+        }
+    }
+
+    function runLens(mode) {
+        if (textEditing) commitText();
+        clearSelection();
+        var m = String(mode || "auto");
+        root.lensBusy = true;
+        root.lensResult = null;
+        root.lensBusyLabel = m === "ocr"
+            ? Theme.t("PP-OCRv6 ile metin okunuyor...", "Extracting text with PP-OCRv6...")
+            : (m === "qr"
+                ? Theme.t("QR / barkod taranıyor...", "Scanning QR / barcode...")
+                : (m === "color"
+                    ? Theme.t("Piksel rengi ve palet çıkarılıyor...", "Sampling pixel color & palette...")
+                    : Theme.t("Enyxma Lens akıllı tarama yapıyor...", "Running Enyxma Lens smart scan...")));
+        root.phase = "lens";
+        var tmp = "/tmp/enyxma-lens-crop.png";
+        grabTo(tmp, function (ok) {
+            if (!ok) {
+                root.lensBusy = false;
+                root.lensResult = { ok: false, kind: "error", error: Theme.t("Bölge yakalanamadı", "Failed to capture region") };
+                return;
+            }
+            lensProc.exec(["enyxma-lens", m, tmp]);
+        });
+    }
+
+    function copyLensText(text) {
+        var s = String(text || "");
+        if (!s) return;
+        try { Quickshell.clipboardText = s; } catch (e) {}
+        Quickshell.execDetached(["wl-copy", "--", s]);
+    }
+
+    function openLensUrl(url) {
+        var u = String(url || "").trim();
+        if (!u) return;
+        Quickshell.execDetached(["xdg-open", u]);
+        root.exitApp();
+    }
+
+    function retryLensSelection() {
+        root.lensBusy = false;
+        root.lensResult = null;
+        root.globalSel = null;
+        root.phase = "selecting";
+    }
+
     function escapeStep() {
         if (textEditing) { cancelText(); return; }
         if (openPopover.length > 0) { openPopover = ""; return; }
         if (shortcutsOpen) { shortcutsOpen = false; return; }
+        if (phase === "lens") {
+            if (root.lensMode !== "") root.exitApp();
+            else { root.lensResult = null; root.phase = "editing"; }
+            return;
+        }
         if (phase === "beautify") {
             if (fromFile) root.exitApp();
             else phase = "editing";
@@ -452,13 +570,16 @@ ShellRoot {
     }
 
     function editKey(e) {
-        if (phase === "beautify") return false;
+        if (phase === "beautify" || phase === "lens") return false;
         var ctrl = (e.modifiers & Qt.ControlModifier) !== 0;
         var shift = (e.modifiers & Qt.ShiftModifier) !== 0;
         if (ctrl) {
             if (e.key === Qt.Key_C) { doCopy(); return true; }
             if (e.key === Qt.Key_S) { doSave(); return true; }
             if (e.key === Qt.Key_B) { openBeautify(); return true; }
+            if (e.key === Qt.Key_O) { runLens("ocr"); return true; }
+            if (e.key === Qt.Key_Q) { runLens("qr"); return true; }
+            if (e.key === Qt.Key_L) { runLens("color"); return true; }
             if (e.key === Qt.Key_Z) { if (shift) redo(); else undo(); return true; }
             if (e.key === Qt.Key_Y) { redo(); return true; }
             return false;
@@ -576,24 +697,78 @@ ShellRoot {
                     anchors.horizontalCenter: parent.horizontalCenter
                     z: 30
                     width: hintRow.implicitWidth + 24
-                    height: 34
+                    height: 38
                     radius: Theme.radiusSmall
                     color: Theme.bgPanel
-                    border.color: Theme.borderSubtle
+                    border.color: root.lensMode !== "" ? Theme.borderFocus : Theme.borderSubtle
                     border.width: 1
+
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.ArrowCursor
+                        onClicked: {}
+                    }
 
                     Row {
                         id: hintRow
                         anchors.centerIn: parent
-                        spacing: 12
+                        spacing: 8
+
+                        Repeater {
+                            model: [
+                                { id: "",      label: Theme.t("Alıntı", "Shot") },
+                                { id: "auto",  label: Theme.t("✦ Otomatik", "✦ Auto") },
+                                { id: "ocr",   label: Theme.t("Metin", "Text") },
+                                { id: "qr",    label: "QR" },
+                                { id: "color", label: Theme.t("Renk", "Color") }
+                            ]
+                            delegate: Rectangle {
+                                id: mChip
+                                required property var modelData
+                                readonly property bool active: root.lensMode === modelData.id
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: mLbl.implicitWidth + 14
+                                height: 24
+                                radius: Theme.radiusSmall
+                                color: active ? Theme.accent : (mMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
+                                border.width: 1
+                                border.color: active ? Theme.accent : Theme.borderSubtle
+
+                                Text {
+                                    id: mLbl
+                                    anchors.centerIn: parent
+                                    text: mChip.modelData.label
+                                    color: mChip.active ? Theme.accentOn : Theme.textPrimary
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: 10
+                                    font.bold: true
+                                }
+
+                                MouseArea {
+                                    id: mMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.lensMode = mChip.modelData.id
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            width: 1; height: 18
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: Theme.borderSubtle
+                        }
 
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: Theme.t(
-                                "Alan seçmek için sürükleyin  ·  Tam ekran: Ctrl+A  ·  İptal: Sağ tık / Esc",
-                                "Drag to select region  ·  Full screen: Ctrl+A  ·  Cancel: Right-click / Esc"
-                            )
-                            color: Theme.textPrimary
+                            text: root.lensMode === "color"
+                                ? Theme.t("Renk için tıkla veya sürükle  ·  Esc: İptal", "Click or drag to pick color  ·  Esc: Cancel")
+                                : (root.lensMode !== ""
+                                    ? Theme.t("Taramak için alan sürükle  ·  Esc: İptal", "Drag area to scan  ·  Esc: Cancel")
+                                    : Theme.t("Alan sürükle  ·  Tam ekran: Ctrl+A  ·  Esc: İptal", "Drag region  ·  Full: Ctrl+A  ·  Esc: Cancel"))
+                            color: Theme.textSecondary
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.fontSizeSmall
                         }
@@ -609,7 +784,7 @@ ShellRoot {
 
                             Text {
                                 anchors.centerIn: parent
-                                text: "✕"
+                                text: Theme.isSolid ? "×" : "✕"
                                 color: Theme.textPrimary
                                 font.family: Theme.fontMono
                                 font.pixelSize: Theme.fontSizeSmall
@@ -662,6 +837,9 @@ ShellRoot {
                     onCopyRequested: root.doCopy()
                     onSaveRequested: root.doSave()
                     onBeautifyRequested: root.openBeautify()
+                    onOcrRequested: root.runLens("ocr")
+                    onQrRequested: root.runLens("qr")
+                    onColorPickRequested: root.runLens("color")
                     onCancelRequested: root.escapeStep()
                     onDragged: (dx, dy) => { root.toolbarDX += dx; root.toolbarDY += dy; }
                 }
@@ -689,6 +867,19 @@ ShellRoot {
                     visible: root.shortcutsOpen && root.anchorOverlay() === win
                     tools: root.toolDescriptors
                     onCloseRequested: root.shortcutsOpen = false
+                }
+
+                LensResultCard {
+                    anchors.centerIn: parent
+                    z: 45
+                    visible: root.phase === "lens" && root.anchorOverlay() === win
+                    busy: root.lensBusy
+                    busyLabel: root.lensBusyLabel
+                    result: root.lensResult
+                    onCopyTextRequested: (txt, _tag) => root.copyLensText(txt)
+                    onOpenUrlRequested: (url) => root.openLensUrl(url)
+                    onRetryRequested: root.retryLensSelection()
+                    onCloseRequested: root.exitApp()
                 }
 
                 Rectangle {

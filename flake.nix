@@ -23,6 +23,8 @@
         qrencode
         matugen
         imagemagick
+        (python3.withPackages (ps: [ ps.rapidocr ]))
+        zbar
         networkmanager networkmanagerapplet iw iproute2
         brightnessctl hyprsunset hypridle hyprlock swaylock ddcutil
         util-linux pciutils udisks2 which
@@ -132,6 +134,15 @@
           '' + bootstrap + ''
             # Kilit: XDG_RUNTIME_DIR, --close alt süreçlerin kilidi miras almasını önler.
             lock="''${XDG_RUNTIME_DIR:-/tmp}/enyxma-shot.lock"
+            if [ "''${1:-}" = "--lens" ] || [ "''${1:-}" = "--ocr" ] || [ "''${1:-}" = "--qr" ] || [ "''${1:-}" = "--color" ]; then
+              case "$1" in
+                --lens)  export ENYXMA_SHOT_MODE="auto" ;;
+                --ocr)   export ENYXMA_SHOT_MODE="ocr" ;;
+                --qr)    export ENYXMA_SHOT_MODE="qr" ;;
+                --color) export ENYXMA_SHOT_MODE="color" ;;
+              esac
+              shift
+            fi
             if [ "$#" -eq 0 ] && ! flock -n "$lock" true 2>/dev/null; then
               pkill -f "$RUNTIME/modules/screenshot/shell.qml" 2>/dev/null || true
               exit 0
@@ -188,6 +199,8 @@
               chmod +x $out/bin/enyxma-theme-apply
               cp bin/enyxma-clip $out/bin/enyxma-clip
               chmod +x $out/bin/enyxma-clip
+              cp bin/enyxma-lens $out/bin/enyxma-lens
+              chmod +x $out/bin/enyxma-lens
               cp bin/enyxma-cliphist $out/bin/enyxma-cliphist
               chmod +x $out/bin/enyxma-cliphist
               cp bin/enyxma-shell-ipc $out/bin/enyxma-shell-ipc
@@ -207,6 +220,7 @@
                 --suffix PATH : "/run/wrappers/bin:/run/current-system/sw/bin" \
                 --set-default ENYXMA_SHELL_DIR "$out/share/enyxma-shell"
               wrapProgram $out/bin/enyxma-clip --prefix PATH : ${binPath}
+              wrapProgram $out/bin/enyxma-lens --prefix PATH : ${binPath}
               wrapProgram $out/bin/enyxma-cliphist --prefix PATH : ${binPath}
               wrapProgram $out/bin/enyxma-shell-ipc --prefix PATH : "${qsPkg}/bin:${binPath}"
               wrapProgram $out/bin/enyxma-lock \
@@ -340,10 +354,11 @@
 
       checks = forAllSystems ({ pkgs, ... }: {
         theme-apply-syntax = pkgs.runCommand "enyxma-shell-theme-apply-syntax" {
-          nativeBuildInputs = [ pkgs.bash ];
+          nativeBuildInputs = [ pkgs.bash pkgs.python3 ];
         } ''
           bash -n ${./bin/enyxma-theme-apply}
           bash -n ${./bin/enyxma-lock}
+          PYTHONPYCACHEPREFIX=$TMPDIR/pycache python3 -m py_compile ${./bin/enyxma-lens}
           bash -n ${./scripts/doctor.sh}
           grep -q 'foreground="##' ${./bin/enyxma-theme-apply}
           grep -q 'foreground="##' ${./templates/hyprlock.conf.in}

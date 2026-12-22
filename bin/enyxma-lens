@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+"""enyxma-lens — Çevrimdışı ekran zekâsı (RapidOCR PP-OCRv6 ONNX, QR/Barkod, Akıllı Renk Paleti).
+
+Kullanım:
+  enyxma-lens ocr   <görsel.png>
+  enyxma-lens qr    <görsel.png>
+  enyxma-lens color <görsel.png>
+  enyxma-lens auto  <görsel.png>
+
+Çıktı: Tek satır JSON (QML Process StdioCollector tarafından okunur).
+"""
+
+import colorsys
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from PIL import Image, ImageOps
+
+
+def emit(payload, exit_code=0):
+    sys.stdout.write(json.dumps(payload, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+    sys.exit(exit_code)
+
+
+def copy_clipboard(text):
+    if not text or os.environ.get("ENYXMA_LENS_NO_COPY") == "1":
+        return
+    wl_copy = shutil.which("wl-copy")
+    if not wl_copy:
+        return
+    try:
+        subprocess.Popen(
+            [wl_copy, "--", str(text)],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    except Exception:
+        pass
+
+
+def rgb_entry(r, g, b, pct=100):
+    r, g, b = int(r), int(g), int(b)
+    h, l, s = colorsys.rgb_to_hls(r / 255.0, g / 255.0, b / 255.0)
+    return {
+        "hex": f"#{r:02X}{g:02X}{b:02X}",
+        "rgb": f"rgb({r}, {g}, {b})",
+        "hsl": f"hsl({round(h * 360)}, {round(s * 100)}%, {round(l * 100)}%)",
+        "pct": int(round(pct)),
+    }
+
+
+def color_dist(c1, c2):
+    return math.sqrt(
+        (c1[0] - c2[0]) ** 2 + (c1[1] - c2[1]) ** 2 + (c1[2] - c2[2]) ** 2
+    )
+
+
+def run_color(img_path):
+    try:
+        img = Image.open(img_path).convert("RGB")
+    except Exception as exc:
+        return {"ok": False, "kind": "color", "error": f"Görsel okunamadı: {exc}"}
+
+    w, h = img.size
+    # Tek tık / küçük nokta seçimi (<= 20x20 px): merkez pikseli kesin örnekle
+    if w <= 20 and h <= 20:
+        cx, cy = w // 2, h // 2
+        r, g, b = img.getpixel((cx, cy))
+        primary = rgb_entry(r, g, b, pct=100)
+        copy_clipboard(primary["hex"])
+        return {
+            "ok": True,
+            "kind": "color",
+            "mode": "pixel",
+            "hex": primary["hex"],
+            "rgb": primary["rgb"],
+            "hsl": primary["hsl"],
+            "text": primary["hex"],
+            "palette": [primary],
+        }
+
+    # Alan seçimi (> 20 px): bölgedeki baskın 5 özgün rengi palet olarak çıkar
+    thumb = img.copy()
+    thumb.thumbnail((160, 160), Image.Resampling.BILINEAR)
+    quant = thumb.quantize(colors=12, method=Image.Quantize.MEDIANCUT)
+    raw_palette = quant.getpalette() or []
+    counts = quant.getcolors(maxcolors=256) or []
+    counts.sort(key=lambda item: item[0], reverse=True)
+    total_px = sum(cnt for cnt, _ in counts) or 1
+
+    picked = []
+    for cnt, idx in counts:
+        base = idx * 3
+        if base + 2 >= len(raw_palette):
+            continue
+        rgb = (raw_palette[base], raw_palette[base + 1], raw_palette[base + 2])
+        if any(color_dist(rgb, prev[0]) < 26 for prev in picked):
+            continue
+        picked.append((rgb, cnt))
+        if len(picked) >= 5:
+            break
+
+    if not picked:
+        px = img.resize((1, 1), Image.Resampling.BILINEAR).getpixel((0, 0))
+        picked = [(px, 1)]
+        total_px = 1
+
+    palette = [
+        rgb_entry(rgb[0], rgb[1], rgb[2], pct=(cnt * 100.0 / total_px))
+        for rgb, cnt in picked
+    ]
+    primary = palette[0]
+    copy_clipboard(primary["hex"])
+    return {
+        "ok": True,
+        "kind": "color",
+        "mode": "palette" if len(palette) > 1 else "pixel",
+        "hex": primary["hex"],
+        "rgb": primary["rgb"],
+        "hsl": primary["hsl"],
+        "text": primary["hex"],
+        "palette": palette,
+    }
+
+
+def _zbar_decode(path):
+    zbar = shutil.which("zbarimg")
+    if not zbar:
+        return ""
+    proc = subprocess.run(
+        [zbar, "--raw", "-q", path],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+    )
+    lines = [ln.strip() for ln in (proc.stdout or "").splitlines() if ln.strip()]
+    return "\n".join(lines)
+
+
+def run_qr(img_path):
+    decoded = _zbar_decode(img_path)
+    if not decoded:
+        try:
+            with tempfile.TemporaryDirectory(prefix="enyxma-lens-qr-") as td:
+                prep = os.path.join(td, "qr-prep.png")
+                img = Image.open(img_path).convert("L")
+                img = ImageOps.autocontrast(img, cutoff=2)
+                img = img.resize((img.width * 2, img.height * 2), Image.Resampling.BICUBIC)
+                img.save(prep)
+                decoded = _zbar_decode(prep)
+        except Exception:
+            decoded = ""
+
+    if not decoded:
+        return {"ok": False, "kind": "qr", "error": "QR veya barkod bulunamadı"}
+
+    copy_clipboard(decoded)
+    is_url = decoded.startswith("http://") or decoded.startswith("https://")
+    return {
+        "ok": True,
+        "kind": "qr",
+        "isUrl": is_url,
+        "text": decoded,
+    }
+
+
+def _group_lines(boxes, txts, scores, min_score=0.55):
+    items = []
+    for box, txt, score in zip(boxes, txts, scores):
+        s = str(txt or "").strip()
+        if not s or float(score) < min_score:
+            continue
+        xs = [pt[0] for pt in box]
+        ys = [pt[1] for pt in box]
+        x0, x1 = min(xs), max(xs)
+        y0, y1 = min(ys), max(ys)
+        items.append({
+            "x0": x0,
+            "x1": x1,
+            "y0": y0,
+            "y1": y1,
+            "yc": (y0 + y1) / 2.0,
+            "h": max(1.0, y1 - y0),
+            "txt": s,
+            "score": float(score),
+        })
+
+    if not items:
+        return "", 0.0
+
+    items.sort(key=lambda it: (it["yc"], it["x0"]))
+    lines = []
+    for it in items:
+        placed = False
+        for line in lines:
+            ref = line[0]
+            tol = max(ref["h"], it["h"]) * 0.55
+            if abs(it["yc"] - ref["yc"]) <= tol:
+                line.append(it)
+                placed = True
+                break
+        if not placed:
+            lines.append([it])
+
+    lines.sort(key=lambda ln: min(it["yc"] for it in ln))
+    out_lines = []
+    conf_sum = 0.0
+    conf_n = 0
+    for ln in lines:
+        ln.sort(key=lambda it: it["x0"])
+        out_lines.append(" ".join(it["txt"] for it in ln))
+        for it in ln:
+            conf_sum += it["score"]
+            conf_n += 1
+
+    return "\n".join(out_lines), (conf_sum / conf_n if conf_n else 0.0)
+
+
+def run_ocr(img_path):
+    try:
+        from rapidocr import RapidOCR
+    except Exception as exc:
+        return {"ok": False, "kind": "ocr", "error": f"RapidOCR yüklenemedi: {exc}"}
+
+    try:
+        engine = RapidOCR(params={"Global.log_level": "error"})
+        result = engine(img_path)
+    except Exception as exc:
+        return {"ok": False, "kind": "ocr", "error": f"OCR hatası: {exc}"}
+
+    if not result or not result.txts:
+        return {"ok": False, "kind": "ocr", "error": "Seçili alanda okunabilir metin bulunamadı"}
+
+    text, avg_conf = _group_lines(result.boxes, result.txts, result.scores, min_score=0.55)
+    if not text:
+        # Çok düşük kontrastlı küçük yazılar için eşiği hafif gevşeterek ikinci geçiş
+        text, avg_conf = _group_lines(result.boxes, result.txts, result.scores, min_score=0.40)
+
+    if not text:
+        return {"ok": False, "kind": "ocr", "error": "Seçili alanda okunabilir metin bulunamadı"}
+
+    copy_clipboard(text)
+    return {
+        "ok": True,
+        "kind": "ocr",
+        "engine": "PP-OCRv6",
+        "confidence": round(avg_conf * 100),
+        "text": text,
+    }
+
+
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else "auto"
+    img_path = sys.argv[2] if len(sys.argv) > 2 else ""
+
+    if not img_path or not os.path.isfile(img_path):
+        emit({"ok": False, "kind": "error", "error": "Görsel okunamadı"}, 1)
+
+    if mode == "color":
+        res = run_color(img_path)
+        emit(res, 0 if res.get("ok") else 1)
+
+    if mode == "qr":
+        res = run_qr(img_path)
+        emit(res, 0 if res.get("ok") else 1)
+
+    if mode == "ocr":
+        res = run_ocr(img_path)
+        emit(res, 0 if res.get("ok") else 1)
+
+    # auto modu:
+    # 1. Çok küçük seçim (<= 20x20 px) → doğrudan piksel rengi
+    try:
+        with Image.open(img_path) as im:
+            w, h = im.size
+        if w <= 20 and h <= 20:
+            res = run_color(img_path)
+            emit(res, 0 if res.get("ok") else 1)
+    except Exception:
+        pass
+
+    # 2. Hızlı QR/Barkod kontrolü
+    qr_res = run_qr(img_path)
+    if qr_res.get("ok"):
+        emit(qr_res, 0)
+
+    # 3. RapidOCR PP-OCRv6 sahne metni okuma
+    ocr_res = run_ocr(img_path)
+    if ocr_res.get("ok"):
+        emit(ocr_res, 0)
+
+    # 4. Metin yoksa baskın renk paleti
+    col_res = run_color(img_path)
+    emit(col_res, 0 if col_res.get("ok") else 1)
+
+
+if __name__ == "__main__":
+    main()

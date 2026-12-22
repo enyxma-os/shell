@@ -33,6 +33,9 @@ Item {
     signal pinRequested()
     signal helpRequested()
     signal beautifyRequested()
+    signal ocrRequested()
+    signal qrRequested()
+    signal colorPickRequested()
     signal cancelRequested()
     signal dragged(real dx, real dy)
 
@@ -218,6 +221,32 @@ Item {
                 icon: "pin"
                 tooltip: Theme.t("Ekrana Sabitle (Ctrl+P)", "Pin to Screen (Ctrl+P)")
                 onClicked: tb.pinRequested()
+            }
+
+            Rectangle {
+                Layout.preferredWidth: 1
+                Layout.preferredHeight: 20
+                color: Theme.borderSubtle
+                Layout.leftMargin: 2
+                Layout.rightMargin: 2
+            }
+
+            IconButton {
+                icon: "ocr"
+                tooltip: Theme.t("Metin Oku — OCR (Ctrl+O)", "Extract Text — OCR (Ctrl+O)")
+                onClicked: tb.ocrRequested()
+            }
+
+            IconButton {
+                icon: "qr"
+                tooltip: Theme.t("QR / Barkod Oku (Ctrl+Q)", "Decode QR / Barcode (Ctrl+Q)")
+                onClicked: tb.qrRequested()
+            }
+
+            IconButton {
+                icon: "eyedropper"
+                tooltip: Theme.t("Renk Yakala — HEX (Ctrl+L)", "Pick Color — HEX (Ctrl+L)")
+                onClicked: tb.colorPickRequested()
             }
 
             Rectangle {

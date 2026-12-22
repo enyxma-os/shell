@@ -46,6 +46,7 @@ git clone https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma && \
 - **Uyarlanabilir Tema Motoru:** Birbirinden bağımsız **Solid** (mat koyu yüzey, `0 px` keskin köşe, kenara yaslı çubuk) ve **Glass** (yarı saydam cam yüzey, yumuşak köşe, yüzen çubuk) yüzey profilleri; 10 seçkin renk paleti veya duvar kağıdından canlı Matugen renk senkronu (Hyprland, GTK, Kitty, Foot, Starship, btop, Yazi ve `hyprlock`).
 - **Ayarlar — `SUPER + I`:** Sistem Özeti, Görünüm, Üst Çubuk, Eklentiler, Ekran ve Giriş, Güç ve Bildirim, Sistem (canlı `enyxma doctor` sağlık ızgarası, flake girdi tablosu, Polkit onaylı NixOS nesil temizliği ve 4 adımlı Hoş Geldin Sihirbazı) sekmeleri. Ayarlar `~/.config/enyxma/settings.json` (`schemaVersion: 2`) dosyasında tutulur ve `hyprctl eval` ile yeniden başlatmadan uygulanır.
 - **Çalışma Alanı Kuşbakışı — `SUPER + Tab`:** Kapalıyken 0 MB tüketen, donanım `ScreencopyView` pencere önizlemeli, çalışma alanları arası sürükle-bırak pencere taşımalı, klavye gezintili (`Tab`/oklar/`1..9`) ve orta tık kapatmalı çalışma alanı genel görünümü.
+- **Enyxma Lens — `SUPER + SHIFT + O`:** `enyxma-shot` içine gömülü çevrimdışı ekran zekâsı — RapidOCR `PP-OCRv6` ONNX sahne metni okuma (resim, video, koyu arayüz, Türkçe/İngilizce), `zbarimg` ile QR/barkod çözme ve tek tıkla tek piksel veya 5 renkli palet çıkarma (`HEX`/`RGB`/`HSL`).
 - **Enyxma Kit — `SUPER + K`:** Gecikmeli yüklenen kısayol tarayıcısı, favorili komut defteri ve parola, UUID v4, JSON, Base64/URL, renk/`chmod` çevrimdışı araçları.
 - **Masaüstü Panelleri:** Sistem/GPU/NVMe telemetrisi, PipeWire ses mikseri, Wi-Fi QR paylaşımlı NetworkManager, BlueZ Bluetooth, Takvim ve Hava Durumu, Bildirim Merkezi, satır içi hesap makineli OmniLauncher, favorili/paletli Duvar Kağıdı Seçici ve masaüstü sağ tık menüsü.
 - **Yerel Eklentiler:** `~/.config/enyxma/plugins/<ad>/` içine `manifest.json` ve `Main.qml` bırakıp Ayarlar -> Sistem altından açabilirsiniz.
@@ -65,6 +66,7 @@ git clone https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma && \
 | `bluetoothctl` | İsteğe bağlı | Bluetooth paneli boş kalır |
 | `hyprsunset`, `hypridle`, `brightnessctl` | İsteğe bağlı | Gece Işığı, kilit süresi veya parlaklık kaydırıcısı işlemez |
 | `cliphist`, `notify-send`, `yt-dlp` | İsteğe bağlı | Pano geçmişi, bildirimler veya medya indirici devre dışı kalır |
+| `python3` + `rapidocr`, `zbarimg` | İsteğe bağlı | Çevrimdışı Enyxma Lens OCR ve QR okuma devre dışı kalır (Nix flake ile gelir) |
 | `enyxma-record` | İsteğe bağlı | Üst çubuktaki kayıt kapsülü gizlenir |
 
 ## Yerel Eklenti Manifesti

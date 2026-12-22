@@ -37,7 +37,10 @@ Item {
         "pin":      "M12 7.5a3.5 3.5 0 1 0 -7 0a3.5 3.5 0 0 0 7 0z M11 10L18 18",
         "fill":     "M4 4h16v16H4z M4 4L20 20 M4 8L16 20 M4 12L12 20 M4 16L8 20",
         "check":    "M5 13l4 4L19 6",
-        "sparkle":  "M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"
+        "sparkle":  "M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z",
+        "ocr":      "M4 7V5a1 1 0 0 1 1-1h2 M17 4h2a1 1 0 0 1 1 1v2 M20 17v2a1 1 0 0 1-1 1h-2 M7 20H5a1 1 0 0 1-1-1v-2 M8 9h8 M8 12h8 M8 15h5",
+        "qr":       "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h2v2h-2z M18 14h2v2h-2z M16 16h2v2h-2z M14 18h2v2h-2z M18 18h2v2h-2z",
+        "eyedropper": "M19.5 4.5a2.1 2.1 0 0 0 -3 0L13 8l-1.5-1.5L10 8l1.5 1.5-6.5 6.5V19h3l6.5-6.5L16 14l1.5-1.5L16 11l3.5-3.5a2.1 2.1 0 0 0 0-3z"
     })
 
     readonly property string d: defs[name] !== undefined ? defs[name] : ""
