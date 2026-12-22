@@ -3,6 +3,16 @@
 
 general {
     hide_cursor = true
+    ignore_empty_input = true
+}
+
+animations {
+    enabled = true
+    bezier = easeOut, 0.22, 1.0, 0.36, 1.0
+    animation = fadeIn, 1, 4, easeOut
+    animation = fadeOut, 1, 3, easeOut
+    animation = inputFieldColors, 1, 2, easeOut
+    animation = inputFieldDots, 1, 2, easeOut
 }
 
 background {
@@ -13,21 +23,101 @@ background {
     blur_size = 7
     noise = 0.0117
     contrast = 0.8916
-    brightness = 0.75
+    brightness = 0.68
     vibrancy = 0.1696
     vibrancy_darkness = 0.0
 }
 
+# Ana Enyxma Kilit Kartı
+shape {
+    monitor =
+    size = 440, 386
+    color = rgba(__LOCK_CARD_BG__)
+    rounding = __LOCK_CARD_ROUNDING__
+    border_size = 1
+    border_color = rgba(__LOCK_CARD_BORDER__)
+    position = 0, 0
+    halign = center
+    valign = center
+    zindex = 1
+}
+
+# Solid profil üst 2 px vurgu şeridi (Glass profilde saydam)
+shape {
+    monitor =
+    size = 440, 2
+    color = rgba({{colors.primary.default.hex_stripped}}__LOCK_TOPBAR_ALPHA__)
+    rounding = 0
+    border_size = 0
+    position = 0, 192
+    halign = center
+    valign = center
+    zindex = 2
+}
+
+# Üst marka ve profil rozeti
+label {
+    monitor =
+    text = ✦  ENYXMA OS  ·  __LOCK_BADGE__
+    color = rgba({{colors.primary.default.hex_stripped}}dd)
+    font_size = 11
+    font_family = JetBrainsMono Nerd Font Bold
+    position = 0, 158
+    halign = center
+    valign = center
+    zindex = 3
+}
+
+# Sıfır çatallamalı yerli saat ($TIME)
+label {
+    monitor =
+    text = $TIME
+    color = rgba({{colors.on_surface.default.hex_stripped}}ff)
+    font_size = 72
+    font_family = __LOCK_DISPLAY_FONT__
+    position = 0, 82
+    halign = center
+    valign = center
+    zindex = 3
+}
+
+# Tarih
+label {
+    monitor =
+    text = cmd[update:60000] date +"%d %B %Y · %A"
+    color = rgba({{colors.on_surface_variant.default.hex_stripped}}ff)
+    font_size = 14
+    font_family = Inter
+    position = 0, 14
+    halign = center
+    valign = center
+    zindex = 3
+}
+
+# Kullanıcı kimliği (Nerd Font simgeli)
+label {
+    monitor =
+    text =   $USER
+    color = rgba({{colors.on_surface.default.hex_stripped}}dd)
+    font_size = 13
+    font_family = JetBrainsMono Nerd Font
+    position = 0, -28
+    halign = center
+    valign = center
+    zindex = 3
+}
+
+# Parola giriş alanı
 input-field {
     monitor =
-    size = 280, 56
+    size = 340, 48
     outline_thickness = 2
-    rounding = 16
-    dots_size = 0.25
-    dots_spacing = 0.2
+    rounding = __LOCK_INPUT_ROUNDING__
+    dots_size = 0.24
+    dots_spacing = 0.22
     dots_center = true
     outer_color = rgba({{colors.primary.default.hex_stripped}}cc) rgba({{colors.secondary.default.hex_stripped}}cc) 45deg
-    inner_color = rgba({{colors.surface.default.hex_stripped}}d9)
+    inner_color = rgba({{colors.surface_container.default.hex_stripped}}e6)
     font_color = rgba({{colors.on_surface.default.hex_stripped}}ff)
     fade_on_empty = false
     font_family = JetBrainsMono Nerd Font
@@ -37,40 +127,46 @@ input-field {
     fail_color = rgba({{colors.error.default.hex_stripped}}ff)
     fail_text = <i>$FAIL <b>($ATTEMPTS)</b></i>
     capslock_color = rgba({{colors.tertiary.default.hex_stripped}}ff)
-    position = 0, -80
+    position = 0, -86
     halign = center
     valign = center
+    zindex = 3
 }
 
+# Alt durum şeridi: klavye düzeni ($LAYOUT) ve varsa pil
 label {
     monitor =
-    text = cmd[update:1000] echo "$(date +"%H:%M")"
-    color = rgba({{colors.on_surface.default.hex_stripped}}ff)
-    font_size = 84
-    font_family = JetBrainsMono Nerd Font Bold
-    position = 0, 120
-    halign = center
-    valign = center
-}
-
-label {
-    monitor =
-    text = cmd[update:60000] echo "$(date +"%d %B %Y, %A")"
-    color = rgba({{colors.primary.default.hex_stripped}}ff)
-    font_size = 18
+    text = 󰌌  $LAYOUT
+    color = rgba({{colors.on_surface_variant.default.hex_stripped}}cc)
+    font_size = 11
     font_family = JetBrainsMono Nerd Font
-    position = 0, 35
+    position = 0, -154
     halign = center
     valign = center
+    zindex = 3
 }
 
 label {
     monitor =
-    text =   $USER
-    color = rgba({{colors.on_surface_variant.default.hex_stripped}}ff)
-    font_size = 15
+    text = cmd[update:30000] for b in /sys/class/power_supply/BAT*; do [ -r "$b/capacity" ] && printf "󰁹 %s%%" "$(cat "$b/capacity")" && break; done
+    color = rgba({{colors.on_surface_variant.default.hex_stripped}}cc)
+    font_size = 11
     font_family = JetBrainsMono Nerd Font
-    position = 0, -20
+    position = 160, -154
     halign = center
     valign = center
+    zindex = 3
+}
+
+# Kart altında yalnızca müzik çalarken görünen medya satırı
+label {
+    monitor =
+    text = cmd[update:3000] st=$(playerctl status 2>/dev/null || true); if [ "$st" = "Playing" ] || [ "$st" = "Paused" ]; then t=$(playerctl metadata title 2>/dev/null || true); a=$(playerctl metadata artist 2>/dev/null || true); if [ -n "$a" ] && [ -n "$t" ]; then printf '󰎈  %s — %s' "$a" "$t" | cut -c1-48; elif [ -n "$t" ]; then printf '󰎈  %s' "$t" | cut -c1-48; fi; fi
+    color = rgba({{colors.on_surface_variant.default.hex_stripped}}dd)
+    font_size = 12
+    font_family = JetBrainsMono Nerd Font
+    position = 0, -230
+    halign = center
+    valign = center
+    zindex = 3
 }

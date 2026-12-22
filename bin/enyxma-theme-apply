@@ -313,13 +313,39 @@ run_matugen_atomic() {
   fi
 
   if [ -f "$stage_dir/hyprlock.conf" ]; then
+    local lock_card_round="14"
+    local lock_input_round="10"
+    local lock_display_font="Inter Bold"
+    local lock_topbar_alpha="00"
+    local lock_card_bg
+    local lock_card_border
+    local surf_hex
+    local out_hex
+    surf_hex=$(sed -n 's/.*"surface"[[:space:]]*:[[:space:]]*"#\([0-9a-fA-F]\{6\}\)".*/\1/p' "$stage_dir/colors.json" 2>/dev/null | head -n 1 || true)
+    out_hex=$(sed -n 's/.*"outlineVariant"[[:space:]]*:[[:space:]]*"#\([0-9a-fA-F]\{6\}\)".*/\1/p' "$stage_dir/colors.json" 2>/dev/null | head -n 1 || true)
+    lock_card_bg="${surf_hex:-0f1420}cc"
+    lock_card_border="${out_hex:-242c3b}88"
     if [ "$STYLE_PROFILE" = "solid" ]; then
-      sed -i \
-        -e "s|rounding = 16|rounding = 0|g" \
-        -e "s|font_family = JetBrainsMono Nerd Font Bold|font_family = Orbitron|g" \
-        -e "s|font_family = JetBrainsMono Nerd Font|font_family = Orbitron|g" \
-        "$stage_dir/hyprlock.conf"
+      lock_card_round="0"
+      lock_input_round="0"
+      lock_display_font="Orbitron"
+      lock_topbar_alpha="ff"
+      lock_card_bg="0b0d12eb"
+      lock_card_border="222834cc"
     fi
+    local badge_prof badge_pal lock_badge
+    badge_prof=$(printf '%s' "$STYLE_PROFILE" | tr '[:lower:]' '[:upper:]')
+    badge_pal=$(printf '%s' "$PALETTE_ID" | tr '[:lower:]' '[:upper:]')
+    lock_badge="${badge_prof} · ${badge_pal}"
+    sed -i \
+      -e "s|__LOCK_CARD_ROUNDING__|${lock_card_round}|g" \
+      -e "s|__LOCK_INPUT_ROUNDING__|${lock_input_round}|g" \
+      -e "s|__LOCK_DISPLAY_FONT__|${lock_display_font}|g" \
+      -e "s|__LOCK_TOPBAR_ALPHA__|${lock_topbar_alpha}|g" \
+      -e "s|__LOCK_CARD_BG__|${lock_card_bg}|g" \
+      -e "s|__LOCK_CARD_BORDER__|${lock_card_border}|g" \
+      -e "s|__LOCK_BADGE__|${lock_badge}|g" \
+      "$stage_dir/hyprlock.conf"
     safe_write "$HOME/.config/hypr/hyprlock.conf" < "$stage_dir/hyprlock.conf"
   fi
 
@@ -338,12 +364,22 @@ apply_technical_palette() {
     g_tone="arkham"; g_hex="5aa9e6"; g_cont="0f2233"; g_cont_fg="b9e8fd"; g_date="b9e8fd"; g_fg="07080b"
   fi
 
-  local lock_round="16"
-  local lock_font="JetBrainsMono Nerd Font"
+  local lock_card_round="14"
+  local lock_input_round="10"
+  local lock_display_font="Inter Bold"
+  local lock_topbar_alpha="00"
+  local lock_card_bg="0b0d12d6"
   if [ "$STYLE_PROFILE" = "solid" ]; then
-    lock_round="0"
-    lock_font="Orbitron"
+    lock_card_round="0"
+    lock_input_round="0"
+    lock_display_font="Orbitron"
+    lock_topbar_alpha="ff"
+    lock_card_bg="0b0d12eb"
   fi
+  local badge_prof badge_pal lock_badge
+  badge_prof=$(printf '%s' "$STYLE_PROFILE" | tr '[:lower:]' '[:upper:]')
+  badge_pal=$(printf '%s' "$g_tone" | tr '[:lower:]' '[:upper:]')
+  lock_badge="${badge_prof} · ${badge_pal}"
 
   safe_write "$HOME/.config/enyxma/colors.json" << EOF
 {
@@ -520,6 +556,16 @@ EOF
 # Enyxma OS — Hyprlock Yapilandirmasi (${g_tone} / ${STYLE_PROFILE})
 general {
     hide_cursor = true
+    ignore_empty_input = true
+}
+
+animations {
+    enabled = true
+    bezier = easeOut, 0.22, 1.0, 0.36, 1.0
+    animation = fadeIn, 1, 4, easeOut
+    animation = fadeOut, 1, 3, easeOut
+    animation = inputFieldColors, 1, 2, easeOut
+    animation = inputFieldDots, 1, 2, easeOut
 }
 
 background {
@@ -530,66 +576,143 @@ background {
     blur_size = 7
     noise = 0.0117
     contrast = 0.8916
-    brightness = 0.70
+    brightness = 0.68
     vibrancy = 0.1696
     vibrancy_darkness = 0.0
 }
 
+shape {
+    monitor =
+    size = 440, 386
+    color = rgba(${lock_card_bg})
+    rounding = ${lock_card_round}
+    border_size = 1
+    border_color = rgba(222834cc)
+    position = 0, 0
+    halign = center
+    valign = center
+    zindex = 1
+}
+
+shape {
+    monitor =
+    size = 440, 2
+    color = rgba(${g_hex}${lock_topbar_alpha})
+    rounding = 0
+    border_size = 0
+    position = 0, 192
+    halign = center
+    valign = center
+    zindex = 2
+}
+
+label {
+    monitor =
+    text = ✦  ENYXMA OS  ·  ${lock_badge}
+    color = rgba(${g_hex}dd)
+    font_size = 11
+    font_family = JetBrainsMono Nerd Font Bold
+    position = 0, 158
+    halign = center
+    valign = center
+    zindex = 3
+}
+
+label {
+    monitor =
+    text = \$TIME
+    color = rgba(e2e8f0ff)
+    font_size = 72
+    font_family = ${lock_display_font}
+    position = 0, 82
+    halign = center
+    valign = center
+    zindex = 3
+}
+
+label {
+    monitor =
+    text = cmd[update:60000] date +"%d %B %Y · %A"
+    color = rgba(94a3b8ff)
+    font_size = 14
+    font_family = Inter
+    position = 0, 14
+    halign = center
+    valign = center
+    zindex = 3
+}
+
+label {
+    monitor =
+    text =   \$USER
+    color = rgba(e2e8f0dd)
+    font_size = 13
+    font_family = JetBrainsMono Nerd Font
+    position = 0, -28
+    halign = center
+    valign = center
+    zindex = 3
+}
+
 input-field {
     monitor =
-    size = 280, 56
+    size = 340, 48
     outline_thickness = 2
-    rounding = ${lock_round}
-    dots_size = 0.25
-    dots_spacing = 0.2
+    rounding = ${lock_input_round}
+    dots_size = 0.24
+    dots_spacing = 0.22
     dots_center = true
     outer_color = rgba(${g_hex}cc) rgba(${g_hex}cc) 45deg
-    inner_color = rgba(0b0d12d9)
+    inner_color = rgba(11141ce6)
     font_color = rgba(e2e8f0ff)
     fade_on_empty = false
-    font_family = ${lock_font}
+    font_family = JetBrainsMono Nerd Font
     placeholder_text = <i><span foreground="##94a3b8">Parola...</span></i>
     hide_input = false
     check_color = rgba(${g_hex}ff)
     fail_color = rgba(e11d48ff)
     fail_text = <i>\$FAIL <b>(\$ATTEMPTS)</b></i>
     capslock_color = rgba(${g_hex}ff)
-    position = 0, -80
+    position = 0, -86
     halign = center
     valign = center
+    zindex = 3
 }
 
 label {
     monitor =
-    text = cmd[update:1000] echo "\$(date +"%H:%M")"
-    color = rgba(e2e8f0ff)
-    font_size = 84
-    font_family = ${lock_font}
-    position = 0, 120
-    halign = center
-    valign = center
-}
-
-label {
-    monitor =
-    text = cmd[update:60000] echo "\$(date +"%d %B %Y, %A")"
-    color = rgba(${g_date}ff)
-    font_size = 18
-    font_family = ${lock_font}
-    position = 0, 35
-    halign = center
-    valign = center
-}
-
-label {
-    monitor =
-    text =   \$USER
-    color = rgba(94a3b8ff)
-    font_size = 15
+    text = 󰌌  \$LAYOUT
+    color = rgba(94a3b8cc)
+    font_size = 11
     font_family = JetBrainsMono Nerd Font
-    position = 0, -20
+    position = 0, -154
     halign = center
     valign = center
+    zindex = 3
+}
+
+label {
+    monitor =
+    text = cmd[update:30000] for b in /sys/class/power_supply/BAT*; do [ -r "\$b/capacity" ] && printf "󰁹 %s%%" "\$(cat "\$b/capacity")" && break; done
+    color = rgba(94a3b8cc)
+    font_size = 11
+    font_family = JetBrainsMono Nerd Font
+    position = 160, -154
+    halign = center
+    valign = center
+    zindex = 3
+}
+
+label {
+    monitor =
+    text = cmd[update:3000] st=\$(playerctl status 2>/dev/null || true); if [ "\$st" = "Playing" ] || [ "\$st" = "Paused" ]; then t=\$(playerctl metadata title 2>/dev/null || true); a=\$(playerctl metadata artist 2>/dev/null || true); if [ -n "\$a" ] && [ -n "\$t" ]; then printf '󰎈  %s — %s' "\$a" "\$t" | cut -c1-48; elif [ -n "\$t" ]; then printf '󰎈  %s' "\$t" | cut -c1-48; fi; fi
+    color = rgba(94a3b8dd)
+    font_size = 12
+    font_family = JetBrainsMono Nerd Font
+    position = 0, -230
+    halign = center
+    valign = center
+    zindex = 3
 }
 EOF
 
