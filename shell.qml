@@ -21,6 +21,7 @@ import "./modules/session"
 import "./modules/kit"
 import "./modules/screentime"
 import "./modules/overview"
+import "./modules/welcome"
 
 /**
  * Enyxma Shell — kök katman.
@@ -253,6 +254,15 @@ ShellRoot {
     Variants {
         model: ScreenState.overlayScreens
         OverviewOverlay {
+            property var modelData
+            screen: modelData
+        }
+    }
+
+    // ── 23c. İlk Açılış ve Kurulum Sihirbazı (tembel yüklemeli) ──────
+    Variants {
+        model: ScreenState.overlayScreens
+        WelcomeOverlay {
             property var modelData
             screen: modelData
         }

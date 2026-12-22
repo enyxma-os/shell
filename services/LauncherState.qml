@@ -27,6 +27,7 @@ Singleton {
         var _l = I18n.lang
         var actions = [
             { id: "overview",          title: I18n.t("Çalışma Alanı Kuşbakışı", "Workspace Overview"),                             subtitle: I18n.t("Tüm çalışma alanlarını ve canlı pencere önizlemelerini gösterir", "Shows all workspaces with live window previews"),                      icon: "󰕰", badge: "SUPER + TAB" },
+            { id: "welcome-wizard",    title: I18n.t("Enyxma Hoş Geldin Sihirbazı", "Enyxma Welcome Wizard"),                      subtitle: I18n.t("4 adımlı kurulum, görünüm, ekran ölçeği ve kısayol rehberi", "4-step setup for language, appearance, display scale, and shortcuts"),       icon: "✦", badge: I18n.t("REHBER", "GUIDE") },
             { id: "theme-cycle",       title: I18n.t("Yüzey Stilini Değiştir — Solid / Glass", "Switch Surface Style — Solid / Glass"), subtitle: I18n.t("Aktif yüzey profilini Solid ve Glass arasında değiştirir", "Switches active surface profile between Solid and Glass"),         icon: "󰏘", badge: "SUPER + T" },
             { id: "wallpaper-picker",  title: I18n.t("Duvar Kağıdı Koleksiyonu", "Wallpaper Collection"),                            subtitle: I18n.t("Duvar kağıdı ve renk paleti galerisini açar", "Opens wallpaper and color palette gallery"),                                      icon: "󰸉", badge: "SUPER + SHIFT + T" },
             { id: "screenshot-studio", title: I18n.t("Ekran Alıntısı ve Çizim Stüdyosu", "Screenshot & Annotation Studio"),          subtitle: I18n.t("Bölge seçimi, ok, kutu, sansür ve çerçeveleme aracı", "Region selection, arrows, boxes, redaction, and framing tool"),          icon: "󰄀", badge: "SUPER + SHIFT + S" },
@@ -192,6 +193,9 @@ Singleton {
         switch (actionId) {
         case "overview":
             OverviewState.open()
+            break
+        case "welcome-wizard":
+            WelcomeState.open()
             break
         case "theme-cycle":
             WallpaperState.cycleTheme()

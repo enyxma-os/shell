@@ -40,8 +40,10 @@ Singleton {
     property string colorSource: "wallpaper"  // wallpaper | palette
     property string paletteId: "auto"         // auto | amber | crimson | arkham | catppuccin | tokyonight | gruvbox | dracula | nord | kanagawa
     property string wallpaperStage: "carousel" // console | carousel
+    property bool welcomeCompleted: true
     signal themeMigrationNeeded()
     signal themeApplyRequested()
+    signal firstBootWelcomeNeeded()
 
     property string language: root.defaultLanguage // tr | en
     property bool reduceMotion: false
@@ -100,6 +102,7 @@ Singleton {
         return (root.defaultTerminal === "foot") ? "foot" : "kitty"
     }
     property string copyFeedback: ""
+    property string lastCopiedCmd: ""
 
     readonly property var maintenanceCommands: {
         var _l = I18n.lang
@@ -107,24 +110,24 @@ Singleton {
         if (root.isNixos) {
             if (root.hasNh) {
                 return [
-                    { label: I18n.t("Sistemi Uygula", "Switch System"), cmd: "nh os switch " + fp },
-                    { label: I18n.t("Sonraki Açılış İçin Derle", "Build for Boot"), cmd: "nh os boot " + fp },
-                    { label: I18n.t("Nesilleri Listele", "List Generations"), cmd: "nixos-rebuild list-generations" },
-                    { label: I18n.t("Eski Nesilleri Temizle", "Clean Generations"), cmd: "nh clean all --keep 5" }
+                    { label: I18n.t("Sistemi Uygula", "Switch System"), cmd: "nh os switch " + fp, argv: ["nh", "os", "switch", fp] },
+                    { label: I18n.t("Sonraki Açılış İçin Derle", "Build for Boot"), cmd: "nh os boot " + fp, argv: ["nh", "os", "boot", fp] },
+                    { label: I18n.t("Nesilleri Listele", "List Generations"), cmd: "nixos-rebuild list-generations", argv: ["nixos-rebuild", "list-generations"] },
+                    { label: I18n.t("Eski Nesilleri Temizle", "Clean Generations"), cmd: "nh clean all --keep 5", argv: ["nh", "clean", "all", "--keep", "5"] }
                 ]
             }
             return [
-                { label: I18n.t("Sistemi Uygula", "Switch System"), cmd: "sudo nixos-rebuild switch --flake " + fp },
-                { label: I18n.t("Sonraki Açılış İçin Derle", "Build for Boot"), cmd: "sudo nixos-rebuild boot --flake " + fp },
-                { label: I18n.t("Nesilleri Listele", "List Generations"), cmd: "nixos-rebuild list-generations" },
-                { label: I18n.t("Eski Nesilleri Temizle", "Clean Generations"), cmd: "sudo nix-collect-garbage -d" }
+                { label: I18n.t("Sistemi Uygula", "Switch System"), cmd: "sudo nixos-rebuild switch --flake " + fp, argv: ["sudo", "nixos-rebuild", "switch", "--flake", fp] },
+                { label: I18n.t("Sonraki Açılış İçin Derle", "Build for Boot"), cmd: "sudo nixos-rebuild boot --flake " + fp, argv: ["sudo", "nixos-rebuild", "boot", "--flake", fp] },
+                { label: I18n.t("Nesilleri Listele", "List Generations"), cmd: "nixos-rebuild list-generations", argv: ["nixos-rebuild", "list-generations"] },
+                { label: I18n.t("Eski Nesilleri Temizle", "Clean Generations"), cmd: "sudo nix-collect-garbage -d", argv: ["sudo", "nix-collect-garbage", "-d"] }
             ]
         }
         return [
-            { label: I18n.t("Hyprland Yenile", "Reload Hyprland"), cmd: "hyprctl reload" },
-            { label: I18n.t("Son Açılış Hata Günlükleri", "Boot Error Logs"), cmd: "journalctl -p 3 -xb" },
-            { label: I18n.t("Disk Kullanımı", "Disk Usage"), cmd: "df -h /" },
-            { label: I18n.t("Sistem Çalışma Süresi", "System Uptime"), cmd: "uptime -p" }
+            { label: I18n.t("Hyprland Yenile", "Reload Hyprland"), cmd: "hyprctl reload", argv: ["hyprctl", "reload"] },
+            { label: I18n.t("Son Açılış Hata Günlükleri", "Boot Error Logs"), cmd: "journalctl -p 3 -xb", argv: ["journalctl", "-p", "3", "-xb"] },
+            { label: I18n.t("Disk Kullanımı", "Disk Usage"), cmd: "df -h /", argv: ["df", "-h", "/"] },
+            { label: I18n.t("Sistem Çalışma Süresi", "System Uptime"), cmd: "uptime -p", argv: ["uptime", "-p"] }
         ]
     }
 
@@ -259,7 +262,7 @@ Singleton {
         { tab: "plugins",    title: "Local Plugin Slot",             keywords: "plugin record local slot folder" },
         { tab: "system",     title: "Hardware & System Overview",    keywords: "hardware cpu gpu ram disk network freshness update status" },
         { tab: "system",     title: "Language & Default Apps",       keywords: "language english turkish terminal kitty foot file manager nautilus yazi thunar" },
-        { tab: "system",     title: "NixOS, Maintenance & Reset",    keywords: "nixos generation kernel nh switch boot rollback flake config settings.json reset kit" }
+        { tab: "system",     title: "Health, Flake & Generations",   keywords: "nixos doctor health generation kernel nh clean switch boot rollback flake config settings.json welcome wizard" }
     ] : [
         { tab: "profile",    title: "Profil ve Sistem Dosyası",      keywords: "profil genel bakış kullanıcı host cpu gpu ram açık süre palet" },
         { tab: "appearance", title: "Yüzey Stili ve Renk Paleti",    keywords: "tema stil solid glass mat cam palet matugen gotham dinamik görünüm renk" },
@@ -276,7 +279,7 @@ Singleton {
         { tab: "plugins",    title: "Yerel Eklenti Yuvası",          keywords: "eklenti plugin kayıt record klasör" },
         { tab: "system",     title: "Donanım ve Sistem Özeti",       keywords: "donanım cpu gpu ram disk ağ güncellik durum" },
         { tab: "system",     title: "Dil ve Varsayılan Uygulamalar", keywords: "dil türkçe ingilizce terminal kitty foot dosya yöneticisi nautilus yazi thunar" },
-        { tab: "system",     title: "NixOS, Bakım ve Sıfırlama",     keywords: "nixos nesil kernel nh switch boot rollback flake ayar settings.json sıfırla kit" }
+        { tab: "system",     title: "Sağlık, Flake ve Nesiller",     keywords: "nixos doctor sağlık nesil temizlik kernel nh switch boot rollback flake ayar settings.json sihirbaz hoş geldin" }
     ]
 
     // ── Kisayol Rehberi ──────────────────────────────────────────────
@@ -400,8 +403,15 @@ Singleton {
             enableBluetoothPanel: root.enableBluetoothPanel,
             enableWifiQr: root.enableWifiQr,
             enableFocusTimer: root.enableFocusTimer,
-            enableContainerMonitor: root.enableContainerMonitor
+            enableContainerMonitor: root.enableContainerMonitor,
+            welcomeCompleted: root.welcomeCompleted
         }
+    }
+
+    function markWelcomeCompleted() {
+        if (root.welcomeCompleted) return
+        root.welcomeCompleted = true
+        root.saveQuiet()
     }
 
     function recordUndo(label) {
@@ -1020,9 +1030,11 @@ Singleton {
         onLoadFailed: {
             if (root._dirReady && !root._loaded) {
                 root._loaded = true
+                root.welcomeCompleted = false
                 root._needsThemeMigration = true
                 root.themeMigrationNeeded()
                 root.saveQuiet()
+                root.firstBootWelcomeNeeded()
             }
         }
     }
@@ -1122,6 +1134,8 @@ Singleton {
             if (typeof d.enableWifiQr === "boolean") root.enableWifiQr = d.enableWifiQr
             if (typeof d.enableFocusTimer === "boolean") root.enableFocusTimer = d.enableFocusTimer
             if (typeof d.enableContainerMonitor === "boolean") root.enableContainerMonitor = d.enableContainerMonitor
+            if (typeof d.welcomeCompleted === "boolean") root.welcomeCompleted = d.welcomeCompleted
+            else root.welcomeCompleted = true
             if (Array.isArray(d.enabledPlugins)) root.enabledPlugins = d.enabledPlugins
             if (Array.isArray(d.disabledPlugins)) root.disabledPlugins = d.disabledPlugins
             while (root._pendingDefaultPlugins.length > 0) {
@@ -1268,9 +1282,24 @@ Singleton {
     function copyCommand(cmd) {
         var payload = String(cmd || "").trim()
         if (payload === "") return
+        try {
+            Quickshell.clipboardText = payload
+        } catch (e) {}
         Quickshell.execDetached(["wl-copy", "--", payload])
+        root.lastCopiedCmd = payload
         root.copyFeedback = I18n.t("Panoya kopyalandı", "Copied to clipboard")
         copyFeedbackTimer.restart()
+    }
+
+    function runMaintenanceArgv(argv) {
+        if (!Array.isArray(argv) || argv.length === 0) return
+        var term = root.resolvedTerminal
+        var launch = ["enyxma-launch", term]
+        if (term === "kitty") launch.push("--hold")
+        else if (term === "foot") launch.push("--hold")
+        launch.push("-e")
+        for (var i = 0; i < argv.length; i++) launch.push(String(argv[i]))
+        Quickshell.execDetached(launch)
     }
 
     function refreshNixosInfo() {
@@ -1280,8 +1309,11 @@ Singleton {
 
     Timer {
         id: copyFeedbackTimer
-        interval: 2000
-        onTriggered: root.copyFeedback = ""
+        interval: 2200
+        onTriggered: {
+            root.copyFeedback = ""
+            root.lastCopiedCmd = ""
+        }
     }
 
     Process {

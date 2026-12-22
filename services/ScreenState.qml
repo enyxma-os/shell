@@ -75,5 +75,6 @@ Singleton {
         MediaBrowserState?.close()
         KitState?.close()
         OverviewState?.close()
+        WelcomeState?.close()
     }
 }

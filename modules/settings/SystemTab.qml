@@ -4,29 +4,50 @@ import Quickshell
 import "../../services"
 
 /**
- * SystemTab — Dil, varsayilan uygulamalar, yapilandirma ve bakim (alt sekmeli).
+ * SystemTab — Dil, varsayılan uygulamalar, canlı sistem sağlığı (enyxma doctor),
+ * flake girdi güncelliği ve NixOS nesil / temizlik merkezi.
  */
 Flickable {
     id: root
     contentWidth: width
-    contentHeight: grid.implicitHeight + 16
+    contentHeight: grid.implicitHeight + 20
     clip: true
     boundsBehavior: Flickable.StopAtBounds
 
     property int subTab: 0
     readonly property int r: StyleTokens.isSolid ? 0 : Theme.radiusSmall
 
+    onSubTabChanged: {
+        if (root.subTab === 1) {
+            if (!MaintenanceState.doctorLoaded) MaintenanceState.refreshDoctor()
+            if (!UpdateState.hasData) UpdateState.refresh()
+        } else if (root.subTab === 2 && SettingsState.isNixos) {
+            if (!MaintenanceState.genLoaded) MaintenanceState.refreshGenerations()
+        }
+    }
+
     SettingsGrid {
         id: grid
 
         SettingsSubTabs {
             width: grid.colWidth
-            tabs: [I18n.t("Genel", "General"), I18n.t("Güncelleme ve Komutlar", "Updates & Commands")]
+            tabs: SettingsState.isNixos
+                ? [
+                    I18n.t("Genel", "General"),
+                    I18n.t("Sağlık ve Güncellik", "Health & Updates"),
+                    I18n.t("Nesiller ve Temizlik", "Generations & Cleanup")
+                ]
+                : [
+                    I18n.t("Genel", "General"),
+                    I18n.t("Sağlık ve Komutlar", "Health & Commands")
+                ]
             currentIndex: root.subTab
             onCurrentIndexChanged: root.subTab = currentIndex
         }
 
-        // Alt sekme 0: Dil ve Varsayilan Uygulamalar
+        // ══════════════════════════════════════════════════════════════
+        // ALT SEKME 0: GENEL (Dil, Uygulamalar, Hoş Geldin Sihirbazı)
+        // ══════════════════════════════════════════════════════════════
         SettingsCard {
             visible: root.subTab === 0
             title: I18n.t("Dil ve Varsayılan Uygulamalar", "Language & Default Apps")
@@ -134,11 +155,449 @@ Flickable {
             }
         }
 
-        // Alt sekme 1: Guncelleme ve Komutlar
+        // İlk Açılış ve Kurulum Rehberi kartı
+        SettingsCard {
+            visible: root.subTab === 0
+            title: I18n.t("İlk Açılış Sihirbazı", "Welcome & Setup Wizard")
+            subtitle: I18n.t("Dil, klavye, Solid/Glass görünüm, ekran ölçeği ve temel kısayollar rehberi", "Guided setup for language, keyboard, Solid/Glass look, display scale, and shortcuts")
+
+            RowLayout {
+                width: parent.width; height: 38; spacing: 10
+
+                Text {
+                    text: "✦"
+                    color: Theme.accent
+                    font.family: Theme.fontMono
+                    font.pixelSize: 16
+                }
+
+                Column {
+                    Layout.fillWidth: true; spacing: 2
+                    Text {
+                        text: I18n.t("Enyxma Hoş Geldin Sihirbazı", "Enyxma Welcome Wizard")
+                        color: Theme.textPrimary
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 12
+                        font.bold: true
+                    }
+                    Text {
+                        width: parent.width
+                        text: I18n.t("4 adımda temel masaüstü tercihlerini canlı önizleme ile düzenle", "Configure core desktop preferences in 4 live-preview steps")
+                        color: Theme.textSecondary
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 11
+                        elide: Text.ElideRight
+                    }
+                }
+
+                Rectangle {
+                    implicitWidth: wizBtnTxt.implicitWidth + 18
+                    implicitHeight: 30
+                    radius: root.r
+                    color: wizMa.containsMouse ? Theme.accent : Theme.bgDark
+                    border.color: Theme.accent
+                    border.width: 1
+
+                    Text {
+                        id: wizBtnTxt
+                        anchors.centerIn: parent
+                        text: I18n.t("SİHİRBAZI AÇ", "OPEN WIZARD")
+                        color: wizMa.containsMouse ? Theme.accentOn : Theme.accent
+                        font.family: Theme.fontMono
+                        font.pixelSize: 10
+                        font.bold: true
+                    }
+
+                    MouseArea {
+                        id: wizMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            SettingsState.close()
+                            WelcomeState.open()
+                        }
+                    }
+                }
+            }
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        // ALT SEKME 1: SAĞLIK (enyxma doctor) VE FLAKE GÜNCELLİĞİ
+        // ══════════════════════════════════════════════════════════════
         SettingsCard {
             visible: root.subTab === 1
-            title: SettingsState.isNixos ? I18n.t("NixOS Güncelleme ve Komutlar", "NixOS Updates & Commands") : I18n.t("Sistem Komutları", "System Commands")
-            subtitle: I18n.t("Flake güncelliği ve tek tıkla kopyalanabilir komutlar", "Flake status and one-click copyable commands")
+            title: I18n.t("Canlı Sistem Sağlığı", "Live System Health")
+            subtitle: I18n.t("Oturum, Hyprland, Kabuk, Servisler ve Kayıt bileşenlerinin anlık tanısı", "Live diagnostics across Session, Hyprland, Shell, Services, and Record")
+
+            headerRight: Row {
+                spacing: 6
+
+                Rectangle {
+                    visible: MaintenanceState.doctorLoaded
+                    implicitWidth: docLogTxt.implicitWidth + 14
+                    implicitHeight: 26
+                    radius: root.r
+                    color: docLogMa.containsMouse ? Theme.surfaceHover : Theme.bgDark
+                    border.color: Theme.borderSubtle
+                    border.width: 1
+
+                    Text {
+                        id: docLogTxt
+                        anchors.centerIn: parent
+                        text: I18n.t("GÜNLÜK", "LOGS")
+                        color: Theme.textSecondary
+                        font.family: Theme.fontMono
+                        font.pixelSize: 9
+                        font.bold: true
+                    }
+
+                    MouseArea {
+                        id: docLogMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: MaintenanceState.exportDoctorLogs()
+                    }
+                }
+
+                Rectangle {
+                    implicitWidth: docRefTxt.implicitWidth + 14
+                    implicitHeight: 26
+                    radius: root.r
+                    color: docRefMa.containsMouse ? Theme.accent : Theme.bgDark
+                    border.color: docRefMa.containsMouse ? Theme.accent : Theme.borderSubtle
+                    border.width: 1
+
+                    Text {
+                        id: docRefTxt
+                        anchors.centerIn: parent
+                        text: MaintenanceState.doctorLoading ? "…" : I18n.t("DENETLE", "CHECK")
+                        color: docRefMa.containsMouse ? Theme.accentOn : Theme.textPrimary
+                        font.family: Theme.fontMono
+                        font.pixelSize: 9
+                        font.bold: true
+                    }
+
+                    MouseArea {
+                        id: docRefMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: MaintenanceState.refreshDoctor()
+                    }
+                }
+            }
+
+            // Özet sağlık şeridi
+            RowLayout {
+                width: parent.width
+                height: 36
+                spacing: 10
+
+                Rectangle {
+                    width: 8; height: 8; radius: StyleTokens.isSolid ? 0 : 4
+                    color: !MaintenanceState.doctorLoaded
+                        ? Theme.textMuted
+                        : (MaintenanceState.doctorFail > 0 ? Theme.danger : (MaintenanceState.doctorWarn > 0 ? Theme.accent : Theme.success))
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: MaintenanceState.doctorLoading
+                        ? I18n.t("enyxma doctor çalışıyor...", "Running enyxma doctor...")
+                        : (MaintenanceState.doctorMissing
+                            ? I18n.t("enyxma doctor komutu bulunamadı", "enyxma doctor not found")
+                            : (MaintenanceState.doctorLoaded
+                                ? (MaintenanceState.doctorOk + " OK  ·  " + MaintenanceState.doctorWarn + " WARN  ·  " + MaintenanceState.doctorFail + " FAIL")
+                                : I18n.t("Henüz denetlenmedi", "Not checked yet")))
+                    color: Theme.textPrimary
+                    font.family: Theme.fontMono
+                    font.pixelSize: 11
+                    font.bold: true
+                }
+
+                Text {
+                    visible: MaintenanceState.doctorExportMessage !== ""
+                    text: MaintenanceState.doctorExportMessage
+                    color: Theme.success
+                    font.family: Theme.fontMono
+                    font.pixelSize: 10
+                }
+            }
+
+            Rectangle { visible: MaintenanceState.doctorChecks.length > 0; width: parent.width; height: 1; color: Theme.borderSubtle; opacity: 0.18 }
+
+            // Tüm doctor kontrolleri (2 sütunlu ferah ızgara — 1x ekranda okunaklı ve kompakt)
+            GridLayout {
+                visible: MaintenanceState.doctorChecks.length > 0
+                width: parent.width
+                columns: width >= 620 ? 2 : 1
+                columnSpacing: 10
+                rowSpacing: 6
+
+                Repeater {
+                    model: MaintenanceState.doctorChecks
+                    delegate: Rectangle {
+                        id: chkRow
+                        required property var modelData
+                        readonly property bool isOk: modelData.status === "OK"
+                        readonly property bool isFail: modelData.status === "FAIL"
+                        readonly property bool hasHint: !!(modelData.hint && String(modelData.hint).length > 0)
+                        Layout.fillWidth: true
+                        implicitHeight: hasHint ? 54 : 38
+                        radius: root.r
+                        color: chkRow.isFail
+                            ? Qt.rgba(Theme.danger.r, Theme.danger.g, Theme.danger.b, 0.10)
+                            : Theme.bgDark
+                        border.width: 1
+                        border.color: chkRow.isFail
+                            ? Theme.danger
+                            : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35)
+
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 10
+                            spacing: 2
+
+                            RowLayout {
+                                width: parent.width
+                                spacing: 7
+
+                                Rectangle {
+                                    width: 7; height: 7; radius: StyleTokens.isSolid ? 0 : 4
+                                    color: chkRow.isOk ? Theme.success : (chkRow.isFail ? Theme.danger : Theme.accent)
+                                }
+
+                                Text {
+                                    text: chkRow.modelData.name || ""
+                                    color: Theme.textPrimary
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: 11
+                                    font.bold: true
+                                    Layout.preferredWidth: 165
+                                    elide: Text.ElideRight
+                                }
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    horizontalAlignment: Text.AlignRight
+                                    text: chkRow.modelData.detail || ""
+                                    color: chkRow.isFail ? Theme.danger : Theme.textSecondary
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: 10
+                                    elide: Text.ElideMiddle
+                                }
+                            }
+
+                            Text {
+                                visible: chkRow.hasHint
+                                width: parent.width
+                                leftPadding: 14
+                                text: "→ " + (chkRow.modelData.hint || "")
+                                color: Theme.accent
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 10
+                                elide: Text.ElideRight
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Flake Girdi Tablosu ve Güncelleme
+        SettingsCard {
+            visible: root.subTab === 1 && SettingsState.isNixos
+            title: I18n.t("Flake Girdileri ve Güncelleme", "Flake Inputs & Updates")
+            subtitle: I18n.t("Kilitli depo yaşları ve terminalde güvenli modüler güncelleme", "Locked input ages and safe modular updates in terminal")
+
+            headerRight: Rectangle {
+                implicitWidth: updBtnTxt.implicitWidth + 14
+                implicitHeight: 26
+                radius: root.r
+                color: UpdateState.justChecked ? Theme.surfaceActive : (updMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
+                border.color: UpdateState.justChecked ? Theme.success : (updMa.containsMouse ? Theme.accent : Theme.borderSubtle)
+                border.width: 1
+
+                Text {
+                    id: updBtnTxt
+                    anchors.centerIn: parent
+                    text: UpdateState.refreshing ? "…" : (UpdateState.justChecked ? I18n.t("✓ GÜNCEL", "✓ OK") : I18n.t("DENETLE", "CHECK"))
+                    color: UpdateState.justChecked ? Theme.success : Theme.textPrimary
+                    font.family: Theme.fontMono
+                    font.pixelSize: 9
+                    font.bold: true
+                }
+
+                MouseArea {
+                    id: updMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: UpdateState.refresh()
+                }
+            }
+
+            // Özet ve hızlı güncelleme düğmeleri
+            RowLayout {
+                width: parent.width
+                spacing: 8
+
+                Column {
+                    Layout.fillWidth: true; spacing: 2
+                    Text {
+                        width: parent.width
+                        text: UpdateState.refreshing
+                            ? I18n.t("Flake kilidi denetleniyor...", "Checking flake lock...")
+                            : (UpdateState.toolMissing
+                                ? I18n.t("enyxma-update kurulu değil", "enyxma-update missing")
+                                : (UpdateState.hasData
+                                    ? I18n.t(UpdateState.summaryTr, UpdateState.summaryEn)
+                                    : I18n.t("Henüz denetlenmedi", "Not checked yet")))
+                        color: Theme.textPrimary
+                        font.family: Theme.fontMono
+                        font.pixelSize: 11
+                        font.bold: true
+                        elide: Text.ElideRight
+                    }
+                    Text {
+                        visible: UpdateState.checkedAt !== ""
+                        text: UpdateState.flakeDir + "  ·  " + UpdateState.checkedAt
+                        color: Theme.textMuted
+                        font.family: Theme.fontMono
+                        font.pixelSize: 9
+                        elide: Text.ElideMiddle
+                        width: parent.width
+                    }
+                }
+
+                Rectangle {
+                    implicitWidth: upEnyxTxt.implicitWidth + 14
+                    implicitHeight: 28
+                    radius: root.r
+                    color: upEnyxMa.containsMouse ? Theme.accent : Theme.bgDark
+                    border.color: Theme.accent
+                    border.width: 1
+                    Text {
+                        id: upEnyxTxt; anchors.centerIn: parent
+                        text: I18n.t("ENYXMA GÜNCELLE", "UPDATE ENYXMA")
+                        color: upEnyxMa.containsMouse ? Theme.accentOn : Theme.accent
+                        font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true
+                    }
+                    MouseArea {
+                        id: upEnyxMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                        onClicked: UpdateState.launchGroupUpdate("enyxma")
+                    }
+                }
+
+                Rectangle {
+                    implicitWidth: upAllTxt.implicitWidth + 14
+                    implicitHeight: 28
+                    radius: root.r
+                    color: upAllMa.containsMouse ? Theme.surfaceHover : Theme.bgDark
+                    border.color: Theme.borderSubtle
+                    border.width: 1
+                    Text {
+                        id: upAllTxt; anchors.centerIn: parent
+                        text: I18n.t("TÜMÜNÜ GÜNCELLE", "UPDATE ALL")
+                        color: Theme.textPrimary
+                        font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true
+                    }
+                    MouseArea {
+                        id: upAllMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                        onClicked: UpdateState.launchGroupUpdate("all")
+                    }
+                }
+            }
+
+            Rectangle { visible: UpdateState.inputs.length > 0; width: parent.width; height: 1; color: Theme.borderSubtle; opacity: 0.18 }
+
+            // Her flake girdisinin satır tablosu
+            Column {
+                visible: UpdateState.inputs.length > 0
+                width: parent.width
+                spacing: 0
+
+                Repeater {
+                    model: UpdateState.inputs
+                    delegate: Item {
+                        id: inpRow
+                        required property var modelData
+                        required property int index
+                        width: parent.width
+                        height: 30
+
+                        RowLayout {
+                            anchors.fill: parent
+                            spacing: 8
+
+                            Rectangle {
+                                width: 6; height: 6; radius: StyleTokens.isSolid ? 0 : 3
+                                color: inpRow.modelData.pinned
+                                    ? Theme.textMuted
+                                    : (inpRow.modelData.stale ? Theme.accent : Theme.success)
+                            }
+
+                            Text {
+                                Layout.preferredWidth: 146
+                                text: inpRow.modelData.name
+                                color: Theme.textPrimary
+                                font.family: Theme.fontMono
+                                font.pixelSize: 10
+                                font.bold: inpRow.modelData.name.indexOf("enyxma") === 0
+                                elide: Text.ElideRight
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: inpRow.modelData.ref
+                                color: Theme.textMuted
+                                font.family: Theme.fontMono
+                                font.pixelSize: 10
+                                elide: Text.ElideRight
+                            }
+
+                            Text {
+                                Layout.preferredWidth: 58
+                                horizontalAlignment: Text.AlignRight
+                                text: inpRow.modelData.rev
+                                color: Theme.accent
+                                font.family: Theme.fontMono
+                                font.pixelSize: 10
+                            }
+
+                            Text {
+                                Layout.preferredWidth: 54
+                                horizontalAlignment: Text.AlignRight
+                                text: inpRow.modelData.pinned
+                                    ? I18n.t("sabitli", "pinned")
+                                    : (inpRow.modelData.ageDays + (I18n.isEn ? "d" : "g"))
+                                color: inpRow.modelData.stale ? Theme.accent : Theme.textSecondary
+                                font.family: Theme.fontMono
+                                font.pixelSize: 10
+                                font.bold: inpRow.modelData.stale
+                            }
+                        }
+
+                        Rectangle {
+                            visible: inpRow.index < UpdateState.inputs.length - 1
+                            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                            height: 1; color: Theme.borderSubtle; opacity: 0.14
+                        }
+                    }
+                }
+            }
+        }
+
+        // Hızlı Kopyalanabilir Komutlar
+        SettingsCard {
+            visible: root.subTab === 1
+            title: I18n.t("Hızlı Sistem Komutları", "Quick System Commands")
+            subtitle: I18n.t("Tek tıkla panoya kopyalanabilir bakım komutları", "One-click copyable maintenance commands")
 
             headerRight: Text {
                 visible: SettingsState.copyFeedback !== ""
@@ -146,53 +605,15 @@ Flickable {
                 color: Theme.success; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true
             }
 
-            // Sistem Guncelligi satiri
-            RowLayout {
-                visible: SettingsState.isNixos
-                width: parent.width; height: 48; spacing: 10
-                Rectangle {
-                    width: 7; height: 7; radius: StyleTokens.isSolid ? 0 : 4
-                    color: !UpdateState.hasData ? Theme.textMuted : (UpdateState.staleCount > 0 ? Theme.accent : Theme.success)
-                }
-                Column {
-                    Layout.fillWidth: true; spacing: 2
-                    Text { text: I18n.t("FLAKE DURUMU", "FLAKE STATUS"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
-                    Text {
-                        width: parent.width
-                        text: UpdateState.refreshing
-                            ? I18n.t("DENETLENİYOR...", "CHECKING...")
-                            : (UpdateState.toolMissing
-                                ? I18n.t("enyxma-update kurulu değil", "enyxma-update missing")
-                                : (UpdateState.hasData
-                                    ? (I18n.t(UpdateState.summaryTr, UpdateState.summaryEn) + (UpdateState.staleNames !== "" ? (" · " + UpdateState.staleNames) : ""))
-                                    : I18n.t("Henüz denetlenmedi", "Not checked yet")))
-                        color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true; elide: Text.ElideRight
-                    }
-                }
-                Rectangle {
-                    implicitWidth: updBtnTxt.implicitWidth + 14; implicitHeight: 26; radius: StyleTokens.isSolid ? 0 : 6
-                    color: UpdateState.justChecked ? Theme.surfaceActive : (updMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
-                    border.color: UpdateState.justChecked ? Theme.success : (updMa.containsMouse ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.4)); border.width: 1
-                    Text {
-                        id: updBtnTxt; anchors.centerIn: parent
-                        text: UpdateState.refreshing ? "…" : (UpdateState.justChecked ? I18n.t("✓ GÜNCEL", "✓ OK") : I18n.t("DENETLE", "CHECK"))
-                        color: UpdateState.justChecked ? Theme.success : Theme.textPrimary
-                        font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true
-                    }
-                    MouseArea { id: updMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: UpdateState.refresh() }
-                }
-            }
-
-            Rectangle { visible: SettingsState.isNixos; width: parent.width; height: 1; color: Theme.borderSubtle; opacity: 0.18 }
-
             Repeater {
                 model: SettingsState.maintenanceCommands
                 delegate: Rectangle {
                     id: cmdRow
                     required property var modelData
                     required property int index
-                    width: parent.width; height: 46; radius: root.r
-                    color: cmdMa.containsMouse ? Theme.surfaceHover : "transparent"
+                    readonly property bool wasCopied: SettingsState.lastCopiedCmd === modelData.cmd
+                    width: parent.width; height: 50; radius: root.r
+                    color: (cmdCopyMa.containsMouse || cmdRunMa.containsMouse) ? Theme.surfaceHover : "transparent"
 
                     Rectangle {
                         visible: cmdRow.index < SettingsState.maintenanceCommands.length - 1
@@ -203,18 +624,335 @@ Flickable {
                     RowLayout {
                         anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6; spacing: 8
                         Column {
-                            Layout.fillWidth: true; spacing: 1
+                            Layout.fillWidth: true; spacing: 2
                             Text { text: cmdRow.modelData.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true; elide: Text.ElideRight; width: parent.width }
-                            Text { text: cmdRow.modelData.cmd; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 10; elide: Text.ElideMiddle; width: parent.width }
+                            Text { text: cmdRow.modelData.cmd; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 11; elide: Text.ElideMiddle; width: parent.width }
                         }
+
                         Rectangle {
-                            width: 62; height: 24; radius: StyleTokens.isSolid ? 0 : 6
-                            color: cmdMa.containsMouse ? Theme.accent : Theme.bgDark
-                            border.color: Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35); border.width: 1
-                            Text { anchors.centerIn: parent; text: I18n.t("KOPYALA", "COPY"); color: cmdMa.containsMouse ? Theme.accentOn : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                            visible: Array.isArray(cmdRow.modelData.argv) && cmdRow.modelData.argv.length > 0
+                            implicitWidth: runBtnTxt.implicitWidth + 16; height: 28; radius: root.r
+                            color: cmdRunMa.containsMouse ? Theme.accent : Theme.bgDark
+                            border.color: cmdRunMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
+                            Text { id: runBtnTxt; anchors.centerIn: parent; text: I18n.t("ÇALIŞTIR", "RUN"); color: cmdRunMa.containsMouse ? Theme.accentOn : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true }
+                            MouseArea { id: cmdRunMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.runMaintenanceArgv(cmdRow.modelData.argv) }
+                        }
+
+                        Rectangle {
+                            implicitWidth: cpyBtnTxt.implicitWidth + 16; height: 28; radius: root.r
+                            color: cmdRow.wasCopied ? Theme.success : (cmdCopyMa.containsMouse ? Theme.surfaceActive : Theme.bgDark)
+                            border.color: cmdRow.wasCopied ? Theme.success : (cmdCopyMa.containsMouse ? Theme.accent : Theme.borderSubtle); border.width: 1
+                            Text {
+                                id: cpyBtnTxt; anchors.centerIn: parent
+                                text: cmdRow.wasCopied ? I18n.t("✓ KOPYALANDI", "✓ COPIED") : I18n.t("KOPYALA", "COPY")
+                                color: cmdRow.wasCopied ? Theme.accentOn : Theme.textPrimary
+                                font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true
+                            }
+                            MouseArea { id: cmdCopyMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.copyCommand(cmdRow.modelData.cmd) }
                         }
                     }
-                    MouseArea { id: cmdMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.copyCommand(cmdRow.modelData.cmd) }
+                }
+            }
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        // ALT SEKME 2: NIXOS NESİLLERİ VE GÜVENLİ TEMİZLİK
+        // ══════════════════════════════════════════════════════════════
+        SettingsCard {
+            visible: root.subTab === 2 && SettingsState.isNixos
+            title: I18n.t("Nix Store ve Nesil Temizliği", "Nix Store & Generation Cleanup")
+            subtitle: I18n.t("Aktif nesil korunur; eski nesiller Polkit parola onayıyla güvenle temizlenir", "Active generation is always preserved; pruning runs with Polkit authorization")
+
+            headerRight: Rectangle {
+                implicitWidth: genRefTxt.implicitWidth + 14
+                implicitHeight: 26
+                radius: root.r
+                color: genRefMa.containsMouse ? Theme.surfaceHover : Theme.bgDark
+                border.color: Theme.borderSubtle
+                border.width: 1
+
+                Text {
+                    id: genRefTxt
+                    anchors.centerIn: parent
+                    text: MaintenanceState.genLoading ? "…" : I18n.t("YENİLE", "REFRESH")
+                    color: Theme.textPrimary
+                    font.family: Theme.fontMono
+                    font.pixelSize: 9
+                    font.bold: true
+                }
+
+                MouseArea {
+                    id: genRefMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: MaintenanceState.refreshGenerations()
+                }
+            }
+
+            // Özet metrikler
+            RowLayout {
+                width: parent.width
+                spacing: 12
+
+                Column {
+                    Layout.fillWidth: true; spacing: 2
+                    Text { text: I18n.t("TOPLAM NESİL", "TOTAL GENERATIONS"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                    Text {
+                        text: MaintenanceState.genLoaded
+                            ? (MaintenanceState.generationCount + " " + I18n.t("nesil", "generations") + " · #" + SettingsState.nixosGeneration)
+                            : "…"
+                        color: Theme.textPrimary
+                        font.family: Theme.fontDisplay
+                        font.pixelSize: 16
+                        font.bold: true
+                    }
+                }
+
+                Column {
+                    Layout.fillWidth: true; spacing: 5
+                    readonly property int pctNum: Math.max(0, Math.min(100, parseInt(String(MaintenanceState.storePercent || "0").replace(/[^0-9]/g, ""), 10) || 0))
+                    Text { text: "/NIX/STORE"; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                    Text {
+                        text: MaintenanceState.storeSize !== ""
+                            ? (MaintenanceState.storeUsed + " / " + MaintenanceState.storeSize + " · " + MaintenanceState.storePercent + " · " + MaintenanceState.storeAvail + " " + I18n.t("boş", "free"))
+                            : "…"
+                        color: Theme.textPrimary
+                        font.family: Theme.fontMono
+                        font.pixelSize: 12
+                        font.bold: true
+                    }
+                    Rectangle {
+                        visible: MaintenanceState.storeSize !== ""
+                        width: parent.width
+                        height: 6
+                        radius: StyleTokens.isSolid ? 0 : 3
+                        color: Theme.bgDark
+                        border.width: 1
+                        border.color: Theme.borderSubtle
+                        clip: true
+
+                        Rectangle {
+                            anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+                            width: Math.round(parent.width * (parent.parent.pctNum / 100.0))
+                            radius: parent.radius
+                            color: parent.parent.pctNum >= 85 ? Theme.danger : Theme.accent
+                        }
+                    }
+                }
+            }
+
+            Rectangle { width: parent.width; height: 1; color: Theme.borderSubtle; opacity: 0.18 }
+
+            // Güvenli temizlik ve geri alma düğmeleri
+            RowLayout {
+                width: parent.width
+                spacing: 8
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 32
+                    radius: root.r
+                    opacity: MaintenanceState.cleaning ? 0.55 : 1.0
+                    color: keep5Ma.containsMouse && !MaintenanceState.cleaning ? Theme.accent : Theme.bgDark
+                    border.color: Theme.accent
+                    border.width: 1
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: MaintenanceState.cleaning
+                            ? I18n.t("TEMİZLENİYOR...", "CLEANING...")
+                            : I18n.t("SON 5 NESLİ TUT VE TEMİZLE", "KEEP LAST 5 & CLEAN")
+                        color: keep5Ma.containsMouse && !MaintenanceState.cleaning ? Theme.accentOn : Theme.accent
+                        font.family: Theme.fontMono
+                        font.pixelSize: 10
+                        font.bold: true
+                    }
+
+                    MouseArea {
+                        id: keep5Ma
+                        anchors.fill: parent
+                        enabled: !MaintenanceState.cleaning
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: MaintenanceState.cleanGenerations(5)
+                    }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 32
+                    radius: root.r
+                    opacity: MaintenanceState.cleaning ? 0.55 : 1.0
+                    color: keep10Ma.containsMouse && !MaintenanceState.cleaning ? Theme.surfaceHover : Theme.bgDark
+                    border.color: Theme.borderSubtle
+                    border.width: 1
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: I18n.t("SON 10 NESLİ TUT", "KEEP LAST 10")
+                        color: Theme.textPrimary
+                        font.family: Theme.fontMono
+                        font.pixelSize: 10
+                        font.bold: true
+                    }
+
+                    MouseArea {
+                        id: keep10Ma
+                        anchors.fill: parent
+                        enabled: !MaintenanceState.cleaning
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: MaintenanceState.cleanGenerations(10)
+                    }
+                }
+
+                Rectangle {
+                    implicitWidth: rbTxt.implicitWidth + 18
+                    implicitHeight: 32
+                    radius: root.r
+                    color: rbMa.containsMouse ? Theme.surfaceHover : Theme.bgDark
+                    border.color: rbMa.containsMouse ? Theme.danger : Theme.borderSubtle
+                    border.width: 1
+
+                    Text {
+                        id: rbTxt
+                        anchors.centerIn: parent
+                        text: I18n.t("GERİ AL", "ROLLBACK")
+                        color: rbMa.containsMouse ? Theme.danger : Theme.textSecondary
+                        font.family: Theme.fontMono
+                        font.pixelSize: 10
+                        font.bold: true
+                    }
+
+                    MouseArea {
+                        id: rbMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: MaintenanceState.launchRollbackInTerminal()
+                    }
+                }
+            }
+
+            // Canlı temizlik geri bildirimi
+            Text {
+                visible: MaintenanceState.cleanStatus !== ""
+                width: parent.width
+                text: MaintenanceState.cleanStatus
+                color: MaintenanceState.cleanError ? Theme.danger : Theme.success
+                font.family: Theme.fontMono
+                font.pixelSize: 10
+                wrapMode: Text.WordWrap
+            }
+        }
+
+        // Yüklü NixOS Nesilleri Listesi
+        SettingsCard {
+            visible: root.subTab === 2 && SettingsState.isNixos
+            title: I18n.t("Yüklü NixOS Nesilleri", "Installed NixOS Generations")
+            subtitle: I18n.t("Açılış menüsünden seçilebilir sistem anlık görüntüleri", "Bootable system generations from nixos-rebuild")
+
+            Text {
+                visible: !MaintenanceState.genLoaded || MaintenanceState.generations.length === 0
+                text: MaintenanceState.genLoading
+                    ? I18n.t("Nesiller okunuyor...", "Loading generations...")
+                    : I18n.t("Nesil bilgisi okunamadı", "No generations found")
+                color: Theme.textMuted
+                font.family: Theme.fontMono
+                font.pixelSize: 11
+            }
+
+            Column {
+                visible: MaintenanceState.generations.length > 0
+                width: parent.width
+                spacing: 0
+
+                Repeater {
+                    model: MaintenanceState.generations.slice(0, 20)
+                    delegate: Item {
+                        id: genRow
+                        required property var modelData
+                        required property int index
+                        readonly property bool isCur: modelData.current === true
+                        width: parent.width
+                        height: 36
+
+                        Rectangle {
+                            anchors.fill: parent
+                            visible: genRow.isCur
+                            radius: root.r
+                            color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.10)
+                        }
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 6
+                            anchors.rightMargin: 6
+                            spacing: 10
+
+                            Text {
+                                Layout.preferredWidth: 54
+                                text: "#" + genRow.modelData.generation
+                                color: genRow.isCur ? Theme.accent : Theme.textPrimary
+                                font.family: Theme.fontMono
+                                font.pixelSize: 11
+                                font.bold: true
+                            }
+
+                            Rectangle {
+                                visible: genRow.isCur
+                                implicitWidth: curLbl.implicitWidth + 10
+                                implicitHeight: 18
+                                radius: StyleTokens.isSolid ? 0 : 4
+                                color: Theme.accent
+                                Text {
+                                    id: curLbl
+                                    anchors.centerIn: parent
+                                    text: I18n.t("AKTİF", "ACTIVE")
+                                    color: Theme.accentOn
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: 9
+                                    font.bold: true
+                                }
+                            }
+
+                            Text {
+                                Layout.preferredWidth: 148
+                                text: genRow.modelData.date
+                                color: Theme.textSecondary
+                                font.family: Theme.fontMono
+                                font.pixelSize: 10
+                                elide: Text.ElideRight
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignRight
+                                text: genRow.modelData.kernelVersion
+                                color: Theme.textPrimary
+                                font.family: Theme.fontMono
+                                font.pixelSize: 10
+                                elide: Text.ElideRight
+                            }
+
+                            Text {
+                                Layout.preferredWidth: 110
+                                horizontalAlignment: Text.AlignRight
+                                text: genRow.modelData.nixosVersion
+                                color: Theme.textMuted
+                                font.family: Theme.fontMono
+                                font.pixelSize: 9
+                                elide: Text.ElideRight
+                            }
+                        }
+
+                        Rectangle {
+                            visible: genRow.index < Math.min(MaintenanceState.generations.length, 20) - 1
+                            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                            height: 1; color: Theme.borderSubtle; opacity: 0.16
+                        }
+                    }
                 }
             }
         }

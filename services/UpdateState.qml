@@ -2,12 +2,13 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "."
 
 /**
- * UpdateState — Pasif Flake guncellik ozeti okuyucusu.
+ * UpdateState — Pasif Flake güncellik özeti ve girdi tablosu okuyucusu.
  *
- * ~/.cache/enyxma/update-status.json dosyasini izler; enyxma-update status --quiet
- * komutuyla istendigi anda yeniler.
+ * ~/.cache/enyxma/update-status.json dosyasını izler; enyxma-update status --quiet
+ * komutuyla istendiği anda yeniler.
  */
 Singleton {
     id: root
@@ -20,9 +21,11 @@ Singleton {
     property int totalInputs: 0
     property int oldestDays: 0
     property string checkedAt: ""
+    property string flakeDir: ""
     property string summaryTr: ""
     property string summaryEn: ""
     property string staleNames: ""
+    property var inputs: []
     property bool refreshing: false
     property bool justChecked: false
     property bool toolMissing: false
@@ -32,6 +35,7 @@ Singleton {
             var s = String(raw || "").trim()
             if (!s) {
                 root.hasData = false
+                root.inputs = []
                 return
             }
             var d = JSON.parse(s)
@@ -40,20 +44,34 @@ Singleton {
             root.totalInputs = typeof d.totalInputs === "number" ? d.totalInputs : 0
             root.oldestDays = typeof d.oldestDays === "number" ? d.oldestDays : 0
             root.checkedAt = typeof d.checkedAt === "string" ? d.checkedAt : ""
+            root.flakeDir = typeof d.flakeDir === "string" ? d.flakeDir : ""
             root.summaryTr = typeof d.summaryTr === "string" ? d.summaryTr : ""
             root.summaryEn = typeof d.summaryEn === "string" ? d.summaryEn : ""
             var names = []
+            var parsedInputs = []
             if (Array.isArray(d.inputs)) {
                 for (var i = 0; i < d.inputs.length; i++) {
-                    if (d.inputs[i] && d.inputs[i].stale && d.inputs[i].name) {
-                        names.push(String(d.inputs[i].name))
-                    }
+                    var item = d.inputs[i]
+                    if (!item || !item.name) continue
+                    var nm = String(item.name)
+                    if (item.stale) names.push(nm)
+                    parsedInputs.push({
+                        name: nm,
+                        date: String(item.date || "?"),
+                        ageDays: typeof item.ageDays === "number" ? item.ageDays : 0,
+                        ref: String(item.ref || "-"),
+                        rev: String(item.rev || ""),
+                        pinned: item.pinned === true,
+                        stale: item.stale === true
+                    })
                 }
             }
+            root.inputs = parsedInputs
             root.staleNames = names.slice(0, 3).join(", ")
             root.hasData = root.summaryTr !== "" || root.summaryEn !== ""
         } catch (e) {
             root.hasData = false
+            root.inputs = []
         }
     }
 
@@ -63,6 +81,12 @@ Singleton {
         root.justChecked = false
         root.toolMissing = false
         refreshProc.running = true
+    }
+
+    function launchGroupUpdate(group) {
+        var g = String(group || "enyxma")
+        if (g !== "enyxma" && g !== "unstable" && g !== "stable" && g !== "all") g = "enyxma"
+        Quickshell.execDetached(["enyxma-launch", SettingsState.resolvedTerminal, "-e", "enyxma", "apply", g])
     }
 
     Timer {
