@@ -74,5 +74,6 @@ Singleton {
         WallpaperState?.closePicker()
         MediaBrowserState?.close()
         KitState?.close()
+        OverviewState?.close()
     }
 }

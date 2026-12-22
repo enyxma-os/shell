@@ -294,6 +294,7 @@ Singleton {
             { keys: "SUPER + Return", action: en ? "Open terminal" : "Terminal aç" },
             { keys: "SUPER + Grave", action: en ? "Toggle special workspace" : "Özel çalışma alanını aç / kapat" },
             { keys: "SUPER + Space", action: en ? "App & command launcher" : "Uygulama ve komut başlatıcısı" },
+            { keys: "SUPER + Tab", action: en ? "Workspace & window overview" : "Çalışma alanı ve pencere kuşbakışı" },
             { keys: "SUPER + I", action: en ? "Enyxma Settings window" : "Enyxma Ayarlar penceresi" },
             { keys: "SUPER + T", action: en ? "Switch surface style — Solid / Glass" : "Yüzey stilini değiştir — Solid / Glass" },
             { keys: "SUPER + SHIFT + T", action: en ? "Wallpaper gallery" : "Duvar kağıdı galerisi" },

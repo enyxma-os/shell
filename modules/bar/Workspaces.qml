@@ -73,9 +73,14 @@ RowLayout {
                 id: wsMouse
                 anchors.fill: parent
                 hoverEnabled: true
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
                 cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    if (wsItem.wsId > 0) HyprlandState.switchWorkspace(wsItem.wsId)
+                onClicked: (m) => {
+                    if (m.button === Qt.RightButton) {
+                        OverviewState.toggle()
+                    } else if (wsItem.wsId > 0) {
+                        HyprlandState.switchWorkspace(wsItem.wsId)
+                    }
                 }
             }
         }

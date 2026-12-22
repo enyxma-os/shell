@@ -20,6 +20,7 @@ import "./modules/containers"
 import "./modules/session"
 import "./modules/kit"
 import "./modules/screentime"
+import "./modules/overview"
 
 /**
  * Enyxma Shell — kök katman.
@@ -243,6 +244,15 @@ ShellRoot {
     Variants {
         model: ScreenState.overlayScreens
         KitPanel {
+            property var modelData
+            screen: modelData
+        }
+    }
+
+    // ── 23b. Çalışma Alanı Kuşbakışı — SUPER + Tab (tembel yüklemeli) ─
+    Variants {
+        model: ScreenState.overlayScreens
+        OverviewOverlay {
             property var modelData
             screen: modelData
         }

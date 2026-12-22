@@ -45,6 +45,7 @@ git clone https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma && \
 
 - **Uyarlanabilir Tema Motoru:** Birbirinden bağımsız **Solid** (mat koyu yüzey, `0 px` keskin köşe, kenara yaslı çubuk) ve **Glass** (yarı saydam cam yüzey, yumuşak köşe, yüzen çubuk) yüzey profilleri; 10 seçkin renk paleti veya duvar kağıdından canlı Matugen renk senkronu (Hyprland, GTK, Kitty, Foot, Starship, btop, Yazi ve `hyprlock`).
 - **Ayarlar — `SUPER + I`:** Sistem Özeti, Görünüm, Üst Çubuk, Eklentiler, Ekran ve Giriş, Güç ve Bildirim, Sistem sekmeleri. Ayarlar `~/.config/enyxma/settings.json` (`schemaVersion: 2`) dosyasında tutulur ve `hyprctl eval` ile yeniden başlatmadan uygulanır.
+- **Çalışma Alanı Kuşbakışı — `SUPER + Tab`:** Kapalıyken 0 MB tüketen, donanım `ScreencopyView` pencere önizlemeli, çalışma alanları arası sürükle-bırak pencere taşımalı, klavye gezintili (`Tab`/oklar/`1..9`) ve orta tık kapatmalı çalışma alanı genel görünümü.
 - **Enyxma Kit — `SUPER + K`:** Gecikmeli yüklenen kısayol tarayıcısı, favorili komut defteri ve parola, UUID v4, JSON, Base64/URL, renk/`chmod` çevrimdışı araçları.
 - **Masaüstü Panelleri:** Sistem/GPU/NVMe telemetrisi, PipeWire ses mikseri, Wi-Fi QR paylaşımlı NetworkManager, BlueZ Bluetooth, Takvim ve Hava Durumu, Bildirim Merkezi, satır içi hesap makineli OmniLauncher, favorili/paletli Duvar Kağıdı Seçici ve masaüstü sağ tık menüsü.
 - **Yerel Eklentiler:** `~/.config/enyxma/plugins/<ad>/` içine `manifest.json` ve `Main.qml` bırakıp Ayarlar -> Sistem altından açabilirsiniz.

@@ -26,6 +26,7 @@ Singleton {
     readonly property var systemActions: {
         var _l = I18n.lang
         var actions = [
+            { id: "overview",          title: I18n.t("Çalışma Alanı Kuşbakışı", "Workspace Overview"),                             subtitle: I18n.t("Tüm çalışma alanlarını ve canlı pencere önizlemelerini gösterir", "Shows all workspaces with live window previews"),                      icon: "󰕰", badge: "SUPER + TAB" },
             { id: "theme-cycle",       title: I18n.t("Yüzey Stilini Değiştir — Solid / Glass", "Switch Surface Style — Solid / Glass"), subtitle: I18n.t("Aktif yüzey profilini Solid ve Glass arasında değiştirir", "Switches active surface profile between Solid and Glass"),         icon: "󰏘", badge: "SUPER + T" },
             { id: "wallpaper-picker",  title: I18n.t("Duvar Kağıdı Koleksiyonu", "Wallpaper Collection"),                            subtitle: I18n.t("Duvar kağıdı ve renk paleti galerisini açar", "Opens wallpaper and color palette gallery"),                                      icon: "󰸉", badge: "SUPER + SHIFT + T" },
             { id: "screenshot-studio", title: I18n.t("Ekran Alıntısı ve Çizim Stüdyosu", "Screenshot & Annotation Studio"),          subtitle: I18n.t("Bölge seçimi, ok, kutu, sansür ve çerçeveleme aracı", "Region selection, arrows, boxes, redaction, and framing tool"),          icon: "󰄀", badge: "SUPER + SHIFT + S" },
@@ -189,6 +190,9 @@ Singleton {
     function runSystemAction(actionId) {
         close()
         switch (actionId) {
+        case "overview":
+            OverviewState.open()
+            break
         case "theme-cycle":
             WallpaperState.cycleTheme()
             break
