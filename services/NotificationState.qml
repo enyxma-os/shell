@@ -28,6 +28,18 @@ Singleton {
     property var activePopup: null
     readonly property bool hasActivePopup: activePopup !== null
 
+    // Normal ve eylem dugmesiz bildirimler Enyxma Island icinden iner;
+    // kritik, dugmeli veya tam ekran bildirimleri sag ust karti kullanir.
+    readonly property bool routePopupToIsland: {
+        const p = root.activePopup
+        if (!p) return false
+        if (!SettingsState.enableIsland || !SettingsState.islandNotifications) return false
+        if (!SettingsState.barVisible || !SystemState.isBarVisible || HyprlandState.isFullscreen) return false
+        if (p.urgency === NotificationUrgency.Critical) return false
+        if (p.actions && p.actions.length > 0) return false
+        return true
+    }
+
     // Canlı C++ Notification nesneleri yalnızca burada tutulur; Repeater
     // modellerine ham QObject* koymak Qt 6.12'de use-after-free çökmesine yol açar.
     property var _liveNotifications: ({})

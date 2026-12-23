@@ -31,3 +31,5 @@ singleton KitState 1.0 KitState.qml
 singleton OverviewState 1.0 OverviewState.qml
 singleton MaintenanceState 1.0 MaintenanceState.qml
 singleton WelcomeState 1.0 WelcomeState.qml
+singleton IslandState 1.0 IslandState.qml
+singleton CavaState 1.0 CavaState.qml

@@ -14,9 +14,49 @@ Singleton {
     id: root
 
     property string mode: "work" // work | short | long
+    property int totalSeconds: 25 * 60
     property int remainingSeconds: 25 * 60
     property bool running: false
     property int completedSessions: 0
+
+    // Kronometre (Stopwatch) durumu — yalnizca calisirken sayar
+    property bool stopwatchRunning: false
+    property int stopwatchSeconds: 0
+
+    readonly property bool anyActive: running || stopwatchRunning
+    readonly property string shortTag: {
+        var _l = I18n.lang
+        if (mode === "short" || mode === "long") return I18n.t("MOLA", "BRK")
+        return I18n.t("ODAK", "FOC")
+    }
+    readonly property string liveBadgeText: {
+        var parts = []
+        if (running) parts.push(shortTag + " " + displayText)
+        if (stopwatchRunning) parts.push(I18n.t("KRON", "SW") + " " + stopwatchDisplay)
+        return parts.join(" · ")
+    }
+    readonly property string liveBadgeIcon: running ? "󰔟" : "󱎫"
+
+    readonly property string stopwatchDisplay: {
+        var hrs = Math.floor(stopwatchSeconds / 3600)
+        var m = Math.floor((stopwatchSeconds % 3600) / 60)
+        var s = stopwatchSeconds % 60
+        var mm = (m < 10 ? "0" : "") + m
+        var ss = (s < 10 ? "0" : "") + s
+        if (hrs > 0) return hrs + ":" + mm + ":" + ss
+        return mm + ":" + ss
+    }
+
+    function toggleStopwatch() {
+        stopwatchRunning = !stopwatchRunning
+    }
+
+    function resetStopwatch() {
+        stopwatchRunning = false
+        stopwatchSeconds = 0
+    }
+
+    readonly property real progress: totalSeconds > 0 ? Math.max(0, Math.min(1, remainingSeconds / totalSeconds)) : 0
 
     readonly property string modeLabel: {
         var _l = I18n.lang
@@ -43,7 +83,29 @@ Singleton {
 
     function reset() {
         running = false
-        remainingSeconds = durationFor(mode)
+        totalSeconds = durationFor(mode)
+        remainingSeconds = totalSeconds
+    }
+
+    function setMode(m) {
+        running = false
+        mode = (m === "short" || m === "long") ? m : "work"
+        totalSeconds = durationFor(mode)
+        remainingSeconds = totalSeconds
+    }
+
+    function setPresetMinutes(mins) {
+        var sec = Math.max(60, Math.min(180 * 60, Math.round(mins) * 60))
+        running = false
+        mode = "work"
+        totalSeconds = sec
+        remainingSeconds = sec
+    }
+
+    function addMinutes(delta) {
+        var next = Math.max(60, Math.min(180 * 60, remainingSeconds + Math.round(delta) * 60))
+        remainingSeconds = next
+        if (next > totalSeconds) totalSeconds = next
     }
 
     function cycleMode() {
@@ -51,7 +113,8 @@ Singleton {
         if (mode === "work") mode = "short"
         else if (mode === "short") mode = "long"
         else mode = "work"
-        remainingSeconds = durationFor(mode)
+        totalSeconds = durationFor(mode)
+        remainingSeconds = totalSeconds
     }
 
     Timer {
@@ -71,9 +134,17 @@ Singleton {
                     Quickshell.execDetached(["notify-send", I18n.t("Enyxma Odak", "Enyxma Focus"), I18n.t("Mola bitti. Yeni odak oturumuna hazır!", "Break is over. Ready for a new focus session!")])
                     root.mode = "work"
                 }
-                root.remainingSeconds = root.durationFor(root.mode)
+                root.totalSeconds = root.durationFor(root.mode)
+                root.remainingSeconds = root.totalSeconds
             }
         }
+    }
+
+    Timer {
+        interval: 1000
+        running: root.stopwatchRunning
+        repeat: true
+        onTriggered: root.stopwatchSeconds += 1
     }
 
     IpcHandler {

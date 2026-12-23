@@ -22,6 +22,7 @@ import "./modules/kit"
 import "./modules/screentime"
 import "./modules/overview"
 import "./modules/welcome"
+import "./modules/island"
 
 /**
  * Enyxma Shell — kök katman.
@@ -265,6 +266,19 @@ ShellRoot {
         WelcomeOverlay {
             property var modelData
             screen: modelData
+        }
+    }
+
+    // ── 23d. Enyxma Island Kokpit (yerlesik modul, kapaliyken 0 MB) ───
+    Variants {
+        model: ScreenState.overlayScreens
+        LazyLoader {
+            id: islandLoader
+            property var modelData
+            active: SettingsState.enableIsland
+            IslandWindow {
+                screen: islandLoader.modelData
+            }
         }
     }
 

@@ -20,6 +20,7 @@
         wl-clipboard cliphist libnotify
         bluez
         wireplumber
+        cava
         qrencode
         matugen
         imagemagick

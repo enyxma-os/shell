@@ -24,8 +24,10 @@ PanelWindow {
         right: true
     }
 
+    readonly property bool showPopupCard: NotificationState.hasActivePopup && !NotificationState.routePopupToIsland
+
     margins {
-        top: NotificationState.hasActivePopup ? Theme.panelTopMargin : Math.max(0, Theme.panelTopMargin - 16)
+        top: root.showPopupCard ? Theme.panelTopMargin : Math.max(0, Theme.panelTopMargin - 16)
         right: Theme.panelRightMargin
     }
 
@@ -33,7 +35,7 @@ PanelWindow {
     implicitHeight: card.implicitHeight
     color: "transparent"
 
-    property real popupOpacity: NotificationState.hasActivePopup ? 1.0 : 0.0
+    property real popupOpacity: root.showPopupCard ? 1.0 : 0.0
     Behavior on popupOpacity {
         enabled: !Theme.reduceMotion
         NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutQuint }
@@ -44,7 +46,7 @@ PanelWindow {
         NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutQuint }
     }
 
-    visible: NotificationState.hasActivePopup || root.popupOpacity > 0.0
+    visible: root.showPopupCard || root.popupOpacity > 0.0
 
     readonly property var popup: NotificationState.activePopup
     property var _lastPopup: null

@@ -93,17 +93,27 @@ Rectangle {
         }
     }
 
-    // ── MERKEZ: Saat / Hava Durumu + Hızlı Araç Rafı ─────────────────
-    ClockWidget {
+    // ── MERKEZ: Enyxma Island acikken bosluk tutucu, kapaliyken klasik saat ─
+    Item {
         id: clockWidget
-        visible: SettingsState.showClock
+        visible: SettingsState.showClock || SettingsState.enableIsland
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
+        implicitWidth: SettingsState.enableIsland ? 228 : classicClock.implicitWidth
+        implicitHeight: SettingsState.enableIsland ? Theme.barHeight : classicClock.implicitHeight
+        readonly property bool hovered: !SettingsState.enableIsland && classicClock.hovered
         z: 3
+
+        ClockWidget {
+            id: classicClock
+            visible: !SettingsState.enableIsland && SettingsState.showClock
+            anchors.centerIn: parent
+        }
     }
 
     CenterQuickShelf {
         id: quickShelf
+        visible: !SettingsState.enableIsland && (SettingsState.centerQuickShelf || SettingsState.keepAwake || FocusState.running)
         anchors.right: clockWidget.left
         anchors.rightMargin: root.solid ? 0 : 6
         anchors.verticalCenter: parent.verticalCenter
@@ -177,22 +187,23 @@ Rectangle {
         }
 
         Rectangle {
-            visible: root.solid && SettingsState.showWorkspaces && (MediaState.hasMedia || (SettingsState.showWindowTitle && HyprlandState.activeWindowTitle.length > 0))
+            visible: root.solid && SettingsState.showWorkspaces && ((!SettingsState.enableIsland && MediaState.hasMedia) || (SettingsState.showWindowTitle && HyprlandState.activeWindowTitle.length > 0))
             Layout.fillHeight: true
             Layout.preferredWidth: 1
             color: Theme.borderSubtle
         }
 
-        // 3. Çalan Medya
+        // 3. Çalan Medya (Enyxma Island acikken medya sadece Ada icinde yasar)
         MediaWidget {
             id: mediaWidget
+            visible: !SettingsState.enableIsland && MediaState.hasMedia
             Layout.alignment: Qt.AlignVCenter
             Layout.leftMargin: root.solid ? Theme.spacingSmall : 0
             Layout.rightMargin: root.solid ? Theme.spacingSmall : 0
         }
 
         Rectangle {
-            visible: root.solid && MediaState.hasMedia && SettingsState.showWindowTitle && HyprlandState.activeWindowTitle.length > 0
+            visible: root.solid && !SettingsState.enableIsland && MediaState.hasMedia && SettingsState.showWindowTitle && HyprlandState.activeWindowTitle.length > 0
             Layout.fillHeight: true
             Layout.preferredWidth: 1
             color: Theme.borderSubtle

@@ -21,8 +21,11 @@ Flickable {
         return [
             { prop: "showWorkspaces",   icon: "󰍹", label: I18n.t("Çalışma Alanları", "Workspaces"),          desc: I18n.t("Aktif ve dolu masaüstü numaraları", "Active and occupied workspace indicators") },
             { prop: "showWindowTitle",  icon: "󰖯", label: I18n.t("Aktif Pencere Adı", "Active Window Title"), desc: I18n.t("Odaktaki pencere başlığını gösterir", "Shows the focused window title") },
-            { prop: "showClock",        icon: "󰥔", label: I18n.t("Saat ve Hava Durumu", "Clock & Weather"),  desc: I18n.t("Tarih, saat ve canlı sıcaklık bilgisi", "Date, time, and live weather") },
-            { prop: "centerQuickShelf", icon: "󰅶", label: I18n.t("Merkez Hızlı Raf", "Center Quick Shelf"),  desc: I18n.t("Saat üzerine gelince hızlı araç rafını açar", "Reveal quick tools on clock hover") }
+            { prop: "showClock",           icon: "󰥔", label: I18n.t("Saat ve Hava Durumu", "Clock & Weather"),      desc: I18n.t("Tarih, saat ve canlı sıcaklık bilgisi", "Date, time, and live weather") },
+            { prop: "centerQuickShelf",    icon: "󰅶", label: I18n.t("Merkez Hızlı Raf", "Center Quick Shelf"),      desc: I18n.t("Klasik saat modunda hızlı araç rafını açar", "Reveal quick tools on classic clock hover") },
+            { prop: "enableIsland",        icon: "✦",  label: I18n.t("Enyxma Island Kokpit", "Enyxma Island Cockpit"), desc: I18n.t("Klasik saat paneli yerine üst ortadan açılan canlı kokpit adası", "Replace classic clock panel with morphing top-center cockpit") },
+            { prop: "enableAudioSpectrum", icon: "󰐰", label: I18n.t("Canlı Ses Spektrumu", "Live Audio Spectrum"),  desc: I18n.t("Ada içinde 24 bantlı gerçek zamanlı PipeWire CAVA dalgaları", "24-band real-time PipeWire CAVA spectrum inside the Island") },
+            { prop: "islandNotifications", icon: "󰂚", label: I18n.t("Ada Bildirimleri", "Island Notifications"),    desc: I18n.t("Normal bildirimleri sağ üst panellere binmeden Ada'dan indirir", "Drop standard alerts from the Island without overlapping right panels") }
         ]
     }
 

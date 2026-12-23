@@ -18,6 +18,7 @@ Flickable {
     readonly property var builtinModules: {
         var _l = I18n.lang
         return [
+            { prop: "enableIsland",           icon: "✦",  label: I18n.t("Enyxma Island Kokpit", "Enyxma Island Cockpit"), desc: I18n.t("Üst ortadan aşağı açılan dinamik kokpit — saat, medya, CAVA, sistem ve bildirimler", "Morphing top-center cockpit — clock, media, CAVA, system, and alerts") },
             { prop: "showScreenTime",         icon: "󰔟", label: I18n.t("Ekran Süresi", "Screen Time"),               desc: I18n.t("Uygulama kullanım istatistikleri ve üst çubuk sayacı", "Application usage statistics and top bar counter") },
             { prop: "enableAudioMixer",       icon: "󰓃", label: I18n.t("Ses Karıştırıcı", "Audio Mixer"),           desc: I18n.t("Uygulama bazlı ses düzeyi kontrolü", "Per-application volume control") },
             { prop: "enableBluetoothPanel",   icon: "󰂯", label: I18n.t("Bluetooth Yöneticisi", "Bluetooth Manager"), desc: I18n.t("Cihaz eşleştirme ve pil takibi", "Device pairing and battery tracking") },

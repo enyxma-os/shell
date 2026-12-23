@@ -159,6 +159,9 @@ Singleton {
     property bool showClockSeconds: false
     property bool clock24h: true
     property bool centerQuickShelf: true
+    property bool enableIsland: true
+    property bool enableAudioSpectrum: true
+    property bool islandNotifications: true
     property bool keepAwake: false
     property bool showSystemStats: true
     property bool showNetwork: false
@@ -253,7 +256,7 @@ Singleton {
         { tab: "appearance", title: "Hyprland Window Geometry",      keywords: "rounding gaps border blur opacity shadow animations" },
         { tab: "appearance", title: "Low Power & Reduce Motion",     keywords: "animation reduce motion low power performance vm battery" },
         { tab: "bar",        title: "Top Bar Visibility & Height",   keywords: "top bar height visible hide show" },
-        { tab: "bar",        title: "Top Bar Modules & Order",       keywords: "workspaces window title clock seconds quick shelf telemetry capsule network audio power screentime notifications tray" },
+        { tab: "bar",        title: "Top Bar Modules & Order",       keywords: "workspaces window title clock seconds quick shelf island notch cava spectrum notifications telemetry capsule network audio power screentime tray" },
         { tab: "display",    title: "Monitors, VRR & Night Light",   keywords: "resolution refresh rate hz scale monitor vrr adaptive sync hdr night light hyprsunset kelvin" },
         { tab: "display",    title: "Keyboard & Pointer",            keywords: "keyboard layout tr us de repeat rate delay mouse sensitivity natural scroll touchpad" },
         { tab: "power",      title: "Auto Lock, Screen Off & Sleep", keywords: "hypridle lock screen off suspend timeout idle power" },
@@ -390,6 +393,9 @@ Singleton {
             showClockSeconds: root.showClockSeconds,
             clock24h: root.clock24h,
             centerQuickShelf: root.centerQuickShelf,
+            enableIsland: root.enableIsland,
+            enableAudioSpectrum: root.enableAudioSpectrum,
+            islandNotifications: root.islandNotifications,
             showSystemStats: root.showSystemStats,
             showNetwork: root.showNetwork,
             showVolume: root.showVolume,
@@ -951,6 +957,9 @@ Singleton {
         showClockSeconds = false
         clock24h = true
         centerQuickShelf = true
+        enableIsland = true
+        enableAudioSpectrum = true
+        islandNotifications = true
         showSystemStats = true
         showNetwork = false
         showVolume = true
@@ -1106,6 +1115,9 @@ Singleton {
             if (typeof d.showClockSeconds === "boolean") root.showClockSeconds = d.showClockSeconds
             if (typeof d.clock24h === "boolean") root.clock24h = d.clock24h
             if (typeof d.centerQuickShelf === "boolean") root.centerQuickShelf = d.centerQuickShelf
+            if (typeof d.enableIsland === "boolean") root.enableIsland = d.enableIsland
+            if (typeof d.enableAudioSpectrum === "boolean") root.enableAudioSpectrum = d.enableAudioSpectrum
+            if (typeof d.islandNotifications === "boolean") root.islandNotifications = d.islandNotifications
             if (typeof d.showSystemStats === "boolean") root.showSystemStats = d.showSystemStats
             if (typeof d.showNetwork === "boolean") root.showNetwork = d.showNetwork
             if (typeof d.showVolume === "boolean") root.showVolume = d.showVolume

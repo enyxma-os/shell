@@ -1,0 +1,702 @@
+import Quickshell
+import Quickshell.Wayland
+import QtQuick
+import QtQuick.Layouts
+import "../../services"
+
+/**
+ * IslandWindow — Enyxma Island (Notchy Kokpit) bagimsiz katmani.
+ *
+ * Mimari:
+ *  - PanelWindow + WlrLayer.Overlay + mask: Region ile dis alan %100 tiklama gecirgen.
+ *  - Acik ve sabitlenmemisken tam ekran backdrop dis tiklamayi yakalar, Esc kapatir.
+ *  - Sabitlenmisken (Pin) maske yalnizca ada cercevesine daralir; alttaki pencerelerde calisilabilir.
+ *  - Tam ekran uygulama/oyunda otomatik gizlenir.
+ *  - Kapaliyken sekme icerigi Loader ile 0 MB bellek tutar.
+ */
+PanelWindow {
+    id: root
+
+    readonly property bool solid: StyleTokens.isSolid
+    readonly property string visualState: {
+        if (IslandState.expanded) return "expanded"
+        if (NotificationState.routePopupToIsland) return "notif"
+        if (MediaState.hasMedia && MediaState.isPlaying) return "media"
+        return "idle"
+    }
+
+    readonly property real targetWidth: {
+        if (visualState === "expanded") return 756
+        if (visualState === "notif") return 420
+        if (visualState === "media") return FocusState.anyActive ? (FocusState.running && FocusState.stopwatchRunning ? 498 : 444) : 344
+        if (FocusState.anyActive) return (FocusState.running && FocusState.stopwatchRunning) ? 392 : 332
+        return 224
+    }
+
+    readonly property real targetHeight: {
+        if (visualState === "expanded") return NotificationState.routePopupToIsland ? 362 : 322
+        if (visualState === "notif") return 88
+        if (visualState === "media") return Theme.barHeight + 8
+        return FocusState.anyActive ? (Theme.barHeight + 4) : Theme.barHeight
+    }
+
+    readonly property bool captureOutsideClicks: IslandState.expanded && !IslandState.pinned
+    readonly property var compactCavaIndices: [1, 4, 7, 10, 13, 16, 19, 22]
+
+    readonly property var notifItem: NotificationState.activePopup
+    readonly property string notifSummary: {
+        if (!notifItem) return ""
+        var s = String(notifItem.summary || "").trim()
+        return s.length > 0 ? s : String(notifItem.body || "").trim()
+    }
+    readonly property string notifBody: {
+        if (!notifItem) return ""
+        var s = String(notifItem.summary || "").trim()
+        var b = String(notifItem.body || "").trim()
+        return (s.length > 0 && b.length > 0 && b !== s) ? b : ""
+    }
+
+    visible: SettingsState.enableIsland
+        && SettingsState.barVisible
+        && SystemState.isBarVisible
+        && !HyprlandState.isFullscreen
+
+    WlrLayershell.namespace: "enyxma-island"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: IslandState.expanded ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    exclusionMode: ExclusionMode.Ignore
+    color: "transparent"
+
+    anchors {
+        top: true
+        bottom: true
+        left: true
+        right: true
+    }
+
+    mask: Region {
+        item: root.captureOutsideClicks ? backdrop : notchSurface
+    }
+
+    // Dis tiklama yakalayici (yalnizca acik ve sabitlenmemisken aktif)
+    Item {
+        id: backdrop
+        anchors.fill: parent
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: root.captureOutsideClicks
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: IslandState.close()
+        }
+    }
+
+    FocusScope {
+        anchors.fill: parent
+        focus: root.captureOutsideClicks
+        Keys.onEscapePressed: IslandState.close()
+    }
+
+    // ── GERCEK MORF EDEN ADA GOVDESI ─────────────────────────────────
+    Rectangle {
+        id: notchSurface
+
+        anchors.top: parent.top
+        anchors.topMargin: root.solid ? 0 : Theme.barMarginTop
+        anchors.horizontalCenter: parent.horizontalCenter
+
+        width: root.targetWidth
+        height: root.targetHeight
+        clip: true
+
+        Behavior on width {
+            enabled: !Theme.reduceMotion
+            NumberAnimation { duration: 250; easing.type: Easing.OutQuint }
+        }
+        Behavior on height {
+            enabled: !Theme.reduceMotion
+            NumberAnimation { duration: 250; easing.type: Easing.OutQuint }
+        }
+
+        radius: root.solid ? 0 : (root.visualState === "idle" ? Theme.radiusPanel : 18)
+        color: Theme.bgPanel
+        border.width: 1
+        border.color: root.visualState === "notif"
+            ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.70)
+            : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, root.solid ? 0.55 : 0.35)
+
+        // Ic tiklamalarin backdrop'a sizmasini engeller
+        MouseArea {
+            anchors.fill: parent
+            enabled: root.visualState === "expanded"
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: {}
+        }
+
+        // Solid profil alt 2 px vurgu cizgisi
+        Rectangle {
+            visible: root.solid && root.visualState !== "idle"
+            z: 20
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            height: 2
+            color: Theme.accent
+        }
+
+        // ── DURUM 1: BOSTA KOMPAKT CENTIK (SAAT + HAVA + CANLI SAYAC) ─
+        Item {
+            id: idleView
+            anchors.fill: parent
+            visible: root.visualState === "idle"
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: (m) => {
+                    if (m.button === Qt.RightButton) IslandState.open("media")
+                    else IslandState.open("home")
+                }
+            }
+
+            RowLayout {
+                anchors.centerIn: parent
+                spacing: 7
+
+                // Canli Odak / Kronometre metni (kutusuz, cercevesiz, net etiketli!)
+                Item {
+                    visible: FocusState.anyActive
+                    Layout.alignment: Qt.AlignVCenter
+                    implicitHeight: 20
+                    implicitWidth: liveTimerRow.implicitWidth + 4
+
+                    RowLayout {
+                        id: liveTimerRow
+                        anchors.centerIn: parent
+                        spacing: 5
+
+                        Rectangle {
+                            Layout.preferredWidth: 6
+                            Layout.preferredHeight: 6
+                            radius: root.solid ? 0 : 3
+                            color: Theme.accent
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+
+                        Text {
+                            text: FocusState.liveBadgeText
+                            color: Theme.accent
+                            font.family: Theme.fontMono
+                            font.pixelSize: 10
+                            font.bold: true
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: IslandState.open("timer")
+                    }
+                }
+
+                Rectangle {
+                    visible: FocusState.anyActive
+                    Layout.preferredWidth: 1
+                    Layout.preferredHeight: 12
+                    Layout.alignment: Qt.AlignVCenter
+                    color: Theme.borderSubtle
+                    opacity: 0.45
+                }
+
+                // Uyanik Tut aktifse mini vurgu noktasi
+                Rectangle {
+                    visible: !FocusState.anyActive && SettingsState.keepAwake
+                    Layout.preferredWidth: 6
+                    Layout.preferredHeight: 6
+                    radius: root.solid ? 0 : 3
+                    color: Theme.accent
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                Text {
+                    text: WeatherState.conditionGlyph
+                    font.pixelSize: 12
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                Text {
+                    text: TimeState.hours + ":" + TimeState.minutes
+                    color: Theme.textPrimary
+                    font.family: Theme.fontDisplay
+                    font.pixelSize: 12
+                    font.bold: true
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                Text {
+                    text: "·"
+                    color: Theme.textSecondary
+                    font.pixelSize: 10
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                Text {
+                    text: I18n.upper(TimeState.formattedDate)
+                    color: Theme.textSecondary
+                    font.family: Theme.fontMono
+                    font.pixelSize: 10
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                Text {
+                    text: WeatherState.displayTemp
+                    color: Theme.accent
+                    font.family: Theme.fontMono
+                    font.pixelSize: 10
+                    font.bold: true
+                    Layout.alignment: Qt.AlignVCenter
+                }
+            }
+        }
+
+        // ── DURUM 2: KOMPAKT MEDYA CENTIGI (KAPAK + BASLIK + 8 BANT CAVA) ─
+        Item {
+            id: mediaCompactView
+            anchors.fill: parent
+            visible: root.visualState === "media"
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 10
+                anchors.rightMargin: 12
+                spacing: 9
+
+                // 24x24 album kapagi
+                Rectangle {
+                    Layout.preferredWidth: 24
+                    Layout.preferredHeight: 24
+                    Layout.alignment: Qt.AlignVCenter
+                    radius: root.solid ? 0 : 6
+                    color: Theme.surface2
+                    border.width: 1
+                    border.color: Theme.accent
+                    clip: true
+
+                    Image {
+                        anchors.fill: parent
+                        source: MediaState.artUrl
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        cache: true
+                        visible: status === Image.Ready
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        visible: MediaState.artUrl === ""
+                        text: "󰝚"
+                        color: Theme.accent
+                        font.family: Theme.fontMono
+                        font.pixelSize: 13
+                    }
+                }
+
+                // Parca adi + saat
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: 0
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: MediaState.trackTitle || MediaState.identity || I18n.t("Medya", "Media")
+                        color: Theme.textPrimary
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 11
+                        font.bold: true
+                        elide: Text.ElideRight
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: (MediaState.artist ? (MediaState.artist + "  ·  ") : "") + TimeState.hours + ":" + TimeState.minutes
+                        color: Theme.textSecondary
+                        font.family: Theme.fontMono
+                        font.pixelSize: 9
+                        elide: Text.ElideRight
+                    }
+                }
+
+                // 8 cubuklu belirgin 3 px genis CAVA dalgasi
+                Item {
+                    visible: SettingsState.enableAudioSpectrum
+                    Layout.preferredWidth: 40
+                    Layout.preferredHeight: 22
+                    Layout.alignment: Qt.AlignVCenter
+
+                    Repeater {
+                        model: root.compactCavaIndices
+                        delegate: Rectangle {
+                            required property int index
+                            required property int modelData
+                            x: index * 5
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 1
+                            width: 3
+                            radius: root.solid ? 0 : 1.5
+                            color: Theme.accent
+                            readonly property real lvl: CavaState.active ? CavaState.levelAt(modelData) : 0
+                            opacity: 0.45 + (lvl / 100.0) * 0.55
+                            height: Math.max(3, Math.round((lvl / 100.0) * 20))
+
+                            Behavior on height {
+                                enabled: !Theme.reduceMotion
+                                NumberAnimation { duration: 60; easing.type: Easing.OutQuad }
+                            }
+                        }
+                    }
+                }
+
+                // Cift Canli Etkinlik: Medya + canli sayac (cercevesiz, temiz ayiriciyla)
+                Rectangle {
+                    visible: FocusState.anyActive
+                    Layout.preferredWidth: 1
+                    Layout.preferredHeight: 14
+                    Layout.alignment: Qt.AlignVCenter
+                    color: Theme.borderSubtle
+                    opacity: 0.45
+                }
+
+                Item {
+                    visible: FocusState.anyActive
+                    Layout.alignment: Qt.AlignVCenter
+                    implicitHeight: 22
+                    implicitWidth: dualTimerRow.implicitWidth + 4
+
+                    RowLayout {
+                        id: dualTimerRow
+                        anchors.centerIn: parent
+                        spacing: 5
+                        Rectangle { Layout.preferredWidth: 6; Layout.preferredHeight: 6; radius: root.solid ? 0 : 3; color: Theme.accent }
+                        Text { text: FocusState.liveBadgeText; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: IslandState.open("timer")
+                    }
+                }
+            }
+
+            MouseArea {
+                z: -1
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+                onClicked: (m) => {
+                    if (m.button === Qt.MiddleButton) MediaState.togglePlayPause()
+                    else if (m.button === Qt.RightButton) IslandState.open("home")
+                    else IslandState.open("media")
+                }
+                onWheel: (w) => {
+                    const delta = w.angleDelta.y > 0 ? 0.05 : -0.05
+                    AudioState.setVolume(Math.max(0.0, Math.min(1.0, AudioState.volume + delta)))
+                }
+            }
+        }
+
+        // ── DURUM 3: ANLIK BILDIRIM DUSUSU (420x86 — PANELLERE BINMEZ) ─
+        Item {
+            id: notifDropView
+            anchors.fill: parent
+            visible: root.visualState === "notif"
+
+            // Altta akan geri sayim cizgisi (Glass'ta yuvarlak koselerin icinde kalir)
+            Item {
+                id: notifProgressTrack
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    bottom: parent.bottom
+                    leftMargin: root.solid ? 0 : 18
+                    rightMargin: root.solid ? 0 : 18
+                    bottomMargin: root.solid ? 0 : 6
+                }
+                height: 3
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: root.solid ? 0 : 1.5
+                    color: Theme.surface2
+                    opacity: root.solid ? 0.35 : 0.65
+                }
+
+                Rectangle {
+                    id: notifProgress
+                    property real frac: 1.0
+                    anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+                    radius: root.solid ? 0 : 1.5
+                    color: Theme.accent
+                    width: Math.max(0, parent.width * frac)
+
+                    Connections {
+                        target: NotificationState
+                        function onPopupTriggered() {
+                            progressAnim.stop()
+                            notifProgress.frac = 1.0
+                            if (NotificationState.popupTimeoutMs > 0) {
+                                progressAnim.duration = NotificationState.popupTimeoutMs
+                                progressAnim.start()
+                            }
+                        }
+                    }
+
+                    NumberAnimation {
+                        id: progressAnim
+                        target: notifProgress
+                        property: "frac"
+                        from: 1.0
+                        to: 0.0
+                        duration: Math.max(1000, NotificationState.popupTimeoutMs)
+                    }
+                }
+            }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 14
+                anchors.rightMargin: 14
+                anchors.topMargin: 10
+                anchors.bottomMargin: 12
+                spacing: 12
+
+                // Uygulama ikonu
+                Rectangle {
+                    Layout.preferredWidth: 38
+                    Layout.preferredHeight: 38
+                    Layout.alignment: Qt.AlignVCenter
+                    radius: root.solid ? 0 : 10
+                    color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.16)
+                    border.width: 1
+                    border.color: Theme.accent
+
+                    Image {
+                        anchors.centerIn: parent
+                        visible: !!root.notifItem && String(root.notifItem.appIcon || "").length > 0
+                        source: root.notifItem ? String(root.notifItem.appIcon || "") : ""
+                        width: 22; height: 22
+                        fillMode: Image.PreserveAspectFit
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        visible: !root.notifItem || String(root.notifItem.appIcon || "").length === 0
+                        text: "󰂚"
+                        color: Theme.accent
+                        font.family: Theme.fontMono
+                        font.pixelSize: 18
+                    }
+                }
+
+                // Baslik ve 2 satir okunakli metin
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: 2
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+                        Text {
+                            text: root.notifItem ? I18n.upper(String(root.notifItem.appName || "Sistem")) : ""
+                            color: Theme.accent
+                            font.family: Theme.fontMono
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            text: root.notifItem ? String(root.notifItem.time || "") : ""
+                            color: Theme.textMuted
+                            font.family: Theme.fontMono
+                            font.pixelSize: 9
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: root.notifSummary
+                        color: Theme.textPrimary
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 12
+                        font.bold: true
+                        elide: Text.ElideRight
+                    }
+
+                    Text {
+                        visible: root.notifBody.length > 0
+                        Layout.fillWidth: true
+                        text: root.notifBody
+                        color: Theme.textSecondary
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 11
+                        elide: Text.ElideRight
+                    }
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onEntered: {
+                    progressAnim.pause()
+                    NotificationState.pauseAutoDismiss()
+                }
+                onExited: {
+                    progressAnim.resume()
+                    NotificationState.resumeAutoDismiss()
+                }
+                onClicked: (m) => {
+                    if (m.button === Qt.RightButton) {
+                        NotificationState.dismissPopup()
+                    } else {
+                        NotificationState.dismissPopup()
+                        NotificationState.open()
+                    }
+                }
+            }
+        }
+
+        // ── DURUM 4: TAM ACIK ENYXMA KOKPIT (736x316 — TEMBEL YUKLEME) ─
+        Loader {
+            id: expandedLoader
+            anchors.fill: parent
+            active: IslandState.expanded
+            visible: active
+
+            sourceComponent: ColumnLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 14
+                anchors.rightMargin: 14
+                anchors.topMargin: 10
+                anchors.bottomMargin: 14
+                spacing: 10
+
+                IslandHeader {
+                    Layout.fillWidth: true
+                }
+
+                // Ada acik veya sabitliyken gelen normal bildirimlerin ic bandi
+                Rectangle {
+                    visible: NotificationState.routePopupToIsland
+                    Layout.fillWidth: true
+                    implicitHeight: 34
+                    radius: root.solid ? 0 : 10
+                    color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.14)
+                    border.width: 1
+                    border.color: Theme.accent
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 10
+                        anchors.rightMargin: 10
+                        spacing: 8
+
+                        Text {
+                            text: "󰂚"
+                            color: Theme.accent
+                            font.family: Theme.fontMono
+                            font.pixelSize: 12
+                        }
+
+                        Text {
+                            text: root.notifItem ? I18n.upper(String(root.notifItem.appName || "Sistem")) : ""
+                            color: Theme.accent
+                            font.family: Theme.fontMono
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+
+                        Text { text: "·"; color: Theme.textMuted; font.pixelSize: 10 }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: root.notifSummary + (root.notifBody.length > 0 ? (" — " + root.notifBody) : "")
+                            color: Theme.textPrimary
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 11
+                            elide: Text.ElideRight
+                        }
+
+                        Text {
+                            text: Theme.closeGlyph
+                            color: Theme.textSecondary
+                            font.family: Theme.fontMono
+                            font.pixelSize: 11
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onEntered: NotificationState.pauseAutoDismiss()
+                        onExited: NotificationState.resumeAutoDismiss()
+                        onClicked: (m) => {
+                            if (m.button === Qt.RightButton) {
+                                NotificationState.dismissPopup()
+                            } else {
+                                NotificationState.dismissPopup()
+                                IslandState.close()
+                                NotificationState.open()
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 1
+                    color: Theme.borderSubtle
+                    opacity: 0.5
+                }
+
+                // Aktif sekme icerigi (5 tam canli sekme)
+                Item {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+
+                    IslandHomeTab {
+                        anchors.fill: parent
+                        visible: IslandState.activeTab === "home"
+                    }
+
+                    IslandMediaTab {
+                        anchors.fill: parent
+                        visible: IslandState.activeTab === "media"
+                    }
+
+                    IslandTimerTab {
+                        anchors.fill: parent
+                        visible: IslandState.activeTab === "timer"
+                    }
+
+                    IslandClipboardTab {
+                        anchors.fill: parent
+                        visible: IslandState.activeTab === "clipboard"
+                    }
+
+                    IslandCalendarTab {
+                        anchors.fill: parent
+                        visible: IslandState.activeTab === "calendar"
+                    }
+                }
+            }
+        }
+    }
+}

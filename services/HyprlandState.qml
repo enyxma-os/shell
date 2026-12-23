@@ -9,6 +9,7 @@ Singleton {
     readonly property int focusedWorkspaceId: Hyprland.focusedWorkspace?.id ?? 1
     readonly property var workspaces: Hyprland.workspaces
     readonly property string activeWindowTitle: Hyprland.activeToplevel?.title ?? ""
+    readonly property bool isFullscreen: Hyprland.focusedWorkspace?.hasFullscreen ?? false
 
     // En az 4 sabit calisma alani (01..04) + varsa daha yuksek dolu/aktif alanlar
     readonly property var workspaceSlots: {

@@ -104,7 +104,7 @@ Singleton {
         id: posTimer
         interval: 500
         repeat: true
-        running: root.isPanelOpen && root.hasMedia && root.isPlaying
+        running: (root.isPanelOpen || (IslandState.expanded && IslandState.activeTab === "media")) && root.hasMedia && root.isPlaying
         triggeredOnStart: true
         onTriggered: {
             if (!root.activePlayer) return

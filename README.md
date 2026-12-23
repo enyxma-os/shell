@@ -46,6 +46,7 @@ git clone https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma && \
 - **Adaptive Theme Engine:** Independent **Solid** (matte obsidian, `0 px` corners, docked bar) and **Glass** (translucent surfaces, soft corners, floating bar) surface profiles paired with 10 curated palettes or live Matugen wallpaper color sync across Hyprland, GTK, Kitty, Foot, Starship, btop, Yazi, and `hyprlock`.
 - **Settings — `SUPER + I`:** 7 tabs covering System Overview, Appearance, Top Bar, Plugins, Display & Input, Power & Notifications, and System (with live `enyxma doctor` health grid, flake input freshness, NixOS generation cleanup via Polkit, and a 4-step Welcome Wizard). Persists to `~/.config/enyxma/settings.json` (`schemaVersion: 2`) and applies Hyprland changes live via `hyprctl eval`.
 - **Workspace Overview — `SUPER + Tab`:** Lazy-loaded full-screen workspace & window expo with hardware `ScreencopyView` previews, drag-and-drop window transfer between workspaces, keyboard navigation (`Tab`/arrows/`1..9`), middle-click close, and `special:magic` access.
+- **Enyxma Island Cockpit:** Optional built-in morphing top-center notch (`LazyLoader`, 0 MB when disabled) with live activity pills (media + 8-bar CAVA + active Pomodoro/Stopwatch), smart drop-down notifications that never overlap right-side panels, and a 5-tab cockpit (`Cockpit`, `Media` with 24-band live PipeWire CAVA, `Timer`/Stopwatch, `Clipboard` with `#HEX` color swatches, and `Calendar`).
 - **Enyxma Lens — `SUPER + SHIFT + O`:** Offline screen intelligence integrated into `enyxma-shot` — RapidOCR `PP-OCRv6` ONNX scene-text extraction (images, videos, dark UIs, Turkish & English), `zbarimg` QR/barcode decoding with 1-click URL open, and pixel/5-color palette extraction (`HEX`/`RGB`/`HSL`).
 - **Enyxma Kit — `SUPER + K`:** Lazy-loaded shortcut browser, command book with favorites, and offline utilities for passwords, UUID v4, JSON formatting, Base64/URL, and `chmod`/color conversion.
 - **Desktop Panels:** System/GPU/NVMe telemetry, PipeWire mixer, NetworkManager with Wi-Fi QR sharing, BlueZ manager, Calendar & Weather, Notification Center, OmniLauncher with inline calculator, Wallpaper Picker with favorites/shuffle/palettes, and Desktop right-click menu.
@@ -67,6 +68,7 @@ git clone https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma && \
 | `hyprsunset`, `hypridle`, `brightnessctl` | Optional | Night Light, idle timers, or backlight slider disabled |
 | `cliphist`, `notify-send`, `yt-dlp` | Optional | Clipboard history, alerts, or media downloader disabled |
 | `python3` + `rapidocr`, `zbarimg` | Optional | Offline Enyxma Lens OCR and QR scanning unavailable (bundled in Nix flake) |
+| `cava` | Optional | Live 24-band PipeWire audio spectrum inside Enyxma Island disabled (bundled in Nix flake) |
 | `enyxma-record` | Optional | Top-bar recording capsule hidden |
 
 ## Local Plugin Manifest
