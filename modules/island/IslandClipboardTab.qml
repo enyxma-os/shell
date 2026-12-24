@@ -128,7 +128,7 @@ ColumnLayout {
                     text: "󰍉"
                     color: Theme.textMuted
                     font.family: Theme.fontMono
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.iconSm
                 }
 
                 TextInput {
@@ -136,7 +136,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     color: Theme.textPrimary
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeNormal
                     clip: true
                     selectByMouse: true
                     onTextChanged: root.query = text
@@ -153,7 +153,7 @@ ColumnLayout {
                         text: I18n.t("Panoda ara...", "Search clipboard...")
                         color: Theme.textMuted
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeSmall
                     }
                 }
             }
@@ -182,7 +182,7 @@ ColumnLayout {
                     text: fChip.modelData.label
                     color: fChip.active ? Theme.accentOn : Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontSizeXS
                     font.bold: fChip.active
                 }
 
@@ -217,7 +217,7 @@ ColumnLayout {
                 anchors.centerIn: parent
                 text: I18n.upper(I18n.t("Temizle", "Clear"))
                 color: clrMa.containsMouse ? Theme.danger : Theme.textSecondary
-                font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true
+                font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true
             }
             MouseArea { id: clrMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.wipeAll() }
         }
@@ -240,7 +240,7 @@ ColumnLayout {
                 : I18n.t("Eşleşen kayıt bulunamadı", "No matching entries")
             color: Theme.textMuted
             font.family: Theme.fontMono
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSizeSmall
         }
 
         ListView {
@@ -257,7 +257,7 @@ ColumnLayout {
                 required property var modelData
                 readonly property bool justCopied: root.copiedId === modelData.id
                 width: clipList.width
-                height: 34
+                height: Theme.scaled(36)
                 radius: root.r
                 color: justCopied
                     ? Qt.rgba(Theme.success.r, Theme.success.g, Theme.success.b, 0.18)
@@ -286,7 +286,7 @@ ColumnLayout {
                         text: rowItem.modelData.isBinary ? "󰋩" : (rowItem.modelData.isUrl ? "󰌷" : "󰅌")
                         color: rowItem.modelData.isUrl ? Theme.accent : Theme.textMuted
                         font.family: Theme.fontMono
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.iconSm
                     }
 
                     Text {
@@ -296,7 +296,7 @@ ColumnLayout {
                             : rowItem.modelData.preview
                         color: rowItem.modelData.isUrl ? Theme.accent : Theme.textPrimary
                         font.family: (rowItem.modelData.isColor || rowItem.modelData.isUrl) ? Theme.fontMono : Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeSmall
                         font.bold: rowItem.modelData.isColor
                         elide: Text.ElideRight
                     }
@@ -305,7 +305,7 @@ ColumnLayout {
                         text: rowItem.justCopied ? I18n.t("✓ KOPYALANDI", "✓ COPIED") : I18n.t("KOPYALA", "COPY")
                         color: rowItem.justCopied ? Theme.success : (rowMa.containsMouse ? Theme.accent : Theme.textMuted)
                         font.family: Theme.fontMono
-                        font.pixelSize: 9
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
                 }

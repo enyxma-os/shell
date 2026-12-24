@@ -70,17 +70,26 @@ Singleton {
     readonly property string closeGlyph: root.isSolid ? "×" : "✕"
 
     // ── Üst Çubuk ve Açılır Panel Ölçüleri ───────────────────────────
+    readonly property real uiScale: SettingsState.uiScale
+    function scaled(px) {
+        return Math.max(1, Math.round(px * root.uiScale))
+    }
+    function fontPx(px) {
+        var floor = root.uiScale < 1.0 ? 10 : 11
+        return Math.max(floor, Math.round(px * root.uiScale))
+    }
+
     readonly property int barMarginTop: root.isSolid ? 0 : 4
     readonly property int barMarginSide: root.isSolid ? 0 : 8
-    readonly property int barHeight: (root.isSolid ? 34 : 36) + SettingsState.barHeightOffset
+    readonly property int barHeight: Math.round((root.isSolid ? 34 : 36) * Math.max(1.0, root.uiScale)) + SettingsState.barHeightOffset
     readonly property int panelTopMargin: root.isSolid
         ? (root.barHeight + 8)
         : (root.barHeight + root.barMarginTop + 8)
     readonly property int panelRightMargin: root.isSolid ? 8 : 12
 
-    readonly property int panelWidthCompact: 360
-    readonly property int panelWidthStandard: 384
-    readonly property int panelWidthWide: 428
+    readonly property int panelWidthCompact: root.scaled(368)
+    readonly property int panelWidthStandard: root.scaled(396)
+    readonly property int panelWidthWide: root.scaled(440)
 
     // ── Boşluk Ölçeği ────────────────────────────────────────────────
     readonly property int spacingXS: 4
@@ -92,15 +101,20 @@ Singleton {
         return Math.round(px)
     }
 
-    // ── Tipografi ────────────────────────────────────────────────────
+    // ── Tipografi ve İkon Merdiveni (Evrensel Enyxma Standardı) ──────
     readonly property string fontFamily: "Inter"
     readonly property string fontDisplay: root.isSolid ? "Orbitron" : "Inter"
     readonly property string fontMono: "JetBrainsMono Nerd Font"
     readonly property string fontPanelBody: root.isSolid ? root.fontMono : root.fontFamily
-    readonly property int fontSizeXS: 9
-    readonly property int fontSizeSmall: 11
-    readonly property int fontSizeNormal: 13
-    readonly property int fontSizeLarge: 16
+    readonly property int fontSizeXS: root.fontPx(11)
+    readonly property int fontSizeSmall: root.fontPx(12)
+    readonly property int fontSizeNormal: root.fontPx(13)
+    readonly property int fontSizeLarge: root.fontPx(16)
+    readonly property int fontSizeXL: root.fontPx(20)
+    readonly property int fontSizeDisplay: root.fontPx(28)
+    readonly property int iconSm: root.scaled(15)
+    readonly property int iconMd: root.scaled(18)
+    readonly property int iconLg: root.scaled(22)
 
     // ── Yüzey Opaklıkları ve Etkileşim Katmanları ────────────────────
     readonly property real glassOpacity: 0.82

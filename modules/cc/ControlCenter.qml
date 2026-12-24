@@ -56,7 +56,7 @@ EnyxmaOverlayWindow {
                         // Ağ
                         Rectangle {
                             Layout.fillWidth: true
-                            implicitHeight: 46
+                            implicitHeight: Theme.scaled(50)
                             radius: Theme.radiusWidget
                             color: SystemState.isConnected
                                 ? (netMa.containsMouse ? Theme.surfaceHover : Theme.surfaceActive)
@@ -92,7 +92,7 @@ EnyxmaOverlayWindow {
                                     text: SystemState.isConnected ? "󰤨" : "󰤭"
                                     color: SystemState.isConnected ? Theme.accent : Theme.textSecondary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 16
+                                    font.pixelSize: Theme.iconMd
                                 }
 
                                 ColumnLayout {
@@ -103,7 +103,7 @@ EnyxmaOverlayWindow {
                                         text: Theme.uppercaseLabels ? I18n.upper(I18n.t("Ağ", "Network")) : I18n.t("Ağ", "Network")
                                         color: Theme.textPrimary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                     }
 
@@ -122,7 +122,7 @@ EnyxmaOverlayWindow {
                         // Bluetooth
                         Rectangle {
                             Layout.fillWidth: true
-                            implicitHeight: 46
+                            implicitHeight: Theme.scaled(50)
                             radius: Theme.radiusWidget
                             color: BluetoothState.enabled
                                 ? (btMa.containsMouse ? Theme.surfaceHover : Theme.surfaceActive)
@@ -165,7 +165,7 @@ EnyxmaOverlayWindow {
                                     text: "󰂯"
                                     color: BluetoothState.enabled ? Theme.accent : Theme.textSecondary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 16
+                                    font.pixelSize: Theme.iconMd
                                 }
 
                                 ColumnLayout {
@@ -176,7 +176,7 @@ EnyxmaOverlayWindow {
                                         text: Theme.uppercaseLabels ? "BLUETOOTH" : "Bluetooth"
                                         color: Theme.textPrimary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                     }
 
@@ -195,7 +195,7 @@ EnyxmaOverlayWindow {
                         // Gece Işığı
                         Rectangle {
                             Layout.fillWidth: true
-                            implicitHeight: 46
+                            implicitHeight: Theme.scaled(50)
                             radius: Theme.radiusWidget
                             color: SettingsState.nightLightEnabled
                                 ? (nightMa.containsMouse ? Theme.surfaceHover : Theme.surfaceActive)
@@ -228,7 +228,7 @@ EnyxmaOverlayWindow {
                                     text: "󰔎"
                                     color: SettingsState.nightLightEnabled ? Theme.accent : Theme.textSecondary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 16
+                                    font.pixelSize: Theme.iconMd
                                 }
 
                                 ColumnLayout {
@@ -239,7 +239,7 @@ EnyxmaOverlayWindow {
                                         text: Theme.uppercaseLabels ? I18n.upper(I18n.t("Gece Işığı", "Night Light")) : I18n.t("Gece Işığı", "Night Light")
                                         color: Theme.textPrimary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                     }
 
@@ -256,7 +256,7 @@ EnyxmaOverlayWindow {
                         // Rahatsız Etme
                         Rectangle {
                             Layout.fillWidth: true
-                            implicitHeight: 46
+                            implicitHeight: Theme.scaled(50)
                             radius: Theme.radiusWidget
                             color: NotificationState.dnd
                                 ? (dndMa.containsMouse ? Theme.surfaceHover : Theme.surfaceActive)
@@ -289,7 +289,7 @@ EnyxmaOverlayWindow {
                                     text: NotificationState.dnd ? "󰂛" : "󰂚"
                                     color: NotificationState.dnd ? Theme.accent : Theme.textSecondary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 16
+                                    font.pixelSize: Theme.iconMd
                                 }
 
                                 ColumnLayout {
@@ -300,7 +300,7 @@ EnyxmaOverlayWindow {
                                         text: Theme.uppercaseLabels ? I18n.upper(I18n.t("Bildirim", "Notif")) : I18n.t("Bildirim", "Notif")
                                         color: Theme.textPrimary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                     }
 
@@ -335,7 +335,7 @@ EnyxmaOverlayWindow {
                                     readonly property bool isSelected: StyleTokens.profileId === modelData.id
 
                                     Layout.fillWidth: true
-                                    implicitHeight: 30
+                                    implicitHeight: Theme.scaled(32)
                                     radius: Theme.radiusButton
                                     color: isSelected
                                         ? Theme.accent
@@ -351,7 +351,7 @@ EnyxmaOverlayWindow {
                                         }
                                         color: profBtn.isSelected ? Theme.accentOn : Theme.textPrimary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                         font.letterSpacing: 0.8
                                     }
@@ -382,7 +382,7 @@ EnyxmaOverlayWindow {
                                     : I18n.t("Renk Paleti", "Color Palette")
                                 color: Theme.textSecondary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 9
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                             }
 
@@ -392,7 +392,7 @@ EnyxmaOverlayWindow {
                                 text: ColorPalette.activePaletteName(I18n.isEn)
                                 color: Theme.accent
                                 font.family: Theme.fontMono
-                                font.pixelSize: 9
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                                 elide: Text.ElideRight
                             }
@@ -469,7 +469,7 @@ EnyxmaOverlayWindow {
                                 readonly property bool isSelected: SystemState.powerProfile === modelData.id
 
                                 Layout.fillWidth: true
-                                implicitHeight: 28
+                                implicitHeight: Theme.scaled(30)
                                 radius: Theme.radiusSmall
                                 color: isSelected
                                     ? Theme.surfaceActive
@@ -485,14 +485,14 @@ EnyxmaOverlayWindow {
                                         text: pwrBtn.modelData.icon
                                         color: pwrBtn.isSelected ? Theme.accent : Theme.textSecondary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.fontSizeSmall
                                     }
 
                                     Text {
                                         text: pwrBtn.modelData.label
                                         color: pwrBtn.isSelected ? Theme.textPrimary : Theme.textSecondary
                                         font.family: Theme.fontPanelBody
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: pwrBtn.isSelected
                                     }
                                 }
@@ -520,8 +520,8 @@ EnyxmaOverlayWindow {
                                 text: AudioState.muted ? I18n.t("󰝟 SES", "󰝟 VOLUME") : I18n.t("󰕾 SES", "󰕾 VOLUME")
                                 color: AudioState.muted ? Theme.danger : Theme.textSecondary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 10
-                                font.letterSpacing: 1
+                                font.pixelSize: Theme.fontSizeXS
+                                font.letterSpacing: 0.8
 
                                 MouseArea {
                                     anchors.fill: parent
@@ -561,8 +561,8 @@ EnyxmaOverlayWindow {
                                 text: I18n.t("󰃠 PARLAKLIK", "󰃠 BRIGHTNESS")
                                 color: Theme.textSecondary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 10
-                                font.letterSpacing: 1
+                                font.pixelSize: Theme.fontSizeXS
+                                font.letterSpacing: 0.8
                             }
 
                             Item { Layout.fillWidth: true }
@@ -610,7 +610,7 @@ EnyxmaOverlayWindow {
                                     text: MediaState.trackTitle || I18n.t("Bilinmeyen Parça", "Unknown Track")
                                     color: Theme.textPrimary
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fontSizeSmall
                                     font.bold: true
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
@@ -627,41 +627,101 @@ EnyxmaOverlayWindow {
                             }
 
                             Rectangle {
-                                implicitHeight: 24
-                                implicitWidth: 24
+                                implicitHeight: Theme.scaled(28)
+                                implicitWidth: Theme.scaled(28)
                                 radius: Theme.radiusButton
                                 color: prevMa.containsMouse ? Theme.surfaceHover : Theme.surface1
                                 border.color: Theme.borderSubtle
                                 border.width: Theme.borderWidth
-                                Text { anchors.centerIn: parent; text: "󰒮"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10 }
+                                Text { anchors.centerIn: parent; text: "󰒮"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeSmall }
                                 MouseArea { id: prevMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: MediaState.previous() }
                             }
 
                             Rectangle {
-                                implicitHeight: 24
-                                implicitWidth: 24
+                                implicitHeight: Theme.scaled(28)
+                                implicitWidth: Theme.scaled(28)
                                 radius: Theme.radiusButton
                                 color: playMa.containsMouse ? Theme.surfaceHover : Theme.surfaceActive
                                 border.color: Theme.borderSubtle
                                 border.width: Theme.borderWidth
-                                Text { anchors.centerIn: parent; text: MediaState.isPlaying ? "󰏤" : "󰐊"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 11 }
+                                Text { anchors.centerIn: parent; text: MediaState.isPlaying ? "󰏤" : "󰐊"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeSmall }
                                 MouseArea { id: playMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: MediaState.togglePlayPause() }
                             }
 
                             Rectangle {
-                                implicitHeight: 24
-                                implicitWidth: 24
+                                implicitHeight: Theme.scaled(28)
+                                implicitWidth: Theme.scaled(28)
                                 radius: Theme.radiusButton
                                 color: nextMa.containsMouse ? Theme.surfaceHover : Theme.surface1
                                 border.color: Theme.borderSubtle
                                 border.width: Theme.borderWidth
-                                Text { anchors.centerIn: parent; text: "󰒭"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10 }
+                                Text { anchors.centerIn: parent; text: "󰒭"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeSmall }
                                 MouseArea { id: nextMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: MediaState.next() }
                             }
                         }
                     }
 
                     Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle; opacity: 0.5 }
+
+                    // 6.5. Hızlı Lens ve Anlık Ekran Çevirisi
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Theme.spacingXS
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: Theme.scaled(36)
+                            radius: Theme.radiusButton
+                            color: trMa.containsMouse ? Theme.accent : Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.14)
+                            border.color: Theme.accent
+                            border.width: Theme.borderWidth
+
+                            RowLayout {
+                                anchors.centerIn: parent
+                                spacing: 6
+                                Text { text: "󰗊"; color: trMa.containsMouse ? Theme.accentOn : Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.iconSm }
+                                Text { text: I18n.t("Ekran Çevir", "Translate"); color: trMa.containsMouse ? Theme.accentOn : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
+                            }
+
+                            MouseArea {
+                                id: trMa
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    SystemState.closeControlCenter()
+                                    Quickshell.execDetached(["env", "-u", "QS_CONFIG_PATH", "enyxma-shot", "--translate"])
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: Theme.scaled(36)
+                            radius: Theme.radiusButton
+                            color: lnMa.containsMouse ? Theme.surfaceHover : Theme.surface1
+                            border.color: lnMa.containsMouse ? Theme.accent : Theme.borderSubtle
+                            border.width: Theme.borderWidth
+
+                            RowLayout {
+                                anchors.centerIn: parent
+                                spacing: 6
+                                Text { text: "󰚀"; color: lnMa.containsMouse ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.iconSm }
+                                Text { text: "Enyxma Lens"; color: lnMa.containsMouse ? Theme.accent : Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
+                            }
+
+                            MouseArea {
+                                id: lnMa
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    SystemState.closeControlCenter()
+                                    Quickshell.execDetached(["env", "-u", "QS_CONFIG_PATH", "enyxma-shot", "--lens"])
+                                }
+                            }
+                        }
+                    }
 
                     // 7. Güç ve Oturum Şeridi
                     RowLayout {
@@ -670,7 +730,7 @@ EnyxmaOverlayWindow {
 
                         Rectangle {
                             Layout.fillWidth: true
-                            implicitHeight: 36
+                            implicitHeight: Theme.scaled(38)
                             radius: Theme.radiusButton
                             color: lockMa.containsMouse ? Theme.surfaceHover : Theme.surface1
                             border.color: lockMa.containsMouse ? Theme.accent : Theme.borderSubtle
@@ -679,7 +739,7 @@ EnyxmaOverlayWindow {
                             RowLayout {
                                 anchors.centerIn: parent
                                 spacing: 6
-                                Text { text: "󰌾"; color: lockMa.containsMouse ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 13 }
+                                Text { text: "󰌾"; color: lockMa.containsMouse ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.iconSm }
                                 Text { text: I18n.t("Kilitle", "Lock"); color: lockMa.containsMouse ? Theme.accent : Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                             }
 
@@ -697,7 +757,7 @@ EnyxmaOverlayWindow {
 
                         Rectangle {
                             Layout.fillWidth: true
-                            implicitHeight: 36
+                            implicitHeight: Theme.scaled(38)
                             radius: Theme.radiusButton
                             color: sessionMa.containsMouse ? Theme.surfaceHover : Theme.surface1
                             border.color: sessionMa.containsMouse ? Theme.accent : Theme.borderSubtle
@@ -706,7 +766,7 @@ EnyxmaOverlayWindow {
                             RowLayout {
                                 anchors.centerIn: parent
                                 spacing: 6
-                                Text { text: "⏻"; color: sessionMa.containsMouse ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 13 }
+                                Text { text: "⏻"; color: sessionMa.containsMouse ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.iconSm }
                                 Text { text: I18n.t("Oturum & Güç →", "Session & Power →"); color: sessionMa.containsMouse ? Theme.accent : Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                             }
 

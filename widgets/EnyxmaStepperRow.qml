@@ -16,7 +16,7 @@ Rectangle {
     signal increment()
 
     width: parent ? parent.width : 0
-    height: 50
+    height: Theme.scaled(54)
     radius: flat ? 0 : (solid ? 0 : Theme.radiusButton)
     color: flat ? "transparent" : Theme.surface1
     border.color: Theme.borderSubtle
@@ -47,7 +47,7 @@ Rectangle {
                 text: stp.title
                 color: Theme.textPrimary
                 font.family: stp.solid ? Theme.fontMono : Theme.fontFamily
-                font.pixelSize: stp.solid ? 11 : 12
+                font.pixelSize: Theme.fontSizeSmall
                 font.bold: true
                 elide: Text.ElideRight
             }
@@ -57,20 +57,20 @@ Rectangle {
                 text: stp.subtitle
                 color: Theme.textSecondary
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSizeXS
                 elide: Text.ElideRight
             }
         }
 
         Rectangle {
-            implicitWidth: 28
-            implicitHeight: 26
+            implicitWidth: Theme.scaled(30)
+            implicitHeight: Theme.scaled(28)
             radius: stp.solid ? 0 : Theme.radiusSmall
             color: decMa.containsMouse ? Theme.surfaceHover : Theme.surface2
             border.color: decMa.containsMouse ? Theme.accent : Theme.borderSubtle
             border.width: 1
 
-            Text { anchors.centerIn: parent; text: "−"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: "−"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeNormal }
             MouseArea { id: decMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: stp.decrement() }
         }
 
@@ -78,21 +78,21 @@ Rectangle {
             text: stp.valueText
             color: Theme.accent
             font.family: Theme.fontMono
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSizeSmall
             font.bold: true
             horizontalAlignment: Text.AlignHCenter
-            Layout.preferredWidth: 56
+            Layout.preferredWidth: Theme.scaled(62)
         }
 
         Rectangle {
-            implicitWidth: 28
-            implicitHeight: 26
+            implicitWidth: Theme.scaled(30)
+            implicitHeight: Theme.scaled(28)
             radius: stp.solid ? 0 : Theme.radiusSmall
             color: incMa.containsMouse ? Theme.surfaceHover : Theme.surface2
             border.color: incMa.containsMouse ? Theme.accent : Theme.borderSubtle
             border.width: 1
 
-            Text { anchors.centerIn: parent; text: "+"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: "+"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeNormal }
             MouseArea { id: incMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: stp.increment() }
         }
     }

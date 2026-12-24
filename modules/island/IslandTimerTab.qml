@@ -88,9 +88,9 @@ RowLayout {
                         : I18n.upper(FocusState.modeLabel)
                     color: (root.isSw ? FocusState.stopwatchRunning : FocusState.running) ? Theme.accent : Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: 9
+                    font.pixelSize: Theme.fontSizeXS
                     font.bold: true
-                    font.letterSpacing: 1.0
+                    font.letterSpacing: 0.8
                 }
 
                 Text {
@@ -98,7 +98,7 @@ RowLayout {
                     text: root.isSw ? FocusState.stopwatchDisplay : FocusState.displayText
                     color: Theme.textPrimary
                     font.family: Theme.fontDisplay
-                    font.pixelSize: 30
+                    font.pixelSize: Theme.fontPx(30)
                     font.bold: true
                 }
 
@@ -112,12 +112,12 @@ RowLayout {
                         if (FocusState.running) return I18n.t("● ÇALIŞIYOR", "● RUNNING")
                         if (FocusState.remainingSeconds < FocusState.totalSeconds) return I18n.t("DURAKLATILDI", "PAUSED")
                         return FocusState.completedSessions > 0
-                            ? ("✦ " + FocusState.completedSessions + " " + I18n.t("oturum", "sessions"))
+                            ? ("✓ " + FocusState.completedSessions + " " + I18n.t("oturum", "sessions"))
                             : I18n.t("Hazır", "Ready")
                     }
                     color: (root.isSw ? FocusState.stopwatchRunning : FocusState.running) ? Theme.accent : Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: 9
+                    font.pixelSize: Theme.fontSizeXS
                     font.bold: (root.isSw ? FocusState.stopwatchRunning : FocusState.running)
                 }
             }
@@ -168,7 +168,7 @@ RowLayout {
                                 + (smBtn.modelData.live ? (" · " + smBtn.modelData.badge) : "")
                             color: smBtn.active ? Theme.accentOn : (smBtn.modelData.live ? Theme.accent : Theme.textPrimary)
                             font.family: root.solid ? Theme.fontMono : Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSizeSmall
                             font.bold: smBtn.active || smBtn.modelData.live
                         }
                     }
@@ -217,7 +217,7 @@ RowLayout {
                             text: mBtn.modelData.label
                             color: mBtn.active ? Theme.accent : Theme.textSecondary
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: mBtn.active
                         }
 
@@ -264,7 +264,7 @@ RowLayout {
                                 text: preBtn.modelData + I18n.t("d", "m")
                                 color: preBtn.selected ? Theme.accent : Theme.textPrimary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontSizeNormal
                                 font.bold: true
                             }
 
@@ -299,7 +299,7 @@ RowLayout {
                     text: I18n.t("Kronometre aktifken üst ortadaki çentikte canlı sayar", "Shows live elapsed time on the top-center notch while running")
                     color: Theme.textSecondary
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeNormal
                 }
 
                 Text {
@@ -307,7 +307,7 @@ RowLayout {
                     text: I18n.t("Ada kapansa veya müzik çalsa bile süre her zaman görünür kalır", "Stays visible even when the Island is collapsed or media is playing")
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSizeSmall
                 }
             }
         }
@@ -331,7 +331,7 @@ RowLayout {
                         : ("󰐊  " + I18n.upper(I18n.t("Başlat", "Start")))
                     color: Theme.accentOn
                     font.family: Theme.fontMono
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSizeSmall
                     font.bold: true
                 }
 
@@ -349,8 +349,8 @@ RowLayout {
 
             Rectangle {
                 visible: !root.isSw
-                implicitWidth: 70
-                implicitHeight: 36
+                implicitWidth: Theme.scaled(74)
+                implicitHeight: Theme.scaled(38)
                 radius: root.r
                 color: plusMa.containsMouse ? Theme.surfaceHover : Theme.surface1
                 border.width: 0
@@ -360,7 +360,7 @@ RowLayout {
                     text: "+5" + I18n.t("d", "m")
                     color: Theme.textPrimary
                     font.family: Theme.fontMono
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSizeSmall
                     font.bold: true
                 }
 
@@ -374,8 +374,8 @@ RowLayout {
             }
 
             Rectangle {
-                implicitWidth: 88
-                implicitHeight: 36
+                implicitWidth: Theme.scaled(98)
+                implicitHeight: Theme.scaled(38)
                 radius: root.r
                 color: rstMa.containsMouse ? Theme.surfaceHover : Theme.surface1
                 border.width: 0
@@ -385,7 +385,7 @@ RowLayout {
                     text: "󰑓  " + I18n.upper(I18n.t("Sıfırla", "Reset"))
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontSizeXS
                     font.bold: true
                 }
 

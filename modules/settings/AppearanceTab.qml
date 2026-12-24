@@ -94,6 +94,69 @@ Flickable {
             }
         }
 
+        // ── Alt sekme 0: Arayüz Ölçeği ve Yazı Boyutu ────────────────
+        SettingsCard {
+            visible: root.subTab === 0
+            title: I18n.t("Arayüz Ölçeği", "Interface Scale")
+            subtitle: I18n.t("Monitör ölçeğini değiştirmeden yalnızca Enyxma kabuk yazı ve ikonlarını ölçekler", "Scales Enyxma shell text and icons without changing monitor scale")
+
+            RowLayout {
+                width: parent.width
+                spacing: 8
+
+                Repeater {
+                    model: [
+                        { val: 0.90, pct: "90%",  label: I18n.t("Kompakt", "Compact") },
+                        { val: 1.00, pct: "100%", label: I18n.t("Standart", "Standard") },
+                        { val: 1.15, pct: "115%", label: I18n.t("Rahat", "Comfortable") },
+                        { val: 1.25, pct: "125%", label: I18n.t("Geniş", "Large") }
+                    ]
+
+                    delegate: Rectangle {
+                        id: scaleCard
+                        required property var modelData
+                        readonly property bool active: Math.abs(SettingsState.uiScale - modelData.val) < 0.03
+                        Layout.fillWidth: true
+                        implicitHeight: Theme.scaled(52)
+                        radius: root.r
+                        color: active ? Theme.surfaceActive : (scMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
+                        border.color: active ? Theme.accent : Theme.borderSubtle
+                        border.width: 1
+
+                        Column {
+                            anchors.centerIn: parent
+                            spacing: 2
+
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: scaleCard.modelData.pct
+                                color: scaleCard.active ? Theme.accent : Theme.textPrimary
+                                font.family: Theme.fontMono
+                                font.pixelSize: Theme.fontSizeNormal
+                                font.bold: true
+                            }
+
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: scaleCard.modelData.label
+                                color: scaleCard.active ? Theme.textPrimary : Theme.textSecondary
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSizeXS
+                            }
+                        }
+
+                        MouseArea {
+                            id: scMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: SettingsState.setUiScale(scaleCard.modelData.val)
+                        }
+                    }
+                }
+            }
+        }
+
         // ── Alt sekme 0: Renk Paleti (Stil profilinden tamamen bağımsız) ──
         SettingsCard {
             visible: root.subTab === 0

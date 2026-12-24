@@ -31,7 +31,8 @@ Singleton {
             { id: "theme-cycle",       title: I18n.t("Yüzey Stilini Değiştir — Solid / Glass", "Switch Surface Style — Solid / Glass"), subtitle: I18n.t("Aktif yüzey profilini Solid ve Glass arasında değiştirir", "Switches active surface profile between Solid and Glass"),         icon: "󰏘", badge: "SUPER + T" },
             { id: "wallpaper-picker",  title: I18n.t("Duvar Kağıdı Koleksiyonu", "Wallpaper Collection"),                            subtitle: I18n.t("Duvar kağıdı ve renk paleti galerisini açar", "Opens wallpaper and color palette gallery"),                                      icon: "󰸉", badge: "SUPER + SHIFT + T" },
             { id: "screenshot-studio", title: I18n.t("Ekran Alıntısı ve Çizim Stüdyosu", "Screenshot & Annotation Studio"),          subtitle: I18n.t("Bölge seçimi, ok, kutu, sansür ve çerçeveleme aracı", "Region selection, arrows, boxes, redaction, and framing tool"),          icon: "󰄀", badge: "SUPER + SHIFT + S" },
-            { id: "enyxma-lens",       title: I18n.t("Enyxma Lens — OCR, Çeviri, QR ve Renk", "Enyxma Lens — OCR, Translate, QR & Color"), subtitle: I18n.t("Seçili alandan metin oku, Türkçeye çevir, QR çöz veya HEX renk yakala", "OCR text extract, hybrid translate, QR decode, or HEX color picker"), icon: "󰍉", badge: "SUPER + SHIFT + O" },
+            { id: "enyxma-translate",  title: I18n.t("Anlık Ekran Çevirisi — Enyxma Lens", "Instant Screen Translate — Enyxma Lens"),  subtitle: I18n.t("Ekrandan seçtiğin metni tek adımda Türkçeye çevirir (Çevrimiçi / Argos / Ollama)", "Drag any screen text to translate immediately (Online / Argos / Ollama)"), icon: "󰗊", badge: "SUPER + ALT + T" },
+            { id: "enyxma-lens",       title: I18n.t("Enyxma Lens — OCR, Çeviri, QR ve Renk", "Enyxma Lens — OCR, Translate, QR & Color"), subtitle: I18n.t("Seçili alandan metin oku, Türkçeye çevir, QR çöz veya HEX renk yakala", "OCR text extract, hybrid translate, QR decode, or HEX color picker"), icon: "󰚀", badge: "SUPER + SHIFT + O" },
             { id: "control-center",    title: I18n.t("Kontrol Merkezi", "Control Center"),                                           subtitle: I18n.t("Ses, parlaklık, gece ışığı, Bluetooth ve hızlı ayarlar", "Volume, brightness, night light, Bluetooth, and quick settings"),       icon: "󰒓", badge: "SUPER + D" },
             { id: "enyxma-settings",   title: I18n.t("Enyxma Ayarlar", "Enyxma Settings"),                                           subtitle: I18n.t("Görünüm, üst çubuk modülleri, kısayollar ve sistem tercihleri", "Appearance, top bar modules, shortcuts, and system preferences"),   icon: "󰒓", badge: "SUPER + I" },
             { id: "performance-panel", title: I18n.t("Sistem Performans ve Telemetri Paneli", "System Performance & Telemetry"),     subtitle: I18n.t("Canlı CPU, RAM ve süreç kaynak kullanımı", "Live CPU, RAM, and process resource usage"),                                       icon: "󰍛", badge: I18n.t("TELEMETRİ", "TELEMETRY") },
@@ -209,6 +210,9 @@ Singleton {
             break
         case "screenshot-studio":
             Quickshell.execDetached(["enyxma-shot"])
+            break
+        case "enyxma-translate":
+            Quickshell.execDetached(["enyxma-shot", "--translate"])
             break
         case "enyxma-lens":
             Quickshell.execDetached(["enyxma-shot", "--lens"])

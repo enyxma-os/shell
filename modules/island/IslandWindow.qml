@@ -26,18 +26,18 @@ PanelWindow {
     }
 
     readonly property real targetWidth: {
-        if (visualState === "expanded") return 756
-        if (visualState === "notif") return 420
-        if (visualState === "media") return FocusState.anyActive ? (FocusState.running && FocusState.stopwatchRunning ? 498 : 444) : 344
-        if (FocusState.anyActive) return (FocusState.running && FocusState.stopwatchRunning) ? 392 : 332
-        return 224
+        if (visualState === "expanded") return Theme.scaled(828)
+        if (visualState === "notif") return Theme.scaled(456)
+        if (visualState === "media") return Theme.scaled(FocusState.anyActive ? (FocusState.running && FocusState.stopwatchRunning ? 536 : 476) : 376)
+        if (FocusState.anyActive) return Theme.scaled((FocusState.running && FocusState.stopwatchRunning) ? 426 : 362)
+        return Theme.scaled(252)
     }
 
     readonly property real targetHeight: {
-        if (visualState === "expanded") return NotificationState.routePopupToIsland ? 362 : 322
-        if (visualState === "notif") return 88
-        if (visualState === "media") return Theme.barHeight + 8
-        return FocusState.anyActive ? (Theme.barHeight + 4) : Theme.barHeight
+        if (visualState === "expanded") return NotificationState.routePopupToIsland ? Theme.scaled(398) : Theme.scaled(356)
+        if (visualState === "notif") return Theme.scaled(96)
+        if (visualState === "media") return Theme.barHeight + Theme.scaled(8)
+        return FocusState.anyActive ? (Theme.barHeight + Theme.scaled(4)) : Theme.barHeight
     }
 
     readonly property bool captureOutsideClicks: IslandState.expanded && !IslandState.pinned
@@ -187,7 +187,7 @@ PanelWindow {
                             text: FocusState.liveBadgeText
                             color: Theme.accent
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: true
                             Layout.alignment: Qt.AlignVCenter
                         }
@@ -221,7 +221,7 @@ PanelWindow {
 
                 Text {
                     text: WeatherState.conditionGlyph
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeNormal
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -229,7 +229,7 @@ PanelWindow {
                     text: TimeState.hours + ":" + TimeState.minutes
                     color: Theme.textPrimary
                     font.family: Theme.fontDisplay
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeNormal
                     font.bold: true
                     Layout.alignment: Qt.AlignVCenter
                 }
@@ -237,7 +237,7 @@ PanelWindow {
                 Text {
                     text: "·"
                     color: Theme.textSecondary
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontSizeXS
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -245,7 +245,7 @@ PanelWindow {
                     text: I18n.upper(TimeState.formattedDate)
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontSizeXS
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -253,7 +253,7 @@ PanelWindow {
                     text: WeatherState.displayTemp
                     color: Theme.accent
                     font.family: Theme.fontMono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontSizeXS
                     font.bold: true
                     Layout.alignment: Qt.AlignVCenter
                 }
@@ -313,7 +313,7 @@ PanelWindow {
                         text: MediaState.trackTitle || MediaState.identity || I18n.t("Medya", "Media")
                         color: Theme.textPrimary
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeSmall
                         font.bold: true
                         elide: Text.ElideRight
                     }
@@ -323,7 +323,7 @@ PanelWindow {
                         text: (MediaState.artist ? (MediaState.artist + "  ·  ") : "") + TimeState.hours + ":" + TimeState.minutes
                         color: Theme.textSecondary
                         font.family: Theme.fontMono
-                        font.pixelSize: 9
+                        font.pixelSize: Theme.fontSizeXS
                         elide: Text.ElideRight
                     }
                 }
@@ -379,7 +379,7 @@ PanelWindow {
                         anchors.centerIn: parent
                         spacing: 5
                         Rectangle { Layout.preferredWidth: 6; Layout.preferredHeight: 6; radius: root.solid ? 0 : 3; color: Theme.accent }
-                        Text { text: FocusState.liveBadgeText; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true }
+                        Text { text: FocusState.liveBadgeText; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                     }
 
                     MouseArea {
@@ -513,7 +513,7 @@ PanelWindow {
                             text: root.notifItem ? I18n.upper(String(root.notifItem.appName || "Sistem")) : ""
                             color: Theme.accent
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: true
                         }
                         Item { Layout.fillWidth: true }
@@ -521,7 +521,7 @@ PanelWindow {
                             text: root.notifItem ? String(root.notifItem.time || "") : ""
                             color: Theme.textMuted
                             font.family: Theme.fontMono
-                            font.pixelSize: 9
+                            font.pixelSize: Theme.fontSizeXS
                         }
                     }
 
@@ -530,7 +530,7 @@ PanelWindow {
                         text: root.notifSummary
                         color: Theme.textPrimary
                         font.family: Theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontSizeNormal
                         font.bold: true
                         elide: Text.ElideRight
                     }
@@ -541,7 +541,7 @@ PanelWindow {
                         text: root.notifBody
                         color: Theme.textSecondary
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeSmall
                         elide: Text.ElideRight
                     }
                 }
@@ -610,25 +610,25 @@ PanelWindow {
                             text: "󰂚"
                             color: Theme.accent
                             font.family: Theme.fontMono
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.iconSm
                         }
 
                         Text {
                             text: root.notifItem ? I18n.upper(String(root.notifItem.appName || "Sistem")) : ""
                             color: Theme.accent
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: true
                         }
 
-                        Text { text: "·"; color: Theme.textMuted; font.pixelSize: 10 }
+                        Text { text: "·"; color: Theme.textMuted; font.pixelSize: Theme.fontSizeXS }
 
                         Text {
                             Layout.fillWidth: true
                             text: root.notifSummary + (root.notifBody.length > 0 ? (" — " + root.notifBody) : "")
                             color: Theme.textPrimary
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSizeSmall
                             elide: Text.ElideRight
                         }
 
@@ -636,7 +636,7 @@ PanelWindow {
                             text: Theme.closeGlyph
                             color: Theme.textSecondary
                             font.family: Theme.fontMono
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSizeSmall
                         }
                     }
 

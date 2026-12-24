@@ -47,6 +47,7 @@ Singleton {
     signal firstBootWelcomeNeeded()
 
     property string language: root.defaultLanguage // tr | en
+    property real uiScale: 1.0 // 0.90 | 1.00 | 1.15 | 1.25
     property bool reduceMotion: false
     property bool barVisible: true
     property int barHeightOffset: 0
@@ -253,6 +254,7 @@ Singleton {
     readonly property var searchEntries: root.language === "en" ? [
         { tab: "profile",    title: "Profile & System Dossier",      keywords: "profile overview user host cpu gpu ram uptime palette" },
         { tab: "appearance", title: "Surface Style & Color Palette", keywords: "theme style solid glass palette matugen gotham dynamic appearance colors" },
+        { tab: "appearance", title: "UI Scale & Typography",         keywords: "ui scale font size zoom text icon readability 90 100 115 125" },
         { tab: "appearance", title: "Wallpaper Gallery",             keywords: "wallpaper background gallery" },
         { tab: "appearance", title: "Hyprland Window Geometry",      keywords: "rounding gaps border blur opacity shadow animations" },
         { tab: "appearance", title: "Low Power & Reduce Motion",     keywords: "animation reduce motion low power performance vm battery" },
@@ -270,6 +272,7 @@ Singleton {
     ] : [
         { tab: "profile",    title: "Profil ve Sistem Dosyası",      keywords: "profil genel bakış kullanıcı host cpu gpu ram açık süre palet" },
         { tab: "appearance", title: "Yüzey Stili ve Renk Paleti",    keywords: "tema stil solid glass mat cam palet matugen gotham dinamik görünüm renk" },
+        { tab: "appearance", title: "Arayüz Ölçeği ve Yazı Boyutu",  keywords: "arayüz ölçeği yazı boyutu ikon büyütme okunabilirlik font scale 90 100 115 125" },
         { tab: "appearance", title: "Duvar Kağıdı Galerisi",         keywords: "wallpaper duvar kağıdı arka plan" },
         { tab: "appearance", title: "Hyprland Pencere Geometrisi",   keywords: "köşe yuvarlaklık rounding boşluk gaps kenarlık border bulanıklık blur opaklık opacity gölge shadow animasyon" },
         { tab: "appearance", title: "Düşük Güç ve Hareket Azalt",    keywords: "animasyon reduce motion düşük güç performans vm pil" },
@@ -306,7 +309,8 @@ Singleton {
             { keys: "SUPER + T", action: en ? "Switch surface style — Solid / Glass" : "Yüzey stilini değiştir — Solid / Glass" },
             { keys: "SUPER + SHIFT + T", action: en ? "Wallpaper gallery" : "Duvar kağıdı galerisi" },
             { keys: "SUPER + SHIFT + S", action: en ? "Screenshot & annotation studio" : "Ekran alıntısı ve çizim stüdyosu" },
-            { keys: "SUPER + SHIFT + O", action: en ? "Enyxma Lens — Offline OCR, QR & Color" : "Enyxma Lens — Çevrimdışı OCR, QR ve Renk" },
+            { keys: "SUPER + SHIFT + O", action: en ? "Enyxma Lens — OCR, Translate, QR & Color" : "Enyxma Lens — OCR, Çeviri, QR ve Renk" },
+            { keys: "SUPER + ALT + T", action: en ? "Instant Screen Translate (Enyxma Lens)" : "Anlık Ekran Çevirisi (Enyxma Lens)" },
             { keys: "SUPER + ALT + S", action: en ? "Save full-screen capture" : "Tam ekran görüntüsü kaydet" },
             { keys: "SUPER + D", action: en ? "Control Center" : "Kontrol Merkezi" },
             { keys: "SUPER + N", action: en ? "Notification center" : "Bildirim merkezi" },
@@ -360,6 +364,7 @@ Singleton {
             wallpaperStage: root.wallpaperStage,
             activeTab: root.activeTab,
             language: root.language,
+            uiScale: root.uiScale,
             reduceMotion: root.reduceMotion,
             barVisible: root.barVisible,
             barHeightOffset: root.barHeightOffset,
@@ -459,6 +464,14 @@ Singleton {
             root.barHeightOffset = next
             root.save()
         }
+    }
+
+    function setUiScale(scaleVal) {
+        var clamped = Math.max(0.85, Math.min(1.35, Math.round(Number(scaleVal) * 100) / 100))
+        if (Math.abs(clamped - root.uiScale) < 0.005) return
+        recordUndo(I18n.t("Arayüz ölçeği değişti: %", "UI scale changed: ") + Math.round(clamped * 100) + (I18n.isEn ? "%" : ""))
+        root.uiScale = clamped
+        root.save()
     }
 
     function setHyprSetting(prop, value, label) {
@@ -922,6 +935,7 @@ Singleton {
     function resetDefaults() {
         recordUndo(root.language === "en" ? "Reset to defaults" : "Varsayılan ayarlara dönüldü")
         language = root.defaultLanguage
+        uiScale = 1.0
         styleProfile = "glass"
         colorSource = "wallpaper"
         paletteId = "auto"
@@ -1084,6 +1098,9 @@ Singleton {
                 root.activeTab = root.normalizeTab(d.activeTab)
             }
             if (d.language === "en" || d.language === "tr") root.language = d.language
+            if (typeof d.uiScale === "number" && !isNaN(d.uiScale)) {
+                root.uiScale = Math.max(0.85, Math.min(1.35, Math.round(d.uiScale * 100) / 100))
+            }
             if (typeof d.reduceMotion === "boolean") root.reduceMotion = d.reduceMotion
             if (typeof d.barVisible === "boolean") root.barVisible = d.barVisible
             if (typeof d.barHeightOffset === "number") root.barHeightOffset = Math.max(-4, Math.min(8, Math.round(d.barHeightOffset)))
@@ -1218,6 +1235,8 @@ Singleton {
         if (s.indexOf("\"wallpaper\", \"cycle\"") >= 0 || s.indexOf("\"theme\", \"cycleProfile\"") >= 0) return en ? "Cycle surface style — Solid / Glass" : "Yüzey stilini değiştir — Solid / Glass"
         if (s.indexOf("\"wallpaper\", \"toggle\"") >= 0) return en ? "Wallpaper gallery" : "Duvar kağıdı galerisi"
         if (s.indexOf("screenshot_studio") >= 0) return en ? "Screenshot & annotation studio" : "Ekran alıntısı ve çizim stüdyosu"
+        if (s.indexOf("lens_translate") >= 0) return en ? "Instant Screen Translate (Enyxma Lens)" : "Anlık Ekran Çevirisi (Enyxma Lens)"
+        if (s.indexOf("lens_studio") >= 0) return en ? "Enyxma Lens — OCR, Translate, QR & Color" : "Enyxma Lens — OCR, Çeviri, QR ve Renk"
         if (s.indexOf("screenshot_save_full") >= 0) return en ? "Save full-screen capture" : "Tam ekran görüntüsü kaydet"
         if (s.indexOf("screenshot_screen") >= 0) return en ? "Copy full-screen capture" : "Tam ekran görüntüsü panoya"
         if (s.indexOf("file_manager") >= 0) return en ? "File manager" : "Dosya yöneticisi"
@@ -1383,6 +1402,7 @@ Singleton {
         function close(): void { root.close() }
         function reset(): void { root.resetDefaults() }
         function setLanguage(code: string): void { root.setLanguage(code) }
+        function setUiScale(scale: real): void { root.setUiScale(scale) }
         function setStyleProfile(id: string): void { root.setStyleProfile(id, false); root.themeApplyRequested() }
         function setWallpaperStage(id: string): void { root.setWallpaperStage(id) }
     }

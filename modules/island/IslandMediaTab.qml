@@ -30,7 +30,7 @@ Item {
             text: I18n.t("Şu an aktif medya oynatıcı yok", "No active media player")
             color: Theme.textSecondary
             font.family: Theme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: Theme.fontSizeNormal
             font.bold: true
         }
 
@@ -39,7 +39,7 @@ Item {
             text: I18n.t("Bir video veya müzik başlattığında 24 bantlı canlı spektrum otomatik devreye girer", "Start any music or video to activate the 24-band live spectrum")
             color: Theme.textMuted
             font.family: Theme.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSizeSmall
         }
     }
 
@@ -110,9 +110,9 @@ Item {
                 spacing: 8
 
                 Rectangle {
-                    implicitHeight: 20
-                    implicitWidth: srcTxt.implicitWidth + 14
-                    radius: root.solid ? 0 : 10
+                    implicitHeight: Theme.scaled(24)
+                    implicitWidth: srcTxt.implicitWidth + 16
+                    radius: root.solid ? 0 : Theme.scaled(12)
                     color: Theme.surface1
                     border.width: 0
 
@@ -122,15 +122,15 @@ Item {
                         text: "󰝚 " + (MediaState.identity || I18n.t("Medya", "Media"))
                         color: Theme.accent
                         font.family: Theme.fontMono
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
                 }
 
                 Rectangle {
-                    implicitHeight: 20
-                    implicitWidth: Math.min(180, sinkTxt.implicitWidth + 14)
-                    radius: root.solid ? 0 : 10
+                    implicitHeight: Theme.scaled(24)
+                    implicitWidth: Math.min(Theme.scaled(200), sinkTxt.implicitWidth + 16)
+                    radius: root.solid ? 0 : Theme.scaled(12)
                     color: Theme.surface1
                     border.width: 0
 
@@ -141,7 +141,7 @@ Item {
                         text: "󰓃 " + AudioState.sinkName
                         color: Theme.textSecondary
                         font.family: Theme.fontFamily
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSizeXS
                         elide: Text.ElideRight
                         horizontalAlignment: Text.AlignHCenter
                     }
@@ -153,7 +153,7 @@ Item {
                     text: MediaState.isPlaying ? I18n.t("● CANLI", "● LIVE") : I18n.t("❚❚ DURAKLATILDI", "❚❚ PAUSED")
                     color: MediaState.isPlaying ? Theme.accent : Theme.textMuted
                     font.family: Theme.fontMono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontSizeXS
                     font.bold: true
                 }
             }
@@ -168,7 +168,7 @@ Item {
                     text: MediaState.trackTitle || MediaState.identity || I18n.t("Bilinmeyen Parça", "Unknown Track")
                     color: Theme.textPrimary
                     font.family: Theme.fontFamily
-                    font.pixelSize: 16
+                    font.pixelSize: Theme.fontSizeLarge
                     font.bold: true
                     elide: Text.ElideRight
                 }
@@ -178,7 +178,7 @@ Item {
                     text: MediaState.artist || MediaState.album || ""
                     color: Theme.textSecondary
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeNormal
                     elide: Text.ElideRight
                     visible: text.length > 0
                 }
@@ -237,7 +237,7 @@ Item {
                     text: MediaState.formatTime(MediaState.shownPos)
                     color: Theme.textMuted
                     font.family: Theme.fontMono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontSizeXS
                 }
 
                 Item {
@@ -277,7 +277,7 @@ Item {
                     text: MediaState.formatTime(MediaState.curLen)
                     color: Theme.textMuted
                     font.family: Theme.fontMono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontSizeXS
                 }
             }
 
@@ -321,7 +321,7 @@ Item {
                     text: AudioState.muted ? "󰝟" : "󰕾"
                     color: AudioState.muted ? Theme.danger : Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.iconSm
                 }
 
                 Item {
@@ -356,8 +356,8 @@ Item {
                     text: Math.round(AudioState.volume * 100) + "%"
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: 10
-                    Layout.preferredWidth: 32
+                    font.pixelSize: Theme.fontSizeXS
+                    Layout.preferredWidth: Theme.scaled(38)
                     horizontalAlignment: Text.AlignRight
                 }
             }

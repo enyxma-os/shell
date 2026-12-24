@@ -45,7 +45,7 @@ Rectangle {
                     text: StyleTokens.isSolid ? I18n.upper(root.title) : root.title
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontSizeXS
                     font.bold: true
                     font.letterSpacing: StyleTokens.isSolid ? 1.0 : 0.3
                     elide: Text.ElideRight
@@ -57,7 +57,7 @@ Rectangle {
                     text: root.subtitle
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSizeSmall
                     elide: Text.ElideRight
                 }
             }

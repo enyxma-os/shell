@@ -130,7 +130,7 @@ Item {
                         text: StyleTokens.isSolid ? "ENYXMA" : "Enyxma"
                         color: Theme.textPrimary
                         font.family: Theme.fontDisplay
-                        font.pixelSize: StyleTokens.isSolid ? 13 : 15
+                        font.pixelSize: StyleTokens.isSolid ? Theme.fontSizeNormal : Theme.fontSizeLarge
                         font.bold: true
                         font.letterSpacing: StyleTokens.isSolid ? 1.4 : 0.2
                     }
@@ -138,7 +138,7 @@ Item {
                         text: I18n.t("AYARLAR", "SETTINGS")
                         color: Theme.textMuted
                         font.family: Theme.fontMono
-                        font.pixelSize: 9
+                        font.pixelSize: Theme.fontSizeXS
                         font.letterSpacing: 1.0
                     }
                 }
@@ -150,7 +150,7 @@ Item {
                 anchors.top: brandHeader.bottom; anchors.topMargin: 14
                 anchors.left: parent.left; anchors.right: parent.right
                 anchors.leftMargin: 14; anchors.rightMargin: 14
-                height: 32
+                height: Theme.scaled(34)
                 radius: root.r
                 color: Theme.surface1
                 border.color: searchInput.activeFocus ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.45)
@@ -159,14 +159,14 @@ Item {
                 RowLayout {
                     anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 8; spacing: 6
 
-                    Text { text: "󰍉"; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 13 }
+                    Text { text: "󰍉"; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.iconSm }
 
                     TextInput {
                         id: searchInput
                         Layout.fillWidth: true
                         color: Theme.textPrimary
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeSmall
                         clip: true
                         selectByMouse: true
                         text: root.globalFilter
@@ -208,7 +208,7 @@ Item {
                             text: I18n.t("Ayar ara...", "Search settings...")
                             color: Theme.textMuted
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSizeSmall
                         }
                     }
 
@@ -259,9 +259,9 @@ Item {
                                 text: grpCol.modelData.heading
                                 color: Theme.textMuted
                                 font.family: Theme.fontMono
-                                font.pixelSize: 9
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
-                                font.letterSpacing: 1.0
+                                font.letterSpacing: 0.8
                             }
 
                             Repeater {
@@ -271,7 +271,7 @@ Item {
                                     required property var modelData
                                     readonly property bool active: SettingsState.activeTab === modelData.key
                                     width: parent.width
-                                    height: 34
+                                    height: Theme.scaled(36)
                                     radius: root.r
                                     color: active ? Theme.surfaceActive : (navMa.containsMouse ? Theme.surfaceHover : "transparent")
 
@@ -291,14 +291,14 @@ Item {
                                             text: navBtn.modelData.icon
                                             color: navBtn.active ? Theme.accent : Theme.textSecondary
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 14
+                                            font.pixelSize: Theme.iconSm
                                         }
                                         Text {
                                             Layout.fillWidth: true
                                             text: navBtn.modelData.label
                                             color: navBtn.active ? Theme.textPrimary : Theme.textSecondary
                                             font.family: StyleTokens.isSolid ? Theme.fontMono : Theme.fontFamily
-                                            font.pixelSize: StyleTokens.isSolid ? 11 : 12
+                                            font.pixelSize: Theme.fontSizeSmall
                                             font.bold: navBtn.active
                                             elide: Text.ElideRight
                                         }

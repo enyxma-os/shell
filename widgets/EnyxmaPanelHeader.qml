@@ -29,7 +29,7 @@ ColumnLayout {
             text: hdr.icon
             color: Theme.accent
             font.family: Theme.fontMono
-            font.pixelSize: 15
+            font.pixelSize: Theme.iconSm
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -42,9 +42,9 @@ ColumnLayout {
                 text: Theme.uppercaseLabels ? I18n.upper(hdr.title) : hdr.title
                 color: Theme.textPrimary
                 font.family: Theme.fontDisplay
-                font.pixelSize: StyleTokens.isSolid ? 12 : 14
+                font.pixelSize: StyleTokens.isSolid ? Theme.fontSizeNormal : Theme.fontSizeLarge
                 font.bold: true
-                font.letterSpacing: StyleTokens.isSolid ? 1.2 : 0.2
+                font.letterSpacing: StyleTokens.isSolid ? 1.0 : 0.2
                 elide: Text.ElideRight
             }
 
@@ -66,8 +66,8 @@ ColumnLayout {
 
         Rectangle {
             visible: hdr.showClose
-            implicitWidth: 26
-            implicitHeight: 26
+            implicitWidth: Theme.scaled(28)
+            implicitHeight: Theme.scaled(28)
             radius: Theme.radiusSmall
             color: closeMa.containsMouse ? Theme.surfaceHover : Theme.surface2
             border.color: closeMa.containsMouse ? Theme.accent : Theme.borderSubtle
@@ -78,7 +78,7 @@ ColumnLayout {
                 text: Theme.closeGlyph
                 color: closeMa.containsMouse ? Theme.textPrimary : Theme.textSecondary
                 font.family: Theme.fontMono
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontSizeSmall
                 font.bold: true
             }
 

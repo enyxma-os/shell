@@ -25,8 +25,8 @@ RowLayout {
         property real percent: 0
         property color ringColor: Theme.accent
         property string centerLabel: ""
-        implicitWidth: 46
-        implicitHeight: 46
+        implicitWidth: Theme.scaled(50)
+        implicitHeight: Theme.scaled(50)
 
         onPercentChanged: canvas.requestPaint()
         onRingColorChanged: canvas.requestPaint()
@@ -67,14 +67,14 @@ RowLayout {
             text: rg.centerLabel
             color: Theme.textPrimary
             font.family: Theme.fontMono
-            font.pixelSize: 10
+            font.pixelSize: Theme.fontSizeXS
             font.bold: true
         }
     }
 
     // ── 1. SOL KART: CANLI HAVA DURUMU ────────────────────────────────
     Rectangle {
-        Layout.preferredWidth: 216
+        Layout.preferredWidth: Theme.scaled(236)
         Layout.fillHeight: true
         radius: root.cardRadius
         color: Theme.surface1
@@ -83,7 +83,7 @@ RowLayout {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 12
+            anchors.margins: 13
             spacing: 6
 
             RowLayout {
@@ -92,7 +92,7 @@ RowLayout {
                     text: "󰖐  " + I18n.upper(I18n.t("Hava Durumu", "Weather"))
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontSizeXS
                     font.bold: true
                 }
                 Item { Layout.fillWidth: true }
@@ -100,9 +100,9 @@ RowLayout {
                     text: WeatherState.city
                     color: Theme.textSecondary
                     font.family: Theme.fontFamily
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontSizeXS
                     elide: Text.ElideRight
-                    Layout.maximumWidth: 74
+                    Layout.maximumWidth: Theme.scaled(86)
                 }
             }
 
@@ -114,7 +114,7 @@ RowLayout {
                     text: WeatherState.formatTemp(WeatherState.tempC)
                     color: Theme.textPrimary
                     font.family: Theme.fontDisplay
-                    font.pixelSize: 32
+                    font.pixelSize: Theme.fontPx(34)
                     font.bold: true
                     Layout.alignment: Qt.AlignVCenter
                 }
@@ -123,7 +123,7 @@ RowLayout {
 
                 Text {
                     text: WeatherState.conditionGlyph
-                    font.pixelSize: 28
+                    font.pixelSize: Theme.scaled(30)
                     Layout.alignment: Qt.AlignVCenter
                 }
             }
@@ -133,7 +133,7 @@ RowLayout {
                 text: WeatherState.conditionText + "  ·  " + I18n.t("Hissedilen ", "Feels ") + WeatherState.displayFeels
                 color: Theme.textSecondary
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSizeSmall
                 elide: Text.ElideRight
             }
 
@@ -142,7 +142,7 @@ RowLayout {
                 text: "󰖎 " + WeatherState.humidity + "%   󰖝 " + WeatherState.windSpeed + " km/h"
                 color: Theme.textMuted
                 font.family: Theme.fontMono
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontSizeXS
             }
 
             Item { Layout.fillHeight: true }
@@ -166,19 +166,19 @@ RowLayout {
                             text: String(modelData.time || "").slice(0, 2) + "h"
                             color: Theme.textSecondary
                             font.family: Theme.fontMono
-                            font.pixelSize: 9
+                            font.pixelSize: Theme.fontSizeXS
                         }
                         Text {
                             Layout.alignment: Qt.AlignHCenter
                             text: modelData.glyph || "☀️"
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontSizeNormal
                         }
                         Text {
                             Layout.alignment: Qt.AlignHCenter
                             text: WeatherState.formatTemp(modelData.temp || 0)
                             color: Theme.textPrimary
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: true
                         }
                     }
@@ -227,7 +227,7 @@ RowLayout {
                             : ("󰝚  " + I18n.upper(I18n.t("Duraklatıldı", "Paused")))
                         color: MediaState.isPlaying ? Theme.accent : Theme.textSecondary
                         font.family: Theme.fontMono
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
                     Item { Layout.fillWidth: true }
@@ -235,7 +235,7 @@ RowLayout {
                         text: "›"
                         color: Theme.textMuted
                         font.family: Theme.fontMono
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.fontSizeLarge
                     }
                 }
 
@@ -281,7 +281,7 @@ RowLayout {
                             text: MediaState.trackTitle || MediaState.identity || I18n.t("Medya", "Media")
                             color: Theme.textPrimary
                             font.family: Theme.fontFamily
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontSizeNormal
                             font.bold: true
                             elide: Text.ElideRight
                         }
@@ -291,15 +291,15 @@ RowLayout {
                             text: MediaState.artist || MediaState.identity || ""
                             color: Theme.textSecondary
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSizeSmall
                             elide: Text.ElideRight
                         }
                     }
 
                     Rectangle {
-                        Layout.preferredWidth: 32
-                        Layout.preferredHeight: 32
-                        radius: root.solid ? 0 : 16
+                        Layout.preferredWidth: Theme.scaled(36)
+                        Layout.preferredHeight: Theme.scaled(36)
+                        radius: root.solid ? 0 : Theme.scaled(18)
                         color: miniPlayMa.containsMouse ? Theme.accent : Theme.surface2
                         border.width: 1
                         border.color: Theme.accent
@@ -309,7 +309,7 @@ RowLayout {
                             text: MediaState.isPlaying ? "󰏤" : "󰐊"
                             color: miniPlayMa.containsMouse ? Theme.accentOn : Theme.accent
                             font.family: Theme.fontMono
-                            font.pixelSize: 14
+                            font.pixelSize: Theme.iconSm
                         }
 
                         MouseArea {
@@ -334,7 +334,7 @@ RowLayout {
                     text: "󰥔  " + I18n.upper(I18n.t("Canlı Saat", "Live Clock"))
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontSizeXS
                     font.bold: true
                 }
 
@@ -346,14 +346,14 @@ RowLayout {
                         text: TimeState.hours + ":" + TimeState.minutes
                         color: Theme.textPrimary
                         font.family: Theme.fontDisplay
-                        font.pixelSize: 28
+                        font.pixelSize: Theme.fontPx(30)
                         font.bold: true
                     }
                     Text {
                         text: ":" + TimeState.seconds
                         color: Theme.accent
                         font.family: Theme.fontMono
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.fontSizeLarge
                         font.bold: true
                         Layout.alignment: Qt.AlignBottom
                         Layout.bottomMargin: 4
@@ -364,7 +364,7 @@ RowLayout {
                     text: TimeState.formattedDate + " · " + TimeState.dayName + " · H" + TimeState.weekNumber
                     color: Theme.textSecondary
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSizeSmall
                 }
 
                 Item { Layout.fillHeight: true }
@@ -374,7 +374,7 @@ RowLayout {
         // Alt kart: Odak / Kronometre (hangisi aktifse onu net gosterir)
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 86
+            Layout.preferredHeight: Theme.scaled(96)
             radius: root.cardRadius
             color: focusCardMa.containsMouse ? Theme.surfaceHover : Theme.surface1
             border.width: root.solid ? 1 : 0
@@ -390,7 +390,7 @@ RowLayout {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 12
+                anchors.margins: 13
                 spacing: 4
 
                 RowLayout {
@@ -402,7 +402,7 @@ RowLayout {
                             : ((FocusState.running ? "●  " : "󰔟  ") + I18n.upper(FocusState.modeLabel))
                         color: FocusState.anyActive ? Theme.accent : Theme.textSecondary
                         font.family: Theme.fontMono
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
                     Item { Layout.fillWidth: true }
@@ -411,15 +411,15 @@ RowLayout {
                         text: I18n.t("KRON ", "SW ") + FocusState.stopwatchDisplay
                         color: Theme.accent
                         font.family: Theme.fontMono
-                        font.pixelSize: 9
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
                     Text {
                         visible: !(FocusState.running && FocusState.stopwatchRunning) && FocusState.completedSessions > 0
-                        text: "✦ " + FocusState.completedSessions
+                        text: "✓ " + FocusState.completedSessions
                         color: Theme.accent
                         font.family: Theme.fontMono
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
                 }
@@ -433,22 +433,22 @@ RowLayout {
                         text: parent.showSw ? FocusState.stopwatchDisplay : FocusState.displayText
                         color: FocusState.anyActive ? Theme.accent : Theme.textPrimary
                         font.family: Theme.fontDisplay
-                        font.pixelSize: 22
+                        font.pixelSize: Theme.fontPx(24)
                         font.bold: true
                     }
 
                     Item { Layout.fillWidth: true }
 
                     Rectangle {
-                        implicitWidth: 28; implicitHeight: 28
-                        radius: root.solid ? 0 : 14
+                        implicitWidth: Theme.scaled(32); implicitHeight: Theme.scaled(32)
+                        radius: root.solid ? 0 : Theme.scaled(16)
                         color: fPlayMa.containsMouse ? Theme.accent : Theme.surface2
                         Text {
                             anchors.centerIn: parent
                             readonly property bool active: (!FocusState.running && FocusState.stopwatchRunning) ? FocusState.stopwatchRunning : FocusState.running
                             text: active ? "󰏤" : "󰐊"
                             color: fPlayMa.containsMouse ? Theme.accentOn : Theme.accent
-                            font.family: Theme.fontMono; font.pixelSize: 13
+                            font.family: Theme.fontMono; font.pixelSize: Theme.iconSm
                         }
                         MouseArea {
                             id: fPlayMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -460,14 +460,14 @@ RowLayout {
                     }
 
                     Rectangle {
-                        implicitWidth: 28; implicitHeight: 28
-                        radius: root.solid ? 0 : 14
+                        implicitWidth: Theme.scaled(32); implicitHeight: Theme.scaled(32)
+                        radius: root.solid ? 0 : Theme.scaled(16)
                         color: fRstMa.containsMouse ? Theme.surfaceHover : Theme.surface2
                         Text {
                             anchors.centerIn: parent
                             text: "󰑓"
                             color: Theme.textSecondary
-                            font.family: Theme.fontMono; font.pixelSize: 13
+                            font.family: Theme.fontMono; font.pixelSize: Theme.iconSm
                         }
                         MouseArea {
                             id: fRstMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -484,7 +484,7 @@ RowLayout {
 
     // ── 3. SAG KART: SISTEM KOKPITI VE NIXOS ROZETI ──────────────────
     Rectangle {
-        Layout.preferredWidth: 244
+        Layout.preferredWidth: Theme.scaled(272)
         Layout.fillHeight: true
         radius: root.cardRadius
         color: Theme.surface1
@@ -493,7 +493,7 @@ RowLayout {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 12
+            anchors.margins: 13
             spacing: 8
 
             RowLayout {
@@ -504,7 +504,7 @@ RowLayout {
                     text: "󰍛  " + I18n.upper(I18n.t("Sistem", "System"))
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontSizeXS
                     font.bold: true
                 }
 
@@ -513,9 +513,9 @@ RowLayout {
                 // NixOS aktif nesil rozeti (kutusuz yumusak yuzey hapi)
                 Rectangle {
                     visible: SettingsState.isNixos && SettingsState.nixosGeneration !== "—" && SettingsState.nixosGeneration !== ""
-                    implicitWidth: genTxt.implicitWidth + 12
-                    implicitHeight: 18
-                    radius: root.solid ? 0 : 9
+                    implicitWidth: genTxt.implicitWidth + 14
+                    implicitHeight: Theme.scaled(22)
+                    radius: root.solid ? 0 : Theme.scaled(11)
                     color: genMa.containsMouse ? Theme.accent : Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.16)
                     border.width: 0
 
@@ -525,7 +525,7 @@ RowLayout {
                         text: "NixOS #" + SettingsState.nixosGeneration
                         color: genMa.containsMouse ? Theme.accentOn : Theme.accent
                         font.family: Theme.fontMono
-                        font.pixelSize: 9
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
 
@@ -563,14 +563,14 @@ RowLayout {
                             text: "CPU"
                             color: Theme.textPrimary
                             font.family: Theme.fontMono
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSizeSmall
                             font.bold: true
                         }
                         Text {
                             text: PerformanceState.cpuTempC > 0 ? (PerformanceState.cpuTempC + "°C") : (PerformanceState.cpuCores + " core")
                             color: Theme.textMuted
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                         }
                     }
                 }
@@ -591,14 +591,14 @@ RowLayout {
                             text: "RAM"
                             color: Theme.textPrimary
                             font.family: Theme.fontMono
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSizeSmall
                             font.bold: true
                         }
                         Text {
                             text: PerformanceState.memUsedGiB.toFixed(1) + "/" + Math.round(PerformanceState.memTotalGiB) + "G"
                             color: Theme.textMuted
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                         }
                     }
                 }
@@ -613,7 +613,7 @@ RowLayout {
                     text: "GPU " + PerformanceState.gpuPercent + "%" + (PerformanceState.gpuTempC > 0 ? (" · " + PerformanceState.gpuTempC + "°C") : "")
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontSizeXS
                 }
 
                 Item { Layout.fillWidth: true }
@@ -622,7 +622,7 @@ RowLayout {
                     text: "󰋊 " + StorageState.rootPercent + "%"
                     color: StorageState.rootPercent > 85 ? Theme.danger : Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontSizeXS
                 }
             }
 
@@ -631,7 +631,7 @@ RowLayout {
             // Canli CPU sparkline cerceveli kokpit kutusu
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 50
+                Layout.preferredHeight: Theme.scaled(56)
                 radius: root.solid ? 0 : 8
                 color: Theme.bgDark
                 border.width: 0
@@ -646,11 +646,11 @@ RowLayout {
                 }
 
                 Text {
-                    anchors { top: parent.top; left: parent.left; topMargin: 4; leftMargin: 6 }
+                    anchors { top: parent.top; left: parent.left; topMargin: 5; leftMargin: 8 }
                     text: I18n.t("CPU YÜKÜ", "CPU LOAD")
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: 8
+                    font.pixelSize: Theme.fontSizeXS
                     font.bold: true
                     z: 2
                 }

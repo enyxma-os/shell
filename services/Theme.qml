@@ -98,7 +98,10 @@ Singleton {
     readonly property int sliderThumbHeight: StyleTokens.sliderThumbHeight
     readonly property int sliderThumbRadius: StyleTokens.sliderThumbRadius
 
-    // ── Tipografi ────────────────────────────────────────────────────
+    // ── Tipografi ve Arayüz Ölçeği ───────────────────────────────────
+    readonly property real uiScale: StyleTokens.uiScale
+    function scaled(px) { return StyleTokens.scaled(px) }
+    function fontPx(px) { return StyleTokens.fontPx(px) }
     readonly property string fontFamily: StyleTokens.fontFamily
     readonly property string fontDisplay: StyleTokens.fontDisplay
     readonly property string fontMono: StyleTokens.fontMono
@@ -107,6 +110,11 @@ Singleton {
     readonly property int fontSizeSmall: StyleTokens.fontSizeSmall
     readonly property int fontSizeNormal: StyleTokens.fontSizeNormal
     readonly property int fontSizeLarge: StyleTokens.fontSizeLarge
+    readonly property int fontSizeXL: StyleTokens.fontSizeXL
+    readonly property int fontSizeDisplay: StyleTokens.fontSizeDisplay
+    readonly property int iconSm: StyleTokens.iconSm
+    readonly property int iconMd: StyleTokens.iconMd
+    readonly property int iconLg: StyleTokens.iconLg
 
     // ── Ekran Alıntısı ve Maket Token'ları ──────────────────────────
     readonly property var mockupSwatches: [accent, "#ffffff", "#111111", "#e23b3b", "#f2c14e", "#5bbf73", "#4f8fe0", "#b06fe0"]

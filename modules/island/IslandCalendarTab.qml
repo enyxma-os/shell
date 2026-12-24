@@ -83,34 +83,34 @@ RowLayout {
                     text: root.monthNames[root.viewMonth] + " " + root.viewYear
                     color: Theme.textPrimary
                     font.family: root.solid ? Theme.fontMono : Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeNormal
                     font.bold: true
                 }
 
                 Item { Layout.fillWidth: true }
 
                 Rectangle {
-                    implicitWidth: todayTxt.implicitWidth + 12; implicitHeight: 22
+                    implicitWidth: todayTxt.implicitWidth + 14; implicitHeight: Theme.scaled(24)
                     radius: root.r
                     color: tdMa.containsMouse ? Theme.surfaceHover : Theme.bgDark
                     border.width: 0
-                    Text { id: todayTxt; anchors.centerIn: parent; text: I18n.t("Bugün", "Today"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                    Text { id: todayTxt; anchors.centerIn: parent; text: I18n.t("Bugün", "Today"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                     MouseArea { id: tdMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.goToday() }
                 }
 
                 Rectangle {
-                    implicitWidth: 22; implicitHeight: 22; radius: root.r
+                    implicitWidth: Theme.scaled(24); implicitHeight: Theme.scaled(24); radius: root.r
                     color: pmMa.containsMouse ? Theme.surfaceHover : Theme.bgDark
                     border.width: 0
-                    Text { anchors.centerIn: parent; text: "‹"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 13; font.bold: true }
+                    Text { anchors.centerIn: parent; text: "‹"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeNormal; font.bold: true }
                     MouseArea { id: pmMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.prevMonth() }
                 }
 
                 Rectangle {
-                    implicitWidth: 22; implicitHeight: 22; radius: root.r
+                    implicitWidth: Theme.scaled(24); implicitHeight: Theme.scaled(24); radius: root.r
                     color: nmMa.containsMouse ? Theme.surfaceHover : Theme.bgDark
                     border.width: 0
-                    Text { anchors.centerIn: parent; text: "›"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 13; font.bold: true }
+                    Text { anchors.centerIn: parent; text: "›"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeNormal; font.bold: true }
                     MouseArea { id: nmMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.nextMonth() }
                 }
             }
@@ -130,7 +130,7 @@ RowLayout {
                         text: modelData
                         color: Theme.textMuted
                         font.family: Theme.fontMono
-                        font.pixelSize: 9
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
                 }
@@ -172,7 +172,7 @@ RowLayout {
                                 : (dayCell.modelData.cur ? Theme.textPrimary : Theme.textMuted)
                             opacity: dayCell.modelData.cur ? 1.0 : 0.35
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: dayCell.isToday || dayCell.isSel
                         }
 
@@ -215,7 +215,7 @@ RowLayout {
                         text: "󰥔  " + I18n.upper(TimeState.dayName)
                         color: Theme.accent
                         font.family: Theme.fontMono
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
                     Item { Layout.fillWidth: true }
@@ -223,7 +223,7 @@ RowLayout {
                         text: I18n.t("Hafta ", "Week ") + TimeState.weekNumber + " · " + I18n.t("Gün ", "Day ") + TimeState.dayOfYear
                         color: Theme.textSecondary
                         font.family: Theme.fontMono
-                        font.pixelSize: 9
+                        font.pixelSize: Theme.fontSizeXS
                     }
                 }
 
@@ -235,14 +235,14 @@ RowLayout {
                         text: TimeState.hours + ":" + TimeState.minutes
                         color: Theme.textPrimary
                         font.family: Theme.fontDisplay
-                        font.pixelSize: 38
+                        font.pixelSize: Theme.fontPx(38)
                         font.bold: true
                     }
                     Text {
                         text: ":" + TimeState.seconds
                         color: Theme.accent
                         font.family: Theme.fontMono
-                        font.pixelSize: 18
+                        font.pixelSize: Theme.fontPx(18)
                         font.bold: true
                         Layout.alignment: Qt.AlignBottom
                         Layout.bottomMargin: 6
@@ -253,7 +253,7 @@ RowLayout {
                     text: TimeState.formattedDate + " " + TimeState.year + "  ·  " + WeatherState.conditionGlyph + " " + WeatherState.displayTemp + " " + WeatherState.conditionText
                     color: Theme.textSecondary
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSizeSmall
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                 }
@@ -289,13 +289,13 @@ RowLayout {
                             text: qaBtn.modelData.icon
                             color: qaMa.containsMouse ? Theme.accent : Theme.textSecondary
                             font.family: Theme.fontMono
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.iconSm
                         }
                         Text {
                             text: qaBtn.modelData.label
                             color: Theme.textPrimary
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSizeSmall
                             font.bold: true
                         }
                     }

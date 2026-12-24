@@ -25,7 +25,7 @@ RowLayout {
             readonly property bool active: root.currentIndex === index
 
             implicitWidth: tabLbl.implicitWidth + 24
-            implicitHeight: 30
+            implicitHeight: Theme.scaled(32)
             radius: root.r
             color: active ? Theme.accent : (tabMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
             border.color: active ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.5)
@@ -37,7 +37,7 @@ RowLayout {
                 text: StyleTokens.isSolid ? I18n.upper(tabBtn.modelData) : tabBtn.modelData
                 color: tabBtn.active ? Theme.accentOn : Theme.textSecondary
                 font.family: StyleTokens.isSolid ? Theme.fontMono : Theme.fontFamily
-                font.pixelSize: StyleTokens.isSolid ? 10 : 11
+                font.pixelSize: Theme.fontSizeSmall
                 font.bold: true
                 font.letterSpacing: StyleTokens.isSolid ? 0.6 : 0
             }

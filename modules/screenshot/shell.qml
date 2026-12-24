@@ -801,19 +801,28 @@ ShellRoot {
                     onResizeEnded: root.endResize()
                 }
 
+                // Üst komuta çubuğu: Üst bar ve Island çentiğinin temiz biçimde altında, sabit genişlikte
                 Rectangle {
                     id: selectHintBar
                     visible: root.phase === "selecting" && !root.capturing && root.anchorOverlay() === win
                     anchors.top: parent.top
-                    anchors.topMargin: 18
+                    anchors.topMargin: 56
                     anchors.horizontalCenter: parent.horizontalCenter
                     z: 30
-                    width: hintRow.implicitWidth + 24
-                    height: 38
-                    radius: Theme.radiusSmall
+                    width: Math.max(hintRow.implicitWidth + 36, Theme.scaled(620))
+                    height: hintCol.implicitHeight + 22
+                    radius: Theme.radiusPanel
                     color: Theme.bgPanel
                     border.color: root.lensMode !== "" ? Theme.borderFocus : Theme.borderSubtle
                     border.width: 1
+
+                    // Solid profil üst 2 px vurgu çizgisi (aktif temayla uyumlu)
+                    Rectangle {
+                        visible: Theme.isSolid
+                        anchors { top: parent.top; left: parent.left; right: parent.right }
+                        height: 2
+                        color: Theme.accent
+                    }
 
                     MouseArea {
                         anchors.fill: parent
@@ -822,93 +831,170 @@ ShellRoot {
                         onClicked: {}
                     }
 
-                    Row {
-                        id: hintRow
-                        anchors.centerIn: parent
-                        spacing: 8
+                    Column {
+                        id: hintCol
+                        anchors {
+                            verticalCenter: parent.verticalCenter
+                            left: parent.left
+                            right: parent.right
+                            leftMargin: 16
+                            rightMargin: 16
+                        }
+                        spacing: 9
 
-                        Repeater {
-                            model: [
-                                { id: "",          label: Theme.t("Alıntı", "Shot") },
-                                { id: "auto",      label: Theme.t("✦ Otomatik", "✦ Auto") },
-                                { id: "ocr",       label: Theme.t("Metin", "Text") },
-                                { id: "translate", label: Theme.t("󰗊 Çevir", "󰗊 Translate") },
-                                { id: "qr",        label: "QR" },
-                                { id: "color",     label: Theme.t("Renk", "Color") }
-                            ]
-                            delegate: Rectangle {
-                                id: mChip
-                                required property var modelData
-                                readonly property bool active: root.lensMode === modelData.id
+                        // Üst kimlik satırı: sabit uç hizalaması (sekme değişince kayma yapmaz)
+                        Item {
+                            width: parent.width
+                            height: Theme.scaled(26)
+
+                            Rectangle {
+                                id: modeBadge
+                                anchors.left: parent.left
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: mLbl.implicitWidth + 14
-                                height: 24
+                                width: modeBadgeRow.implicitWidth + 16
+                                height: Theme.scaled(26)
                                 radius: Theme.radiusSmall
-                                color: active ? Theme.accent : (mMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
+                                color: root.lensMode !== "" ? Theme.accent : Theme.surface2
+
+                                Row {
+                                    id: modeBadgeRow
+                                    anchors.centerIn: parent
+                                    spacing: 6
+
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: root.lensMode === "translate" ? "󰗊" : (root.lensMode !== "" ? "󰚀" : "󰄀")
+                                        color: root.lensMode !== "" ? Theme.accentOn : Theme.textPrimary
+                                        font.family: Theme.fontMono
+                                        font.pixelSize: Theme.iconSm
+                                    }
+
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: root.lensMode === "translate"
+                                            ? Theme.t("EKRAN ÇEVİRİ", "SCREEN TRANSLATE")
+                                            : (root.lensMode !== ""
+                                                ? Theme.t("ENYXMA LENS", "ENYXMA LENS")
+                                                : Theme.t("EKRAN ALINTISI", "SCREENSHOT"))
+                                        color: root.lensMode !== "" ? Theme.accentOn : Theme.textPrimary
+                                        font.family: Theme.fontDisplay
+                                        font.pixelSize: Theme.fontSizeXS
+                                        font.bold: true
+                                        font.letterSpacing: 0.7
+                                    }
+                                }
+                            }
+
+                            Text {
+                                anchors {
+                                    left: modeBadge.right
+                                    leftMargin: 12
+                                    right: closeHintBtn.left
+                                    rightMargin: 12
+                                    verticalCenter: parent.verticalCenter
+                                }
+                                elide: Text.ElideRight
+                                text: {
+                                    if (root.lensMode === "translate") return Theme.t("Çevirmek istediğin metin alanını sürükle  ·  Esc: İptal", "Drag text area to translate  ·  Esc: Cancel");
+                                    if (root.lensMode === "color") return Theme.t("Renk yakalamak için tıkla veya alan sürükle  ·  Esc: İptal", "Click or drag area to pick colors  ·  Esc: Cancel");
+                                    if (root.lensMode === "qr") return Theme.t("QR veya barkod üzerine alan sürükle  ·  Esc: İptal", "Drag over a QR or barcode  ·  Esc: Cancel");
+                                    if (root.lensMode === "ocr") return Theme.t("Metin okumak için alan sürükle  ·  Esc: İptal", "Drag area to extract text  ·  Esc: Cancel");
+                                    if (root.lensMode === "auto") return Theme.t("Metin, QR veya renk taramak için alan sürükle  ·  Esc: İptal", "Drag area to scan text, QR, or color  ·  Esc: Cancel");
+                                    return Theme.t("Alıntı için alan sürükle  ·  Tam ekran: Ctrl+A  ·  Esc: İptal", "Drag region  ·  Full: Ctrl+A  ·  Esc: Cancel");
+                                }
+                                color: Theme.textSecondary
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSizeSmall
+                            }
+
+                            Rectangle {
+                                id: closeHintBtn
+                                width: Theme.scaled(26)
+                                height: Theme.scaled(26)
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                radius: Theme.radiusSmall
+                                color: closeHintMa.containsMouse ? Theme.danger : Theme.surface2
+                                border.color: Theme.borderSubtle
                                 border.width: 1
-                                border.color: active ? Theme.accent : Theme.borderSubtle
 
                                 Text {
-                                    id: mLbl
                                     anchors.centerIn: parent
-                                    text: mChip.modelData.label
-                                    color: mChip.active ? Theme.accentOn : Theme.textPrimary
+                                    text: Theme.isSolid ? "×" : "✕"
+                                    color: Theme.textPrimary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontSizeSmall
                                     font.bold: true
                                 }
 
                                 MouseArea {
-                                    id: mMa
+                                    id: closeHintMa
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.lensMode = mChip.modelData.id
+                                    onClicked: root.escapeStep()
                                 }
                             }
                         }
 
-                        Rectangle {
-                            width: 1; height: 18
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: Theme.borderSubtle
-                        }
+                        // Alt mod değiştirme hapları (tek tema vurgusu, sabit konum)
+                        Row {
+                            id: hintRow
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            spacing: 6
 
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: root.lensMode === "color"
-                                ? Theme.t("Renk için tıkla veya sürükle  ·  Esc: İptal", "Click or drag to pick color  ·  Esc: Cancel")
-                                : (root.lensMode !== ""
-                                    ? Theme.t("Taramak için alan sürükle  ·  Esc: İptal", "Drag area to scan  ·  Esc: Cancel")
-                                    : Theme.t("Alan sürükle  ·  Tam ekran: Ctrl+A  ·  Esc: İptal", "Drag region  ·  Full: Ctrl+A  ·  Esc: Cancel"))
-                            color: Theme.textSecondary
-                            font.family: Theme.fontMono
-                            font.pixelSize: Theme.fontSizeSmall
-                        }
+                            Repeater {
+                                model: [
+                                    { id: "",          icon: "󰄀", label: Theme.t("Alıntı", "Shot") },
+                                    { id: "translate", icon: "󰗊", label: Theme.t("Çevir", "Translate") },
+                                    { id: "auto",      icon: "󰚀", label: Theme.t("Akıllı Lens", "Smart Lens") },
+                                    { id: "ocr",       icon: "󱎸", label: Theme.t("Metin", "Text") },
+                                    { id: "qr",        icon: "󰐳", label: "QR" },
+                                    { id: "color",     icon: "󰏘", label: Theme.t("Renk", "Color") }
+                                ]
+                                delegate: Rectangle {
+                                    id: mChip
+                                    required property var modelData
+                                    readonly property bool active: root.lensMode === modelData.id
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: mChipRow.implicitWidth + 20
+                                    height: Theme.scaled(28)
+                                    radius: Theme.radiusSmall
+                                    color: active ? Theme.accent : (mMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
+                                    border.width: 1
+                                    border.color: active ? Theme.accent : Theme.borderSubtle
 
-                        Rectangle {
-                            width: 22
-                            height: 22
-                            anchors.verticalCenter: parent.verticalCenter
-                            radius: Theme.radiusSmall
-                            color: closeHintMa.containsMouse ? Theme.danger : Theme.surface2
-                            border.color: Theme.borderSubtle
-                            border.width: 1
+                                    Row {
+                                        id: mChipRow
+                                        anchors.centerIn: parent
+                                        spacing: 6
 
-                            Text {
-                                anchors.centerIn: parent
-                                text: Theme.isSolid ? "×" : "✕"
-                                color: Theme.textPrimary
-                                font.family: Theme.fontMono
-                                font.pixelSize: Theme.fontSizeSmall
-                            }
+                                        Text {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            text: mChip.modelData.icon
+                                            color: mChip.active ? Theme.accentOn : Theme.textSecondary
+                                            font.family: Theme.fontMono
+                                            font.pixelSize: Theme.iconSm
+                                        }
 
-                            MouseArea {
-                                id: closeHintMa
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.escapeStep()
+                                        Text {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            text: mChip.modelData.label
+                                            color: mChip.active ? Theme.accentOn : Theme.textPrimary
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: Theme.fontSizeSmall
+                                            font.bold: true
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: mMa
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: root.lensMode = mChip.modelData.id
+                                    }
+                                }
                             }
                         }
                     }
@@ -1022,7 +1108,7 @@ ShellRoot {
                 }
             }
 
-            Component.onCompleted: root.overlays.push(win)
+            Component.onCompleted: root.overlays = root.overlays.concat([win])
 
             function grabExport(path, cb, targetSize) {
                 ov.grabExport(path, cb, targetSize);

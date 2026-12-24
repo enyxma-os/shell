@@ -42,7 +42,7 @@ Rectangle {
 
         Layout.fillHeight: root.solid
         Layout.alignment: Qt.AlignVCenter
-        implicitHeight: root.solid ? (Theme.barHeight - 1) : 24
+        implicitHeight: root.solid ? (Theme.barHeight - 1) : Theme.scaled(26)
         implicitWidth: (root.solid && cell.showLeftDivider ? 1 : 0) + cellRow.implicitWidth + (root.solid ? cell.padH : 16)
 
         Rectangle {
@@ -99,7 +99,7 @@ Rectangle {
         visible: SettingsState.showClock || SettingsState.enableIsland
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
-        implicitWidth: SettingsState.enableIsland ? 228 : classicClock.implicitWidth
+        implicitWidth: SettingsState.enableIsland ? Theme.scaled(256) : classicClock.implicitWidth
         implicitHeight: SettingsState.enableIsland ? Theme.barHeight : classicClock.implicitHeight
         readonly property bool hovered: !SettingsState.enableIsland && classicClock.hovered
         z: 3

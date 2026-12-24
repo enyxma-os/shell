@@ -81,9 +81,9 @@ Item {
     Rectangle {
         id: panel
         anchors.centerIn: parent
-        width: card.kind === "ocr" ? 660 : 480
+        width: card.kind === "ocr" ? Theme.scaled(720) : Theme.scaled(500)
         implicitWidth: width
-        implicitHeight: Math.min(640, contentCol.implicitHeight + 36)
+        implicitHeight: Math.min(Theme.scaled(680), contentCol.implicitHeight + 36)
         radius: Theme.radiusPanel
         color: Theme.bgPanel
         border.width: 1
@@ -123,10 +123,10 @@ Item {
                 spacing: 10
 
                 Text {
-                    text: "✦"
+                    text: (card.hasTranslation && card.textView === "translated") ? "󰗊" : "󰚀"
                     color: Theme.accent
                     font.family: Theme.fontMono
-                    font.pixelSize: 16
+                    font.pixelSize: Theme.iconMd
                 }
 
                 Text {
@@ -149,9 +149,9 @@ Item {
                     }
                     color: Theme.textPrimary
                     font.family: Theme.fontDisplay
-                    font.pixelSize: 14
+                    font.pixelSize: Theme.fontSizeLarge
                     font.bold: true
-                    font.letterSpacing: Theme.isSolid ? 1.4 : 0.3
+                    font.letterSpacing: Theme.isSolid ? 1.2 : 0.3
                 }
 
                 Rectangle {
@@ -171,7 +171,7 @@ Item {
                             : Theme.t("✓ PANODA", "✓ IN CLIPBOARD")
                         color: Theme.success
                         font.family: Theme.fontMono
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
                 }
@@ -287,7 +287,7 @@ Item {
                                 text: viewTab.modelData.label
                                 color: viewTab.active ? Theme.accentOn : Theme.textPrimary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                             }
 
@@ -308,7 +308,7 @@ Item {
                         text: card.translateLabel
                         color: Theme.accent
                         font.family: Theme.fontMono
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
                 }
@@ -348,7 +348,7 @@ Item {
                             selectionColor: Theme.accent
                             selectedTextColor: Theme.accentOn
                             font.family: Theme.fontMono
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fontSizeNormal
                             wrapMode: TextEdit.Wrap
                             selectByMouse: true
                         }
@@ -362,7 +362,7 @@ Item {
                             selectionColor: Theme.accent
                             selectedTextColor: Theme.accentOn
                             font.family: Theme.fontFamily
-                            font.pixelSize: 14
+                            font.pixelSize: Theme.fontPx(15)
                             wrapMode: TextEdit.Wrap
                             selectByMouse: true
                         }
@@ -436,20 +436,31 @@ Item {
 
                     Rectangle {
                         Layout.fillWidth: true
-                        implicitHeight: 32
+                        implicitHeight: Theme.scaled(36)
                         radius: Theme.radiusSmall
                         opacity: (card.translateBusy || card.argosInstalling) ? 0.55 : 1.0
                         color: onlMa.containsMouse ? Theme.accent : Theme.surface1
                         border.width: 1
                         border.color: Theme.accent
 
-                        Text {
+                        Row {
                             anchors.centerIn: parent
-                            text: Theme.t("󰗊 Hızlı Çevir", "󰗊 Quick Translate")
-                            color: onlMa.containsMouse ? Theme.accentOn : Theme.accent
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 11
-                            font.bold: true
+                            spacing: 6
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "󰗊"
+                                color: onlMa.containsMouse ? Theme.accentOn : Theme.accent
+                                font.family: Theme.fontMono
+                                font.pixelSize: Theme.iconSm
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: Theme.t("Hızlı Çevir", "Quick Translate")
+                                color: onlMa.containsMouse ? Theme.accentOn : Theme.accent
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSizeSmall
+                                font.bold: true
+                            }
                         }
 
                         MouseArea {
@@ -464,20 +475,31 @@ Item {
 
                     Rectangle {
                         Layout.fillWidth: true
-                        implicitHeight: 32
+                        implicitHeight: Theme.scaled(36)
                         radius: Theme.radiusSmall
                         opacity: (card.translateBusy || card.argosInstalling) ? 0.55 : 1.0
                         color: argMa.containsMouse ? Theme.surfaceHover : Theme.surface1
                         border.width: 1
                         border.color: Theme.borderSubtle
 
-                        Text {
+                        Row {
                             anchors.centerIn: parent
-                            text: Theme.t("󰖪 Çevrimdışı Argos", "󰖪 Offline Argos")
-                            color: Theme.textPrimary
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 11
-                            font.bold: true
+                            spacing: 6
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "󰖪"
+                                color: Theme.accent
+                                font.family: Theme.fontMono
+                                font.pixelSize: Theme.iconSm
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: Theme.t("Çevrimdışı Argos", "Offline Argos")
+                                color: Theme.textPrimary
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSizeSmall
+                                font.bold: true
+                            }
                         }
 
                         MouseArea {
@@ -492,20 +514,31 @@ Item {
 
                     Rectangle {
                         Layout.fillWidth: true
-                        implicitHeight: 32
+                        implicitHeight: Theme.scaled(36)
                         radius: Theme.radiusSmall
                         opacity: (card.translateBusy || card.argosInstalling) ? 0.55 : 1.0
                         color: olMa.containsMouse ? Theme.surfaceHover : Theme.surface1
                         border.width: 1
                         border.color: Theme.borderSubtle
 
-                        Text {
+                        Row {
                             anchors.centerIn: parent
-                            text: Theme.t("✦ AI İle Açıkla", "✦ Explain w/ AI")
-                            color: Theme.textPrimary
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 11
-                            font.bold: true
+                            spacing: 6
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "󰚩"
+                                color: Theme.accent
+                                font.family: Theme.fontMono
+                                font.pixelSize: Theme.iconSm
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: Theme.t("AI İle Açıkla", "Explain w/ AI")
+                                color: Theme.textPrimary
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSizeSmall
+                                font.bold: true
+                            }
                         }
 
                         MouseArea {
@@ -520,8 +553,8 @@ Item {
 
                     // Hedef dil değiştirici (TR ↔ EN)
                     Rectangle {
-                        implicitWidth: langFlipTxt.implicitWidth + 16
-                        implicitHeight: 32
+                        implicitWidth: langFlipTxt.implicitWidth + 18
+                        implicitHeight: Theme.scaled(36)
                         radius: Theme.radiusSmall
                         color: langFlipMa.containsMouse ? Theme.surfaceHover : Theme.bgDark
                         border.width: 1
@@ -533,7 +566,7 @@ Item {
                             text: card.targetLang === "en" ? "→ EN" : "→ TR"
                             color: Theme.accent
                             font.family: Theme.fontMono
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSizeSmall
                             font.bold: true
                         }
 

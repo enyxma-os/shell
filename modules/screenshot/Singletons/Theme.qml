@@ -8,6 +8,15 @@ Singleton {
 
     property string lang: "tr"
     property bool isSolid: false
+    property real uiScale: 1.0
+
+    function scaled(px) {
+        return Math.max(1, Math.round(px * root.uiScale));
+    }
+    function fontPx(px) {
+        var floor = root.uiScale < 1.0 ? 10 : 11;
+        return Math.max(floor, Math.round(px * root.uiScale));
+    }
 
     property color liveAccent: Qt.rgba(0.220, 0.741, 0.973, 1.0)
     property color liveAccentOn: Qt.rgba(0.027, 0.031, 0.043, 1.0)
@@ -29,6 +38,9 @@ Singleton {
             else if (obj.language === "tr") root.lang = "tr";
             var sp = String(obj.styleProfile || "").trim().toLowerCase();
             root.isSolid = (sp === "solid" || sp === "sharp");
+            if (typeof obj.uiScale === "number" && !isNaN(obj.uiScale)) {
+                root.uiScale = Math.max(0.85, Math.min(1.35, Math.round(obj.uiScale * 100) / 100));
+            }
         } catch (e) {}
     }
 
@@ -103,9 +115,14 @@ Singleton {
     readonly property string fontFamily: "Inter"
     readonly property string fontDisplay: root.isSolid ? "Orbitron" : "Inter"
     readonly property string fontMono: "JetBrainsMono Nerd Font"
-    readonly property int fontSizeSmall: 11
-    readonly property int fontSizeNormal: 13
-    readonly property int fontSizeLarge: 16
+    readonly property int fontSizeXS: root.fontPx(11)
+    readonly property int fontSizeSmall: root.fontPx(12)
+    readonly property int fontSizeNormal: root.fontPx(13)
+    readonly property int fontSizeLarge: root.fontPx(16)
+    readonly property int fontSizeXL: root.fontPx(20)
+    readonly property int iconSm: root.scaled(15)
+    readonly property int iconMd: root.scaled(18)
+    readonly property int iconLg: root.scaled(22)
 
     readonly property var mockupSwatches: [
         accent,

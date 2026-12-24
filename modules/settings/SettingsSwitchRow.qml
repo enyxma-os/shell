@@ -19,7 +19,7 @@ Rectangle {
     signal toggled()
 
     width: parent ? parent.width : 0
-    height: subtitle.length > 0 ? 50 : 42
+    height: subtitle.length > 0 ? Theme.scaled(54) : Theme.scaled(44)
     radius: StyleTokens.isSolid ? 0 : Theme.radiusSmall
     color: rowMa.containsMouse ? Theme.surfaceHover : "transparent"
 
@@ -44,7 +44,7 @@ Rectangle {
             text: root.icon
             color: root.checked ? Theme.accent : Theme.textMuted
             font.family: Theme.fontMono
-            font.pixelSize: 15
+            font.pixelSize: Theme.iconSm
         }
 
         Column {
@@ -56,7 +56,7 @@ Rectangle {
                 text: root.title
                 color: (root.accentBorder && root.checked) ? Theme.accent : Theme.textPrimary
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontSizeNormal
                 font.bold: true
                 elide: Text.ElideRight
             }
@@ -67,7 +67,7 @@ Rectangle {
                 text: root.subtitle
                 color: Theme.textSecondary
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSizeSmall
                 elide: Text.ElideRight
             }
         }

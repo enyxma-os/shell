@@ -427,8 +427,45 @@ def run_install_argos(src: str = "en", tgt: str = "tr"):
         return {"ok": False, "error": f"Argos dil paketi indirilemedi: {exc}"}
 
 
+def _guess_tr_or_en(text: str) -> str:
+    s = str(text or "")
+    if any(ch in s for ch in "çğıöşüÇĞİÖŞÜ"):
+        return "tr"
+    words = [w.strip(".,!?;:\"'()[]{}—-").lower() for w in s.split()]
+    tr_hits = sum(1 for w in words if w in {
+        "ve", "bir", "bu", "ile", "için", "icin", "olan", "olarak", "daha",
+        "gibi", "ama", "veya", "kadar", "sonra", "önce", "once", "nasıl", "nasil",
+        "ne", "var", "yok", "değil", "degil", "her", "tüm", "tum", "sen", "ben",
+    })
+    en_hits = sum(1 for w in words if w in {
+        "the", "and", "for", "you", "are", "with", "that", "this", "from",
+        "your", "what", "every", "have", "not", "already", "paying", "price",
+        "page", "once", "app", "apps", "is", "of", "to", "in", "on", "or",
+    })
+    if tr_hits > en_hits and tr_hits >= 1:
+        return "tr"
+    if en_hits > tr_hits and en_hits >= 1:
+        return "en"
+    return "unknown"
+
+
 def run_translate_argos(text: str, target: str):
     _ensure_argos_dirs()
+    detected = _guess_tr_or_en(text)
+    if detected == target:
+        if target == "en":
+            return {
+                "ok": False,
+                "kind": "translate",
+                "engine": "argos",
+                "error": "Metin zaten İngilizce görünüyor — Türkçeye çevirmek için sağdan → TR seç.",
+            }
+        return {
+            "ok": False,
+            "kind": "translate",
+            "engine": "argos",
+            "error": "Metin zaten Türkçe görünüyor — İngilizceye çevirmek için sağdan → EN seç.",
+        }
     src = "en" if target == "tr" else "tr"
     try:
         import argostranslate.package
