@@ -17,12 +17,18 @@ ShellRoot {
     property string phase: "selecting" // selecting | editing | beautify | lens
     property string lensMode: {
         var m = String(Quickshell.env("ENYXMA_SHOT_MODE") || "").trim().toLowerCase();
-        if (m === "auto" || m === "ocr" || m === "qr" || m === "color") return m;
+        if (m === "auto" || m === "ocr" || m === "translate" || m === "qr" || m === "color") return m;
         return "";
     }
     property bool lensBusy: false
     property string lensBusyLabel: ""
     property var lensResult: null
+    property bool translateBusy: false
+    property string translateBusyLabel: ""
+    property bool argosInstalling: false
+    property string lensTargetLang: Theme.lang === "en" ? "en" : "tr"
+    property string _pendingArgosText: ""
+    property string _pendingArgosTarget: "tr"
     property string activeTool: "rect"
     property color activeColor: Theme.accent
     property int activeWidth: 4
@@ -467,13 +473,111 @@ ShellRoot {
             var parsed = JSON.parse(raw);
             root.lensBusy = false;
             root.lensResult = parsed;
-            if (parsed && parsed.ok && parsed.text) {
-                try { Quickshell.clipboardText = String(parsed.text); } catch (ce) {}
+            var clipTxt = (parsed && parsed.ok && parsed.translateOk && parsed.translated)
+                ? String(parsed.translated)
+                : ((parsed && parsed.ok && parsed.text) ? String(parsed.text) : "");
+            if (clipTxt) {
+                try { Quickshell.clipboardText = clipTxt; } catch (ce) {}
             }
             return true;
         } catch (e) {
             return false;
         }
+    }
+
+    function applyTranslateResult(rawText) {
+        var raw = String(rawText || "").trim();
+        if (!raw.length) return false;
+        try {
+            var tr = JSON.parse(raw);
+            root.translateBusy = false;
+            var base = root.lensResult ? Object.assign({}, root.lensResult) : { ok: true, kind: "ocr", text: "" };
+            base.translateOk = !!(tr && tr.ok);
+            base.translated = (tr && tr.translated) ? String(tr.translated) : (base.translated || "");
+            base.translateEngine = (tr && tr.engine) ? String(tr.engine) : "";
+            base.translateLabel = (tr && tr.engineLabel) ? String(tr.engineLabel) : "";
+            base.translateError = (tr && !tr.ok && tr.error) ? String(tr.error) : "";
+            base.needsModel = !!(tr && tr.needsModel);
+            base.ollamaOffline = !!(tr && tr.ollamaOffline);
+            base.targetLang = (tr && tr.targetLang) ? String(tr.targetLang) : root.lensTargetLang;
+            base.detectedLang = (tr && tr.detectedLang) ? String(tr.detectedLang) : "";
+            if (base.translateOk && base.translated) {
+                base.initialView = "translated";
+                try { Quickshell.clipboardText = String(base.translated); } catch (ce) {}
+            }
+            root.lensResult = base;
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    Process {
+        id: lensTranslateProc
+        running: false
+        stdout: StdioCollector {
+            id: lensTranslateOut
+            onStreamFinished: {
+                if (root.applyTranslateResult(this.text)) return;
+                root.translateBusy = false;
+            }
+        }
+        onExited: () => {
+            if (root.applyTranslateResult(lensTranslateOut.text)) return;
+            root.translateBusy = false;
+        }
+    }
+
+    Process {
+        id: argosInstallProc
+        running: false
+        stdout: StdioCollector {
+            id: argosInstallOut
+            onStreamFinished: {
+                root.argosInstalling = false;
+                try {
+                    var res = JSON.parse(String(this.text || "{}").trim());
+                    if (res && res.ok) {
+                        if (root._pendingArgosText.length > 0) {
+                            root.runLensTranslate(root._pendingArgosText, "argos", root._pendingArgosTarget);
+                        }
+                        return;
+                    }
+                    var base = root.lensResult ? Object.assign({}, root.lensResult) : { ok: true, kind: "ocr", text: "" };
+                    base.translateError = String((res && res.error) || Theme.t("Argos dil paketi indirilemedi", "Could not download Argos language pack"));
+                    root.lensResult = base;
+                } catch (e) {}
+            }
+        }
+        onExited: () => { root.argosInstalling = false; }
+    }
+
+    function runLensTranslate(text, engine, targetLang) {
+        var clean = String(text || "").trim();
+        if (!clean || root.translateBusy || root.argosInstalling) return;
+        var eng = String(engine || "auto");
+        var tgt = String(targetLang || root.lensTargetLang || "tr");
+        root.lensTargetLang = tgt;
+        root.translateBusy = true;
+        root.translateBusyLabel = eng === "ollama"
+            ? Theme.t("Yerel Ollama analiz edip açıklıyor...", "Local Ollama is analyzing & explaining...")
+            : (eng === "argos"
+                ? Theme.t("Çevrimdışı Argos ile çevriliyor...", "Translating offline with Argos...")
+                : Theme.t("Hızlı çeviri yapılıyor...", "Translating..."));
+        lensTranslateProc.exec(["enyxma-lens", "translate", eng, tgt, "--text", clean]);
+    }
+
+    function installArgosModel(text, targetLang) {
+        if (root.argosInstalling) return;
+        root._pendingArgosText = String(text || "");
+        root._pendingArgosTarget = String(targetLang || "tr");
+        root.argosInstalling = true;
+        var base = root.lensResult ? Object.assign({}, root.lensResult) : null;
+        if (base) {
+            base.translateError = "";
+            root.lensResult = base;
+        }
+        argosInstallProc.exec(["enyxma-lens", "install-argos", "en", "tr"]);
     }
 
     Process {
@@ -511,14 +615,17 @@ ShellRoot {
         clearSelection();
         var m = String(mode || "auto");
         root.lensBusy = true;
+        root.translateBusy = false;
         root.lensResult = null;
-        root.lensBusyLabel = m === "ocr"
-            ? Theme.t("PP-OCRv6 ile metin okunuyor...", "Extracting text with PP-OCRv6...")
-            : (m === "qr"
-                ? Theme.t("QR / barkod taranıyor...", "Scanning QR / barcode...")
-                : (m === "color"
-                    ? Theme.t("Piksel rengi ve palet çıkarılıyor...", "Sampling pixel color & palette...")
-                    : Theme.t("Enyxma Lens akıllı tarama yapıyor...", "Running Enyxma Lens smart scan...")));
+        root.lensBusyLabel = m === "translate"
+            ? Theme.t("Metin okunuyor ve Türkçeye çevriliyor...", "Extracting text and translating...")
+            : (m === "ocr"
+                ? Theme.t("PP-OCRv6 ile metin okunuyor...", "Extracting text with PP-OCRv6...")
+                : (m === "qr"
+                    ? Theme.t("QR / barkod taranıyor...", "Scanning QR / barcode...")
+                    : (m === "color"
+                        ? Theme.t("Piksel rengi ve palet çıkarılıyor...", "Sampling pixel color & palette...")
+                        : Theme.t("Enyxma Lens akıllı tarama yapıyor...", "Running Enyxma Lens smart scan..."))));
         root.phase = "lens";
         var tmp = "/tmp/enyxma-lens-crop.png";
         grabTo(tmp, function (ok) {
@@ -527,7 +634,11 @@ ShellRoot {
                 root.lensResult = { ok: false, kind: "error", error: Theme.t("Bölge yakalanamadı", "Failed to capture region") };
                 return;
             }
-            lensProc.exec(["enyxma-lens", m, tmp]);
+            if (m === "translate") {
+                lensProc.exec(["enyxma-lens", "translate-img", "auto", root.lensTargetLang, tmp]);
+            } else {
+                lensProc.exec(["enyxma-lens", m, tmp]);
+            }
         });
     }
 
@@ -578,6 +689,7 @@ ShellRoot {
             if (e.key === Qt.Key_S) { doSave(); return true; }
             if (e.key === Qt.Key_B) { openBeautify(); return true; }
             if (e.key === Qt.Key_O) { runLens("ocr"); return true; }
+            if (e.key === Qt.Key_T) { runLens("translate"); return true; }
             if (e.key === Qt.Key_Q) { runLens("qr"); return true; }
             if (e.key === Qt.Key_L) { runLens("color"); return true; }
             if (e.key === Qt.Key_Z) { if (shift) redo(); else undo(); return true; }
@@ -717,11 +829,12 @@ ShellRoot {
 
                         Repeater {
                             model: [
-                                { id: "",      label: Theme.t("Alıntı", "Shot") },
-                                { id: "auto",  label: Theme.t("✦ Otomatik", "✦ Auto") },
-                                { id: "ocr",   label: Theme.t("Metin", "Text") },
-                                { id: "qr",    label: "QR" },
-                                { id: "color", label: Theme.t("Renk", "Color") }
+                                { id: "",          label: Theme.t("Alıntı", "Shot") },
+                                { id: "auto",      label: Theme.t("✦ Otomatik", "✦ Auto") },
+                                { id: "ocr",       label: Theme.t("Metin", "Text") },
+                                { id: "translate", label: Theme.t("󰗊 Çevir", "󰗊 Translate") },
+                                { id: "qr",        label: "QR" },
+                                { id: "color",     label: Theme.t("Renk", "Color") }
                             ]
                             delegate: Rectangle {
                                 id: mChip
@@ -875,9 +988,16 @@ ShellRoot {
                     visible: root.phase === "lens" && root.anchorOverlay() === win
                     busy: root.lensBusy
                     busyLabel: root.lensBusyLabel
+                    translateBusy: root.translateBusy
+                    translateBusyLabel: root.translateBusyLabel
+                    argosInstalling: root.argosInstalling
+                    targetLang: root.lensTargetLang
                     result: root.lensResult
                     onCopyTextRequested: (txt, _tag) => root.copyLensText(txt)
                     onOpenUrlRequested: (url) => root.openLensUrl(url)
+                    onTranslateRequested: (txt, eng, tgt) => root.runLensTranslate(txt, eng, tgt)
+                    onInstallArgosRequested: (txt, tgt) => root.installArgosModel(txt, tgt)
+                    onTargetLangToggled: (tgt) => { root.lensTargetLang = tgt; }
                     onRetryRequested: root.retryLensSelection()
                     onCloseRequested: root.exitApp()
                 }

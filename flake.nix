@@ -24,8 +24,8 @@
         qrencode
         matugen
         imagemagick
-        (python3.withPackages (ps: [ ps.rapidocr ]))
-        zbar
+        (python3.withPackages (ps: [ ps.rapidocr ps.argostranslate ]))
+        zbar translate-shell
         networkmanager networkmanagerapplet iw iproute2
         brightnessctl hyprsunset hypridle hyprlock swaylock ddcutil nvd
         util-linux pciutils udisks2 which
@@ -135,12 +135,13 @@
           '' + bootstrap + ''
             # Kilit: XDG_RUNTIME_DIR, --close alt süreçlerin kilidi miras almasını önler.
             lock="''${XDG_RUNTIME_DIR:-/tmp}/enyxma-shot.lock"
-            if [ "''${1:-}" = "--lens" ] || [ "''${1:-}" = "--ocr" ] || [ "''${1:-}" = "--qr" ] || [ "''${1:-}" = "--color" ]; then
+            if [ "''${1:-}" = "--lens" ] || [ "''${1:-}" = "--ocr" ] || [ "''${1:-}" = "--translate" ] || [ "''${1:-}" = "--qr" ] || [ "''${1:-}" = "--color" ]; then
               case "$1" in
-                --lens)  export ENYXMA_SHOT_MODE="auto" ;;
-                --ocr)   export ENYXMA_SHOT_MODE="ocr" ;;
-                --qr)    export ENYXMA_SHOT_MODE="qr" ;;
-                --color) export ENYXMA_SHOT_MODE="color" ;;
+                --lens)      export ENYXMA_SHOT_MODE="auto" ;;
+                --ocr)       export ENYXMA_SHOT_MODE="ocr" ;;
+                --translate) export ENYXMA_SHOT_MODE="translate" ;;
+                --qr)        export ENYXMA_SHOT_MODE="qr" ;;
+                --color)     export ENYXMA_SHOT_MODE="color" ;;
               esac
               shift
             fi
