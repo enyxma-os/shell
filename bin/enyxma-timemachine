@@ -1,0 +1,537 @@
+#!/usr/bin/env python3
+"""Enyxma Time Machine — Rootless NixOS generation timeline, human-readable nvd diff, and interactive maintenance runner."""
+
+import datetime
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+PROFILES_DIR = Path("/nix/var/nix/profiles")
+SYSTEM_LINK = PROFILES_DIR / "system"
+BOOTED_LINK = Path("/run/booted-system")
+GEN_RE = re.compile(r"^system-(\d+)-link$")
+NVD_ROW_RE = re.compile(r"^\[([^\]]+)\]\s+#\d+\s+(\S+)\s+(.*)$")
+CLOSURE_RE = re.compile(
+    r"Closure size:\s*(\d+)\s*->\s*(\d+)\s*"
+    r"\((\d+)\s+paths added,\s*(\d+)\s+paths removed,\s*delta\s*([+-]?\d+),\s*disk usage\s*([^)]+)\)"
+)
+KERNEL_DIR_RE = re.compile(r"-linux(?:-zen|-lts|-cachyos|-xanmod|-hardened)?-([0-9][0-9A-Za-z._-]*)")
+
+INTERNAL_PREFIXES = (
+    "unit-",
+    "security-wrapper-",
+    "etc-",
+    "dbus-",
+    "pam-",
+    "system-path",
+    "system-units",
+    "user-units",
+    "nixos-system-",
+    "set-environment",
+    "stage-",
+    "initrd-",
+    "X-Restart-Triggers",
+    "kernel-modules",
+)
+
+TR_MONTHS = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
+EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def emit(payload, exit_code=0):
+    print(json.dumps(payload, ensure_ascii=False))
+    sys.exit(exit_code)
+
+
+def fmt_bytes(num):
+    val = float(num)
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if abs(val) < 1024.0 or unit == "TB":
+            if unit in ("B", "KB"):
+                return f"{int(round(val))} {unit}"
+            return f"{val:.1f} {unit}"
+        val /= 1024.0
+    return f"{val:.1f} TB"
+
+
+def clean_version(raw: str) -> str:
+    txt = (raw or "").strip()
+    if not txt or txt == "<none>":
+        return ""
+    parts = [p.strip() for p in txt.split(",") if p.strip()]
+    cleaned = []
+    for p in parts:
+        base = re.sub(r"[-_](fish-completions|zsh-completions|bash-completions|completions|man|doc|dev|info|bin|lib|out)$", "", p)
+        if base and base not in cleaned:
+            cleaned.append(base)
+    return ", ".join(cleaned[:2]) if cleaned else txt
+
+
+def is_internal_pkg(name: str, version: str) -> bool:
+    low = (name or "").lower()
+    for pref in INTERNAL_PREFIXES:
+        if low.startswith(pref.lower()):
+            return True
+    if version == "<none>" and (low.endswith(".service") or low.endswith(".socket") or low.endswith(".timer") or low.endswith(".target")):
+        return True
+    return False
+
+
+def format_human_dates(dt: datetime.datetime, now: datetime.datetime):
+    hm = dt.strftime("%H:%M")
+    delta_days = (now.date() - dt.date()).days
+    if delta_days == 0:
+        return f"Bugün {hm}", f"Today {hm}"
+    if delta_days == 1:
+        return f"Dün {hm}", f"Yesterday {hm}"
+    tr_m = TR_MONTHS[dt.month - 1]
+    en_m = EN_MONTHS[dt.month - 1]
+    return f"{dt.day} {tr_m} {hm}", f"{en_m} {dt.day} {hm}"
+
+
+def read_kernel_version(gen_path: Path) -> str:
+    try:
+        mod_dir = gen_path / "kernel-modules" / "lib" / "modules"
+        if mod_dir.is_dir():
+            entries = sorted(os.listdir(mod_dir))
+            if entries:
+                return entries[0]
+    except OSError:
+        pass
+    try:
+        kpath = os.path.realpath(gen_path / "kernel")
+        m = KERNEL_DIR_RE.search(kpath)
+        if m:
+            return m.group(1)
+    except OSError:
+        pass
+    return "—"
+
+
+def read_nixos_version(gen_path: Path) -> str:
+    try:
+        vfile = gen_path / "nixos-version"
+        if vfile.is_file():
+            return vfile.read_text(encoding="utf-8", errors="ignore").strip().splitlines()[0]
+    except OSError:
+        pass
+    return "—"
+
+
+def gen_link_path(gen_num: int) -> Path:
+    return PROFILES_DIR / f"system-{gen_num}-link"
+
+
+def parse_gen_arg(raw: str) -> int:
+    if not re.fullmatch(r"\d+", raw or ""):
+        emit({"ok": False, "error": f"Invalid generation number: {raw}"}, 2)
+    num = int(raw)
+    if num <= 0 or not gen_link_path(num).exists():
+        emit({"ok": False, "error": f"Generation #{num} not found"}, 2)
+    return num
+
+
+def cmd_list(limit: int = 60):
+    if not PROFILES_DIR.is_dir():
+        emit({"ok": False, "error": "NixOS profile directory not found"}, 1)
+
+    active_real = os.path.realpath(SYSTEM_LINK) if SYSTEM_LINK.exists() else ""
+    booted_real = os.path.realpath(BOOTED_LINK) if BOOTED_LINK.exists() else ""
+    now = datetime.datetime.now()
+
+    found = []
+    try:
+        with os.scandir(PROFILES_DIR) as it:
+            for entry in it:
+                m = GEN_RE.match(entry.name)
+                if m:
+                    found.append((int(m.group(1)), Path(entry.path)))
+    except OSError as exc:
+        emit({"ok": False, "error": str(exc)}, 1)
+
+    found.sort(key=lambda pair: pair[0], reverse=True)
+    total = len(found)
+
+    active_gen = 0
+    booted_gen = 0
+    active_kernel = ""
+    booted_kernel = ""
+
+    selected_pairs = []
+    seen = set()
+    for idx, (num, path) in enumerate(found):
+        real = os.path.realpath(path)
+        is_cur = bool(active_real and real == active_real)
+        is_boot = bool(booted_real and real == booted_real)
+        if is_cur:
+            active_gen = num
+        if is_boot:
+            booted_gen = num
+        if idx < limit or is_cur or is_boot:
+            if num not in seen:
+                seen.add(num)
+                selected_pairs.append((num, path, is_cur, is_boot))
+
+    generations = []
+    for num, path, is_cur, is_boot in selected_pairs:
+        try:
+            st = os.lstat(path)
+            dt = datetime.datetime.fromtimestamp(st.st_mtime)
+            date_str = dt.strftime("%Y-%m-%d %H:%M")
+            date_tr, date_en = format_human_dates(dt, now)
+            ts = int(st.st_mtime)
+        except OSError:
+            date_str = "—"
+            date_tr = "—"
+            date_en = "—"
+            ts = 0
+        kver = read_kernel_version(path)
+        nver = read_nixos_version(path)
+        if is_cur:
+            active_kernel = kver
+        if is_boot:
+            booted_kernel = kver
+        generations.append(
+            {
+                "generation": num,
+                "date": date_str,
+                "dateTr": date_tr,
+                "dateEn": date_en,
+                "ts": ts,
+                "nixosVersion": nver,
+                "kernelVersion": kver,
+                "current": is_cur,
+                "booted": is_boot,
+            }
+        )
+
+    store = {"used": "", "size": "", "avail": "", "percent": 0}
+    try:
+        du = shutil.disk_usage("/nix/store")
+        used = du.total - du.free
+        pct = int(round((used / du.total) * 100)) if du.total > 0 else 0
+        store = {
+            "used": fmt_bytes(used),
+            "size": fmt_bytes(du.total),
+            "avail": fmt_bytes(du.free),
+            "percent": pct,
+        }
+    except OSError:
+        pass
+
+    reboot_rec = bool(
+        active_kernel and booted_kernel and active_kernel != "—" and booted_kernel != "—" and active_kernel != booted_kernel
+    )
+
+    emit(
+        {
+            "ok": True,
+            "total": total,
+            "shown": len(generations),
+            "activeGen": active_gen,
+            "bootedGen": booted_gen,
+            "activeKernel": active_kernel,
+            "bootedKernel": booted_kernel,
+            "rebootRecommended": reboot_rec,
+            "hasNvd": bool(shutil.which("nvd")),
+            "hasJustSnapshot": Path("/persist/nixos-config/Justfile").is_file(),
+            "helperPath": shutil.which("enyxma-timemachine") or os.path.abspath(sys.argv[0]),
+            "store": store,
+            "generations": generations,
+        }
+    )
+
+
+def parse_nvd_output(text: str):
+    added = []
+    removed = []
+    upgraded = []
+    downgraded = []
+    changed = []
+    summary = {
+        "fromPaths": 0,
+        "toPaths": 0,
+        "addedPaths": 0,
+        "removedPaths": 0,
+        "deltaPaths": "0",
+        "diskDelta": "0 MB",
+    }
+
+    section = ""
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith("Version changes:"):
+            section = "version"
+            continue
+        if line.startswith("Added packages:"):
+            section = "added"
+            continue
+        if line.startswith("Removed packages:"):
+            section = "removed"
+            continue
+        if line.startswith("Closure size:"):
+            m = CLOSURE_RE.search(line)
+            if m:
+                disk_clean = m.group(6).strip().replace("MiB", " MB").replace("GiB", " GB").replace("KiB", " KB")
+                summary = {
+                    "fromPaths": int(m.group(1)),
+                    "toPaths": int(m.group(2)),
+                    "addedPaths": int(m.group(3)),
+                    "removedPaths": int(m.group(4)),
+                    "deltaPaths": m.group(5),
+                    "diskDelta": disk_clean,
+                }
+            continue
+
+        m = NVD_ROW_RE.match(line)
+        if not m:
+            continue
+        tag, name, detail = m.group(1), m.group(2), m.group(3).strip()
+        direct = "+" in tag or "*" in tag
+        internal = is_internal_pkg(name, detail)
+
+        if section == "added":
+            added.append({
+                "name": name,
+                "version": clean_version(detail),
+                "direct": direct,
+                "internal": internal,
+                "kind": "added",
+            })
+        elif section == "removed":
+            removed.append({
+                "name": name,
+                "version": clean_version(detail),
+                "direct": direct,
+                "internal": internal,
+                "kind": "removed",
+            })
+        elif section == "version":
+            if " -> " in detail:
+                v_from, v_to = detail.split(" -> ", 1)
+            else:
+                v_from, v_to = detail, ""
+            item = {
+                "name": name,
+                "from": clean_version(v_from),
+                "to": clean_version(v_to),
+                "direct": direct,
+                "internal": internal,
+            }
+            if tag.startswith("U"):
+                item["kind"] = "upgraded"
+                upgraded.append(item)
+            elif tag.startswith("D"):
+                item["kind"] = "downgraded"
+                downgraded.append(item)
+            else:
+                item["kind"] = "changed"
+                changed.append(item)
+
+    return {
+        "added": added,
+        "removed": removed,
+        "upgraded": upgraded,
+        "downgraded": downgraded,
+        "changed": changed,
+        "summary": summary,
+    }
+
+
+def cmd_diff(raw_a: str, raw_b: str):
+    gen_a = parse_gen_arg(raw_a)
+    gen_b = parse_gen_arg(raw_b)
+    path_a = str(gen_link_path(gen_a))
+    path_b = str(gen_link_path(gen_b))
+
+    nvd_bin = shutil.which("nvd")
+    if not nvd_bin:
+        emit({"ok": False, "error": "nvd binary not found in PATH"}, 1)
+
+    proc = subprocess.run(
+        [nvd_bin, "--color=never", "diff", path_a, path_b],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    if proc.returncode != 0:
+        emit({"ok": False, "error": (proc.stderr or proc.stdout or "nvd diff failed").strip()}, 1)
+
+    parsed = parse_nvd_output(proc.stdout)
+    parsed["ok"] = True
+    parsed["from"] = gen_a
+    parsed["to"] = gen_b
+    parsed["totalChanges"] = (
+        len(parsed["added"])
+        + len(parsed["removed"])
+        + len(parsed["upgraded"])
+        + len(parsed["downgraded"])
+        + len(parsed["changed"])
+    )
+    emit(parsed)
+
+
+def _notify_shell_refresh():
+    ipc_bin = shutil.which("enyxma-shell-ipc")
+    if ipc_bin:
+        subprocess.run([ipc_bin, "maintenance", "refresh"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def _wait_enter(en: bool):
+    print()
+    msg = "Press Enter to close this window..." if en else "Bu pencereyi kapatmak için Enter tuşuna bas..."
+    try:
+        input(msg)
+    except (EOFError, KeyboardInterrupt):
+        pass
+
+
+def _print_banner(title: str, subtitle: str):
+    bar = "═" * 62
+    print(f"\033[1;36m{bar}\033[0m")
+    print(f"\033[1;37m  ENYXMA ZAMAN MAKİNESİ  ·  {title}\033[0m")
+    print(f"\033[0;37m  {subtitle}\033[0m")
+    print(f"\033[1;36m{bar}\033[0m\n")
+
+
+def _run_step(cmd, label: str) -> bool:
+    print(f"\033[1;34m▶\033[0m {label}")
+    res = subprocess.run(cmd)
+    if res.returncode != 0:
+        print(f"\n\033[1;31m✖ İşlem hata ile sonlandı — çıkış kodu: {res.returncode}\033[0m")
+        return False
+    print()
+    return True
+
+
+def cmd_run(action: str, extra: str = ""):
+    lang = (os.environ.get("LC_ALL") or os.environ.get("LANG") or "tr").lower()
+    en = lang.startswith("en")
+    sudo = shutil.which("sudo") or "/run/wrappers/bin/sudo"
+    nix_env = shutil.which("nix-env") or "/run/current-system/sw/bin/nix-env"
+    nix_gc = shutil.which("nix-collect-garbage") or "/run/current-system/sw/bin/nix-collect-garbage"
+    nix_store = shutil.which("nix-store") or "/run/current-system/sw/bin/nix-store"
+    before_free = shutil.disk_usage("/nix/store").free
+
+    ok = False
+    if action == "clean":
+        if not re.fullmatch(r"\d+", extra or ""):
+            print("Geçersiz korunacak nesil sayısı.")
+            _wait_enter(en)
+            sys.exit(2)
+        keep = max(1, min(50, int(extra)))
+        if keep == 1:
+            _print_banner(
+                "Eski Nesilleri Temizle + Çöp Topla",
+                "Yalnızca şu an aktif olan sistem korunacak; diğer tüm eski nesiller silinecek.",
+            )
+            del_arg = "old"
+        else:
+            _print_banner(
+                f"Son {keep} Nesli Koru + Çöp Topla",
+                f"En güncel {keep} sistem nesli korunacak; daha eskiler silinip diskten temizlenecek.",
+            )
+            del_arg = f"+{keep}"
+
+        ok = _run_step(
+            [sudo, nix_env, "-p", str(SYSTEM_LINK), "--delete-generations", del_arg],
+            "Eski sistem nesilleri siliniyor...",
+        )
+        if ok:
+            ok = _run_step([sudo, nix_gc], "Kullanılmayan paketler temizleniyor (nix-collect-garbage)...")
+        if ok and Path("/run/current-system/bin/switch-to-configuration").is_file():
+            ok = _run_step(
+                [sudo, "/run/current-system/bin/switch-to-configuration", "boot"],
+                "Açılış menüsü güncelleniyor...",
+            )
+
+    elif action == "gc":
+        _print_banner(
+            "Çöp Toplama — Garbage Collection",
+            "Hiçbir sistem nesli silinmeden yalnızca kullanılmayan artık paketler temizlenir.",
+        )
+        ok = _run_step([sudo, nix_gc], "Kullanılmayan Nix Store paketleri temizleniyor...")
+
+    elif action == "optimise":
+        _print_banner(
+            "Nix Store Optimizasyonu",
+            "Hiçbir nesil veya paket silinmeden aynı dosyalar birleştirilip disk alanı kazanılır.",
+        )
+        ok = _run_step([sudo, nix_store, "--optimise"], "/nix/store optimize ediliyor (bu işlem biraz sürebilir)...")
+
+    elif action in ("test", "switch"):
+        if not re.fullmatch(r"\d+", extra or ""):
+            print("Geçersiz nesil numarası.")
+            _wait_enter(en)
+            sys.exit(2)
+        gen = int(extra)
+        gen_path = gen_link_path(gen)
+        switch_bin = gen_path / "bin" / "switch-to-configuration"
+        if not switch_bin.is_file():
+            print(f"#{gen} nesli bulunamadı.")
+            _wait_enter(en)
+            sys.exit(2)
+
+        if action == "test":
+            _print_banner(
+                f"#{gen} Noktasını Geçici Dene",
+                "Sistem canlı olarak bu noktaya geçecek; bilgisayarı yeniden başlatınca eski haline döner.",
+            )
+            ok = _run_step([sudo, str(switch_bin), "test"], f"#{gen} geçici olarak etkinleştiriliyor...")
+        else:
+            _print_banner(
+                f"#{gen} Noktasına Kalıcı Geri Dön",
+                "Sistem profili ve açılış menüsü bu noktaya geçirilecek.",
+            )
+            ok = _run_step(
+                [sudo, nix_env, "-p", str(SYSTEM_LINK), "--set", str(gen_path)],
+                f"Sistem profili #{gen} olarak ayarlanıyor...",
+            )
+            if ok:
+                ok = _run_step([sudo, str(switch_bin), "switch"], f"#{gen} kalıcı olarak etkinleştiriliyor...")
+    else:
+        print(f"Bilinmeyen eylem: {action}")
+        _wait_enter(en)
+        sys.exit(2)
+
+    after_free = shutil.disk_usage("/nix/store").free
+    freed = after_free - before_free
+    if ok:
+        if freed > 1024 * 1024:
+            print(f"\033[1;32m✔ Tamamlandı! Diskte {fmt_bytes(freed)} yeni boş alan açıldı (Boş alan: {fmt_bytes(after_free)}).\033[0m")
+        else:
+            print(f"\033[1;32m✔ İşlem başarıyla tamamlandı (Boş alan: {fmt_bytes(after_free)}).\033[0m")
+        _notify_shell_refresh()
+
+    _wait_enter(en)
+    sys.exit(0 if ok else 1)
+
+
+def main():
+    args = sys.argv[1:]
+    if not args:
+        emit({"ok": False, "error": "Usage: enyxma-timemachine <list|diff|run> ..."}, 2)
+
+    sub = args[0]
+    if sub == "list":
+        limit = 60
+        if len(args) >= 3 and args[1] == "--limit" and re.fullmatch(r"\d+", args[2]):
+            limit = max(5, min(200, int(args[2])))
+        cmd_list(limit)
+    elif sub == "diff" and len(args) == 3:
+        cmd_diff(args[1], args[2])
+    elif sub == "run" and len(args) >= 2:
+        extra = args[2] if len(args) >= 3 else ""
+        cmd_run(args[1], extra)
+    else:
+        emit({"ok": False, "error": "Invalid arguments"}, 2)
+
+
+if __name__ == "__main__":
+    main()

@@ -536,7 +536,7 @@ RowLayout {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             IslandState.close()
-                            SettingsState.open("system")
+                            SettingsState.openTimeMachine()
                         }
                     }
                 }

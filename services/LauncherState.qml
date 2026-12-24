@@ -40,7 +40,10 @@ Singleton {
             { id: "media-gallery",     title: I18n.t("Ekran Görüntüsü ve Medya Galerisi", "Screenshot & Media Gallery"),             subtitle: I18n.t("Kaydedilen ekran alıntılarını ve videoları görüntüler", "Views saved screenshots and videos"),                                       icon: "󰋩", badge: I18n.t("GALERİ", "GALLERY") }
         ]
         if (SettingsState.isNixos) {
-            actions.push({ id: "system-update", title: I18n.t("Enyxma OS Sistem Güncellemesi", "Enyxma OS System Update"), subtitle: I18n.t("Uzak depodan son değişiklikleri çeker ve sistemi yeni nesle yükseltir", "Pulls latest changes from remote and upgrades the system"), icon: "󰚰", badge: "enyxma update" })
+            actions.push(
+                { id: "time-machine",  title: I18n.t("Enyxma Zaman Makinesi — NixOS Nesiller", "Enyxma Time Machine — NixOS Generations"), subtitle: I18n.t("NixOS nesil geçmişini, nvd paket farklarını ve güvenli geri almayı açar", "Opens NixOS generation timeline, nvd package diffs, and safe rollback"), icon: "󰁯", badge: "NIXOS" },
+                { id: "system-update", title: I18n.t("Enyxma OS Sistem Güncellemesi", "Enyxma OS System Update"), subtitle: I18n.t("Uzak depodan son değişiklikleri çeker ve sistemi yeni nesle yükseltir", "Pulls latest changes from remote and upgrades the system"), icon: "󰚰", badge: "enyxma update" }
+            )
         }
         actions.push(
             { id: "clipboard-wipe",    title: I18n.t("Pano Geçmişini Temizle", "Clear Clipboard History"),                           subtitle: I18n.t("Kaydedilen tüm cliphist pano kayıtlarını sıfırlar", "Resets all saved cliphist clipboard entries"),                                icon: "󰃢", badge: I18n.t("TEMİZLE", "CLEAR") },
@@ -215,6 +218,9 @@ Singleton {
             break
         case "enyxma-settings":
             SettingsState.open("")
+            break
+        case "time-machine":
+            SettingsState.openTimeMachine()
             break
         case "performance-panel":
             PerformanceState.open()

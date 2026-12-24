@@ -15,6 +15,7 @@ Singleton {
 
     property bool isOpen: false
     property string activeTab: "profile" // profile | appearance | bar | plugins | display | power | system
+    property int requestedSystemSubTab: -1
     readonly property var validTabs: ["profile", "appearance", "bar", "plugins", "display", "power", "system"]
 
     function normalizeTab(tab) {
@@ -333,6 +334,11 @@ Singleton {
         isOpen = true
         refreshMonitors()
         refreshNixosInfo()
+    }
+
+    function openTimeMachine() {
+        root.requestedSystemSubTab = 2
+        root.open("system")
     }
 
     function toggle() {
@@ -1373,6 +1379,7 @@ Singleton {
 
         function toggle(): void { root.toggle() }
         function open(): void { root.open("") }
+        function openTimeMachine(): void { root.openTimeMachine() }
         function close(): void { root.close() }
         function reset(): void { root.resetDefaults() }
         function setLanguage(code: string): void { root.setLanguage(code) }

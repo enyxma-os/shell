@@ -70,7 +70,8 @@ Singleton {
     readonly property color secondary: ColorPalette.secondary
     readonly property color danger: ColorPalette.danger
     readonly property color success: "#10B981"
-    readonly property var chartPalette: [root.accent, root.secondary, root.success, "#F59E0B", "#EC4899", root.danger]
+    readonly property color warning: "#F59E0B"
+    readonly property var chartPalette: [root.accent, root.secondary, root.success, root.warning, "#EC4899", root.danger]
 
     // ── Geometri, Ölçü ve Yapısal Krom ──────────────────────────────
     readonly property int radiusPanel: StyleTokens.radiusPanel

@@ -27,7 +27,7 @@
         (python3.withPackages (ps: [ ps.rapidocr ]))
         zbar
         networkmanager networkmanagerapplet iw iproute2
-        brightnessctl hyprsunset hypridle hyprlock swaylock ddcutil
+        brightnessctl hyprsunset hypridle hyprlock swaylock ddcutil nvd
         util-linux pciutils udisks2 which
         curl wget yt-dlp ffmpeg
         glib
@@ -210,6 +210,8 @@
               chmod +x $out/bin/enyxma-lock
               cp bin/enyxma-logout $out/bin/enyxma-logout
               chmod +x $out/bin/enyxma-logout
+              cp bin/enyxma-timemachine $out/bin/enyxma-timemachine
+              chmod +x $out/bin/enyxma-timemachine
               cp ${launchWrapper} $out/bin/enyxma-launch
               chmod +x $out/bin/enyxma-launch
 
@@ -230,6 +232,9 @@
                 --prefix PATH : "$out/bin:${binPath}" \
                 --suffix PATH : "/run/wrappers/bin:/run/current-system/sw/bin"
               wrapProgram $out/bin/enyxma-logout \
+                --prefix PATH : "$out/bin:${binPath}" \
+                --suffix PATH : "/run/wrappers/bin:/run/current-system/sw/bin"
+              wrapProgram $out/bin/enyxma-timemachine \
                 --prefix PATH : "$out/bin:${binPath}" \
                 --suffix PATH : "/run/wrappers/bin:/run/current-system/sw/bin"
             '';
@@ -366,6 +371,7 @@
           bash -n ${./bin/enyxma-lock}
           bash -n ${./bin/enyxma-logout}
           PYTHONPYCACHEPREFIX=$TMPDIR/pycache python3 -m py_compile ${./bin/enyxma-lens}
+          PYTHONPYCACHEPREFIX=$TMPDIR/pycache python3 -m py_compile ${./bin/enyxma-timemachine}
           bash -n ${./scripts/doctor.sh}
           grep -q 'foreground="##' ${./bin/enyxma-theme-apply}
           grep -q 'foreground="##' ${./templates/hyprlock.conf.in}

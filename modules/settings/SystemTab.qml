@@ -17,6 +17,25 @@ Flickable {
     property int subTab: 0
     readonly property int r: StyleTokens.isSolid ? 0 : Theme.radiusSmall
 
+    function _applyRequestedSubTab() {
+        var req = SettingsState.requestedSystemSubTab
+        if (req >= 0) {
+            SettingsState.requestedSystemSubTab = -1
+            if (req === 2 && !SettingsState.isNixos) return
+            root.subTab = req
+            if (req === 2 && SettingsState.isNixos) {
+                MaintenanceState.refreshGenerations()
+            }
+        }
+    }
+
+    Component.onCompleted: root._applyRequestedSubTab()
+
+    Connections {
+        target: SettingsState
+        function onRequestedSystemSubTabChanged() { root._applyRequestedSubTab() }
+    }
+
     onSubTabChanged: {
         if (root.subTab === 1) {
             if (!MaintenanceState.doctorLoaded) MaintenanceState.refreshDoctor()
@@ -35,7 +54,7 @@ Flickable {
                 ? [
                     I18n.t("Genel", "General"),
                     I18n.t("Sağlık ve Güncellik", "Health & Updates"),
-                    I18n.t("Nesiller ve Temizlik", "Generations & Cleanup")
+                    I18n.t("Zaman Makinesi", "Time Machine")
                 ]
                 : [
                     I18n.t("Genel", "General"),
@@ -656,305 +675,11 @@ Flickable {
         }
 
         // ══════════════════════════════════════════════════════════════
-        // ALT SEKME 2: NIXOS NESİLLERİ VE GÜVENLİ TEMİZLİK
+        // ALT SEKME 2: ENYXMA ZAMAN MAKİNESİ (NixOS Nesil, nvd Diff ve Rollback)
         // ══════════════════════════════════════════════════════════════
-        SettingsCard {
+        TimeMachineTab {
+            width: grid.colWidth
             visible: root.subTab === 2 && SettingsState.isNixos
-            title: I18n.t("Nix Store ve Nesil Temizliği", "Nix Store & Generation Cleanup")
-            subtitle: I18n.t("Aktif nesil korunur; eski nesiller Polkit parola onayıyla güvenle temizlenir", "Active generation is always preserved; pruning runs with Polkit authorization")
-
-            headerRight: Rectangle {
-                implicitWidth: genRefTxt.implicitWidth + 14
-                implicitHeight: 26
-                radius: root.r
-                color: genRefMa.containsMouse ? Theme.surfaceHover : Theme.bgDark
-                border.color: Theme.borderSubtle
-                border.width: 1
-
-                Text {
-                    id: genRefTxt
-                    anchors.centerIn: parent
-                    text: MaintenanceState.genLoading ? "…" : I18n.t("YENİLE", "REFRESH")
-                    color: Theme.textPrimary
-                    font.family: Theme.fontMono
-                    font.pixelSize: 9
-                    font.bold: true
-                }
-
-                MouseArea {
-                    id: genRefMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: MaintenanceState.refreshGenerations()
-                }
-            }
-
-            // Özet metrikler
-            RowLayout {
-                width: parent.width
-                spacing: 12
-
-                Column {
-                    Layout.fillWidth: true; spacing: 2
-                    Text { text: I18n.t("TOPLAM NESİL", "TOTAL GENERATIONS"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
-                    Text {
-                        text: MaintenanceState.genLoaded
-                            ? (MaintenanceState.generationCount + " " + I18n.t("nesil", "generations") + " · #" + SettingsState.nixosGeneration)
-                            : "…"
-                        color: Theme.textPrimary
-                        font.family: Theme.fontDisplay
-                        font.pixelSize: 16
-                        font.bold: true
-                    }
-                }
-
-                Column {
-                    Layout.fillWidth: true; spacing: 5
-                    readonly property int pctNum: Math.max(0, Math.min(100, parseInt(String(MaintenanceState.storePercent || "0").replace(/[^0-9]/g, ""), 10) || 0))
-                    Text { text: "/NIX/STORE"; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
-                    Text {
-                        text: MaintenanceState.storeSize !== ""
-                            ? (MaintenanceState.storeUsed + " / " + MaintenanceState.storeSize + " · " + MaintenanceState.storePercent + " · " + MaintenanceState.storeAvail + " " + I18n.t("boş", "free"))
-                            : "…"
-                        color: Theme.textPrimary
-                        font.family: Theme.fontMono
-                        font.pixelSize: 12
-                        font.bold: true
-                    }
-                    Rectangle {
-                        visible: MaintenanceState.storeSize !== ""
-                        width: parent.width
-                        height: 6
-                        radius: StyleTokens.isSolid ? 0 : 3
-                        color: Theme.bgDark
-                        border.width: 1
-                        border.color: Theme.borderSubtle
-                        clip: true
-
-                        Rectangle {
-                            anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
-                            width: Math.round(parent.width * (parent.parent.pctNum / 100.0))
-                            radius: parent.radius
-                            color: parent.parent.pctNum >= 85 ? Theme.danger : Theme.accent
-                        }
-                    }
-                }
-            }
-
-            Rectangle { width: parent.width; height: 1; color: Theme.borderSubtle; opacity: 0.18 }
-
-            // Güvenli temizlik ve geri alma düğmeleri
-            RowLayout {
-                width: parent.width
-                spacing: 8
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: 32
-                    radius: root.r
-                    opacity: MaintenanceState.cleaning ? 0.55 : 1.0
-                    color: keep5Ma.containsMouse && !MaintenanceState.cleaning ? Theme.accent : Theme.bgDark
-                    border.color: Theme.accent
-                    border.width: 1
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: MaintenanceState.cleaning
-                            ? I18n.t("TEMİZLENİYOR...", "CLEANING...")
-                            : I18n.t("SON 5 NESLİ TUT VE TEMİZLE", "KEEP LAST 5 & CLEAN")
-                        color: keep5Ma.containsMouse && !MaintenanceState.cleaning ? Theme.accentOn : Theme.accent
-                        font.family: Theme.fontMono
-                        font.pixelSize: 10
-                        font.bold: true
-                    }
-
-                    MouseArea {
-                        id: keep5Ma
-                        anchors.fill: parent
-                        enabled: !MaintenanceState.cleaning
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: MaintenanceState.cleanGenerations(5)
-                    }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: 32
-                    radius: root.r
-                    opacity: MaintenanceState.cleaning ? 0.55 : 1.0
-                    color: keep10Ma.containsMouse && !MaintenanceState.cleaning ? Theme.surfaceHover : Theme.bgDark
-                    border.color: Theme.borderSubtle
-                    border.width: 1
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: I18n.t("SON 10 NESLİ TUT", "KEEP LAST 10")
-                        color: Theme.textPrimary
-                        font.family: Theme.fontMono
-                        font.pixelSize: 10
-                        font.bold: true
-                    }
-
-                    MouseArea {
-                        id: keep10Ma
-                        anchors.fill: parent
-                        enabled: !MaintenanceState.cleaning
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: MaintenanceState.cleanGenerations(10)
-                    }
-                }
-
-                Rectangle {
-                    implicitWidth: rbTxt.implicitWidth + 18
-                    implicitHeight: 32
-                    radius: root.r
-                    color: rbMa.containsMouse ? Theme.surfaceHover : Theme.bgDark
-                    border.color: rbMa.containsMouse ? Theme.danger : Theme.borderSubtle
-                    border.width: 1
-
-                    Text {
-                        id: rbTxt
-                        anchors.centerIn: parent
-                        text: I18n.t("GERİ AL", "ROLLBACK")
-                        color: rbMa.containsMouse ? Theme.danger : Theme.textSecondary
-                        font.family: Theme.fontMono
-                        font.pixelSize: 10
-                        font.bold: true
-                    }
-
-                    MouseArea {
-                        id: rbMa
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: MaintenanceState.launchRollbackInTerminal()
-                    }
-                }
-            }
-
-            // Canlı temizlik geri bildirimi
-            Text {
-                visible: MaintenanceState.cleanStatus !== ""
-                width: parent.width
-                text: MaintenanceState.cleanStatus
-                color: MaintenanceState.cleanError ? Theme.danger : Theme.success
-                font.family: Theme.fontMono
-                font.pixelSize: 10
-                wrapMode: Text.WordWrap
-            }
-        }
-
-        // Yüklü NixOS Nesilleri Listesi
-        SettingsCard {
-            visible: root.subTab === 2 && SettingsState.isNixos
-            title: I18n.t("Yüklü NixOS Nesilleri", "Installed NixOS Generations")
-            subtitle: I18n.t("Açılış menüsünden seçilebilir sistem anlık görüntüleri", "Bootable system generations from nixos-rebuild")
-
-            Text {
-                visible: !MaintenanceState.genLoaded || MaintenanceState.generations.length === 0
-                text: MaintenanceState.genLoading
-                    ? I18n.t("Nesiller okunuyor...", "Loading generations...")
-                    : I18n.t("Nesil bilgisi okunamadı", "No generations found")
-                color: Theme.textMuted
-                font.family: Theme.fontMono
-                font.pixelSize: 11
-            }
-
-            Column {
-                visible: MaintenanceState.generations.length > 0
-                width: parent.width
-                spacing: 0
-
-                Repeater {
-                    model: MaintenanceState.generations.slice(0, 20)
-                    delegate: Item {
-                        id: genRow
-                        required property var modelData
-                        required property int index
-                        readonly property bool isCur: modelData.current === true
-                        width: parent.width
-                        height: 36
-
-                        Rectangle {
-                            anchors.fill: parent
-                            visible: genRow.isCur
-                            radius: root.r
-                            color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.10)
-                        }
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 6
-                            anchors.rightMargin: 6
-                            spacing: 10
-
-                            Text {
-                                Layout.preferredWidth: 54
-                                text: "#" + genRow.modelData.generation
-                                color: genRow.isCur ? Theme.accent : Theme.textPrimary
-                                font.family: Theme.fontMono
-                                font.pixelSize: 11
-                                font.bold: true
-                            }
-
-                            Rectangle {
-                                visible: genRow.isCur
-                                implicitWidth: curLbl.implicitWidth + 10
-                                implicitHeight: 18
-                                radius: StyleTokens.isSolid ? 0 : 4
-                                color: Theme.accent
-                                Text {
-                                    id: curLbl
-                                    anchors.centerIn: parent
-                                    text: I18n.t("AKTİF", "ACTIVE")
-                                    color: Theme.accentOn
-                                    font.family: Theme.fontMono
-                                    font.pixelSize: 9
-                                    font.bold: true
-                                }
-                            }
-
-                            Text {
-                                Layout.preferredWidth: 148
-                                text: genRow.modelData.date
-                                color: Theme.textSecondary
-                                font.family: Theme.fontMono
-                                font.pixelSize: 10
-                                elide: Text.ElideRight
-                            }
-
-                            Text {
-                                Layout.fillWidth: true
-                                horizontalAlignment: Text.AlignRight
-                                text: genRow.modelData.kernelVersion
-                                color: Theme.textPrimary
-                                font.family: Theme.fontMono
-                                font.pixelSize: 10
-                                elide: Text.ElideRight
-                            }
-
-                            Text {
-                                Layout.preferredWidth: 110
-                                horizontalAlignment: Text.AlignRight
-                                text: genRow.modelData.nixosVersion
-                                color: Theme.textMuted
-                                font.family: Theme.fontMono
-                                font.pixelSize: 9
-                                elide: Text.ElideRight
-                            }
-                        }
-
-                        Rectangle {
-                            visible: genRow.index < Math.min(MaintenanceState.generations.length, 20) - 1
-                            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                            height: 1; color: Theme.borderSubtle; opacity: 0.16
-                        }
-                    }
-                }
-            }
         }
     }
 }
