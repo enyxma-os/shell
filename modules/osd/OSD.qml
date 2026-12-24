@@ -75,7 +75,11 @@ PanelWindow {
 
     Connections {
         target: BrightnessState
-        function onLevelChanged() { root.osdMode = "brightness"; root.show() }
+        function onLevelChanged() {
+            if (BrightnessState.syncing) return
+            root.osdMode = "brightness"
+            root.show()
+        }
     }
 
     Rectangle {

@@ -579,7 +579,7 @@ EnyxmaOverlayWindow {
                         EnyxmaSlider {
                             Layout.fillWidth: true
                             value: BrightnessState.level
-                            onMoved: (v) => BrightnessState.setBrightness(Math.max(0.05, v))
+                            onMoved: (v) => BrightnessState.setBrightness(v)
                         }
                     }
 
