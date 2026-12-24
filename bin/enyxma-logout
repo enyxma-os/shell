@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Enyxma OS — Clean UWSM / Hyprland session logout helper
+set -euo pipefail
+
+if command -v uwsm >/dev/null 2>&1 && uwsm check is-active >/dev/null 2>&1; then
+  exec uwsm stop
+fi
+
+if command -v hyprctl >/dev/null 2>&1; then
+  exec hyprctl dispatch 'hl.dsp.exit()'
+fi
+
+if [ -n "${XDG_SESSION_ID:-}" ] && command -v loginctl >/dev/null 2>&1; then
+  exec loginctl terminate-session "$XDG_SESSION_ID"
+fi

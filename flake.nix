@@ -208,6 +208,8 @@
               chmod +x $out/bin/enyxma-shell-ipc
               cp bin/enyxma-lock $out/bin/enyxma-lock
               chmod +x $out/bin/enyxma-lock
+              cp bin/enyxma-logout $out/bin/enyxma-logout
+              chmod +x $out/bin/enyxma-logout
               cp ${launchWrapper} $out/bin/enyxma-launch
               chmod +x $out/bin/enyxma-launch
 
@@ -225,6 +227,9 @@
               wrapProgram $out/bin/enyxma-cliphist --prefix PATH : ${binPath}
               wrapProgram $out/bin/enyxma-shell-ipc --prefix PATH : "${qsPkg}/bin:${binPath}"
               wrapProgram $out/bin/enyxma-lock \
+                --prefix PATH : "$out/bin:${binPath}" \
+                --suffix PATH : "/run/wrappers/bin:/run/current-system/sw/bin"
+              wrapProgram $out/bin/enyxma-logout \
                 --prefix PATH : "$out/bin:${binPath}" \
                 --suffix PATH : "/run/wrappers/bin:/run/current-system/sw/bin"
             '';
@@ -285,7 +290,7 @@
             systemd.user.services.enyxma-shell = {
               description = "Enyxma OS Desktop Shell";
               after = [ "graphical-session.target" "wayland-wm.service" ];
-              wants = [ "graphical-session.target" ];
+              requisite = [ "graphical-session.target" ];
               partOf = [ "graphical-session.target" ];
               path = [ "/run/wrappers" "/run/current-system/sw" ];
               environment = lib.mkIf (cfg.settings != {}) {
@@ -333,7 +338,7 @@
                 Description = "Enyxma OS Desktop Shell";
                 # Wayland socket'i hazır olmadan başlama yarışını kapatır.
                 After = [ "graphical-session.target" "wayland-wm.service" ];
-                Wants = [ "graphical-session.target" ];
+                Requisite = [ "graphical-session.target" ];
                 PartOf = [ "graphical-session.target" ];
                 StartLimitIntervalSec = 30;
                 StartLimitBurst = 5;
@@ -359,6 +364,7 @@
         } ''
           bash -n ${./bin/enyxma-theme-apply}
           bash -n ${./bin/enyxma-lock}
+          bash -n ${./bin/enyxma-logout}
           PYTHONPYCACHEPREFIX=$TMPDIR/pycache python3 -m py_compile ${./bin/enyxma-lens}
           bash -n ${./scripts/doctor.sh}
           grep -q 'foreground="##' ${./bin/enyxma-theme-apply}
