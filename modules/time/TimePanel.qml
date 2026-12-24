@@ -108,7 +108,7 @@ EnyxmaOverlayWindow {
                                         border.color: prevMa.containsMouse ? Theme.accent : Theme.borderSubtle
                                         border.width: Theme.borderWidth
 
-                                        Text { anchors.centerIn: parent; text: "‹"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 14; font.bold: true }
+                                        Text { anchors.centerIn: parent; text: "‹"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontPx(14); font.bold: true }
                                         MouseArea { id: prevMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: calendarBox.prevMonth() }
                                     }
 
@@ -119,7 +119,7 @@ EnyxmaOverlayWindow {
                                         }
                                         color: Theme.textPrimary
                                         font.family: Theme.fontDisplay
-                                        font.pixelSize: 12
+                                        font.pixelSize: Theme.fontSizeSmall
                                         font.bold: true
                                         font.letterSpacing: StyleTokens.isSolid ? 1 : 0.2
                                         Layout.fillWidth: true
@@ -133,7 +133,7 @@ EnyxmaOverlayWindow {
                                         border.color: nextMa.containsMouse ? Theme.accent : Theme.borderSubtle
                                         border.width: Theme.borderWidth
 
-                                        Text { anchors.centerIn: parent; text: "›"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 14; font.bold: true }
+                                        Text { anchors.centerIn: parent; text: "›"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontPx(14); font.bold: true }
                                         MouseArea { id: nextMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: calendarBox.nextMonth() }
                                     }
 
@@ -151,7 +151,7 @@ EnyxmaOverlayWindow {
                                             text: Theme.uppercaseLabels ? I18n.upper(I18n.t("Bugün", "Today")) : I18n.t("Bugün", "Today")
                                             color: todayMa.containsMouse ? Theme.accentOn : Theme.accent
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 9
+                                            font.pixelSize: Theme.fontSizeXS
                                             font.bold: true
                                         }
                                         MouseArea { id: todayMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: calendarBox.resetToToday() }
@@ -167,14 +167,14 @@ EnyxmaOverlayWindow {
 
                                         Item {
                                             width: (332 - 20) / 7
-                                            height: 18
+                                            height: Theme.scaled(20)
 
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: modelData
                                                 color: (index >= 5) ? Theme.accent : Theme.textMuted
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 9
+                                                font.pixelSize: Theme.fontSizeXS
                                                 font.bold: true
                                             }
                                         }
@@ -236,7 +236,7 @@ EnyxmaOverlayWindow {
                                                 color: dayCell.isToday ? Theme.accentOn : (dayCell.isOtherMonth ? Theme.textMuted : Theme.textPrimary)
                                                 opacity: dayCell.isOtherMonth ? 0.35 : 1.0
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 11
+                                                font.pixelSize: Theme.fontSizeXS
                                                 font.bold: dayCell.isToday || dayCell.isSelected
                                             }
 
@@ -280,7 +280,7 @@ EnyxmaOverlayWindow {
                                                     : ("󰃭  " + calendarBox.selectedDay + " " + calendarBox.monthNames[calendarBox.viewMonth] + " " + calendarBox.viewYear)
                                                 color: Theme.textPrimary
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 10
+                                                font.pixelSize: Theme.fontSizeXS
                                                 font.bold: true
                                                 Layout.fillWidth: true
                                             }
@@ -289,7 +289,7 @@ EnyxmaOverlayWindow {
                                                 text: timeRoot.utcLabel
                                                 color: Theme.accent
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 9
+                                                font.pixelSize: Theme.fontSizeXS
                                                 font.bold: true
                                             }
                                         }
@@ -301,7 +301,7 @@ EnyxmaOverlayWindow {
                                                 text: I18n.t("Hafta ", "Week ") + TimeState.weekNumber
                                                 color: Theme.textSecondary
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 9
+                                                font.pixelSize: Theme.fontSizeXS
                                             }
 
                                             Item { Layout.fillWidth: true }
@@ -310,7 +310,7 @@ EnyxmaOverlayWindow {
                                                 text: I18n.isEn ? ("Day " + TimeState.dayOfYear + " of year") : ("Yılın " + TimeState.dayOfYear + ". günü")
                                                 color: Theme.textSecondary
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 9
+                                                font.pixelSize: Theme.fontSizeXS
                                             }
                                         }
                                     }
@@ -353,7 +353,7 @@ EnyxmaOverlayWindow {
                                             text: TimeState.hours + ":" + TimeState.minutes
                                             color: Theme.textPrimary
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 36
+                                            font.pixelSize: Theme.fontPx(36)
                                             font.bold: true
                                         }
 
@@ -362,7 +362,7 @@ EnyxmaOverlayWindow {
                                             text: ":" + TimeState.seconds
                                             color: Theme.accent
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 18
+                                            font.pixelSize: Theme.fontPx(18)
                                             font.bold: true
                                         }
 
@@ -371,7 +371,7 @@ EnyxmaOverlayWindow {
                                             text: " " + TimeState.ampm
                                             color: Theme.textSecondary
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 12
+                                            font.pixelSize: Theme.fontSizeSmall
                                             font.bold: true
                                             visible: !TimeState.use24h
                                         }
@@ -386,7 +386,7 @@ EnyxmaOverlayWindow {
                                             text: Theme.uppercaseLabels ? I18n.upper(TimeState.dayName) : TimeState.dayName
                                             color: Theme.accent
                                             font.family: Theme.fontDisplay
-                                            font.pixelSize: 12
+                                            font.pixelSize: Theme.fontSizeSmall
                                             font.bold: true
                                             font.letterSpacing: StyleTokens.isSolid ? 1 : 0.2
                                         }
@@ -395,7 +395,7 @@ EnyxmaOverlayWindow {
                                             text: TimeState.formattedDate
                                             color: Theme.textSecondary
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fontSizeXS
                                         }
 
                                         Text {
@@ -404,7 +404,7 @@ EnyxmaOverlayWindow {
                                                 : I18n.t("Sistem Aktif", "System Active")
                                             color: Theme.textMuted
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 9
+                                            font.pixelSize: Theme.fontSizeXS
                                             elide: Text.ElideRight
                                             Layout.fillWidth: true
                                         }
@@ -431,7 +431,7 @@ EnyxmaOverlayWindow {
 
                                         Text {
                                             text: WeatherState.conditionGlyph
-                                            font.pixelSize: 30
+                                            font.pixelSize: Theme.fontPx(30)
                                             Layout.alignment: Qt.AlignVCenter
                                         }
 
@@ -443,7 +443,7 @@ EnyxmaOverlayWindow {
                                                 text: WeatherState.displayTemp
                                                 color: Theme.textPrimary
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 22
+                                                font.pixelSize: Theme.fontPx(22)
                                                 font.bold: true
                                             }
 
@@ -451,7 +451,7 @@ EnyxmaOverlayWindow {
                                                 text: WeatherState.conditionText
                                                 color: Theme.textSecondary
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 10
+                                                font.pixelSize: Theme.fontSizeXS
                                                 elide: Text.ElideRight
                                                 Layout.fillWidth: true
                                             }
@@ -460,7 +460,7 @@ EnyxmaOverlayWindow {
                                                 text: "󰍎 " + (Theme.uppercaseLabels ? I18n.upper(WeatherState.city) : WeatherState.city)
                                                 color: Theme.accent
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 9
+                                                font.pixelSize: Theme.fontSizeXS
                                                 font.bold: true
                                             }
                                         }
@@ -476,41 +476,41 @@ EnyxmaOverlayWindow {
 
                                         RowLayout {
                                             spacing: 6
-                                            Text { text: "󰖝"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 13 }
+                                            Text { text: "󰖝"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeNormal }
                                             ColumnLayout {
                                                 spacing: 0
-                                                Text { text: WeatherState.windSpeed + I18n.t(" km/s ", " km/h ") + WeatherState.windDir; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true }
-                                                Text { text: I18n.t("Rüzgar", "Wind"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 8 }
+                                                Text { text: WeatherState.windSpeed + I18n.t(" km/s ", " km/h ") + WeatherState.windDir; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
+                                                Text { text: I18n.t("Rüzgar", "Wind"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS }
                                             }
                                         }
 
                                         RowLayout {
                                             spacing: 6
-                                            Text { text: "󰖌"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 13 }
+                                            Text { text: "󰖌"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeNormal }
                                             ColumnLayout {
                                                 spacing: 0
-                                                Text { text: WeatherState.humidity + "%"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true }
-                                                Text { text: I18n.t("Nem", "Humidity"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 8 }
+                                                Text { text: WeatherState.humidity + "%"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
+                                                Text { text: I18n.t("Nem", "Humidity"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS }
                                             }
                                         }
 
                                         RowLayout {
                                             spacing: 6
-                                            Text { text: "󰖗"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 13 }
+                                            Text { text: "󰖗"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeNormal }
                                             ColumnLayout {
                                                 spacing: 0
-                                                Text { text: WeatherState.rainProb + "%"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true }
-                                                Text { text: I18n.t("Yağış", "Precip"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 8 }
+                                                Text { text: WeatherState.rainProb + "%"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
+                                                Text { text: I18n.t("Yağış", "Precip"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS }
                                             }
                                         }
 
                                         RowLayout {
                                             spacing: 6
-                                            Text { text: "󰔏"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 13 }
+                                            Text { text: "󰔏"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeNormal }
                                             ColumnLayout {
                                                 spacing: 0
-                                                Text { text: WeatherState.displayFeels; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true }
-                                                Text { text: I18n.t("Hissedilen", "Feels Like"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 8 }
+                                                Text { text: WeatherState.displayFeels; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
+                                                Text { text: I18n.t("Hissedilen", "Feels Like"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS }
                                             }
                                         }
                                     }
@@ -539,7 +539,7 @@ EnyxmaOverlayWindow {
                                                 : I18n.t("Saatlik Tahmin", "Hourly Forecast")
                                             color: Theme.textMuted
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 9
+                                            font.pixelSize: Theme.fontSizeXS
                                             font.bold: true
                                             Layout.fillWidth: true
                                         }
@@ -548,7 +548,7 @@ EnyxmaOverlayWindow {
                                             text: WeatherState.lastUpdated.length > 0 ? WeatherState.lastUpdated : ""
                                             color: Theme.textMuted
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 9
+                                            font.pixelSize: Theme.fontSizeXS
                                         }
                                     }
 
@@ -573,9 +573,9 @@ EnyxmaOverlayWindow {
                                                     anchors.centerIn: parent
                                                     spacing: 2
 
-                                                    Text { text: hrCard.modelData.time; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 9; Layout.alignment: Qt.AlignHCenter }
-                                                    Text { text: hrCard.modelData.glyph; font.pixelSize: 13; Layout.alignment: Qt.AlignHCenter }
-                                                    Text { text: WeatherState.formatTemp(hrCard.modelData.temp); color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true; Layout.alignment: Qt.AlignHCenter }
+                                                    Text { text: hrCard.modelData.time; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; Layout.alignment: Qt.AlignHCenter }
+                                                    Text { text: hrCard.modelData.glyph; font.pixelSize: Theme.fontSizeNormal; Layout.alignment: Qt.AlignHCenter }
+                                                    Text { text: WeatherState.formatTemp(hrCard.modelData.temp); color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true; Layout.alignment: Qt.AlignHCenter }
                                                 }
 
                                                 MouseArea { id: hourlyMa; anchors.fill: parent; hoverEnabled: true }

@@ -120,7 +120,7 @@ PanelWindow {
                             : I18n.t("✦ Masaüstü", "✦ Desktop")
                         color: Theme.accent
                         font.family: StyleTokens.isSolid ? Theme.fontMono : Theme.fontDisplay
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                         font.letterSpacing: StyleTokens.isSolid ? 1.4 : 0.4
                     }
@@ -163,14 +163,14 @@ PanelWindow {
                                     text: modelData.icon
                                     color: Theme.accent
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 14
+                                    font.pixelSize: Theme.fontPx(14)
                                 }
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: modelData.label
                                     color: Theme.textPrimary
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: true
                                 }
                             }
@@ -222,7 +222,7 @@ PanelWindow {
                                 text: modelData.icon
                                 color: rowMa.containsMouse ? Theme.accent : Theme.textSecondary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 13
+                                font.pixelSize: Theme.fontSizeNormal
                             }
 
                             Text {
@@ -239,7 +239,7 @@ PanelWindow {
                                 text: modelData.hint
                                 color: Theme.textMuted
                                 font.family: Theme.fontMono
-                                font.pixelSize: 9
+                                font.pixelSize: Theme.fontSizeXS
                             }
                         }
 
@@ -299,13 +299,13 @@ PanelWindow {
                                     text: modelData.icon
                                     color: (pwrMa.containsMouse && modelData.id === "session") ? Theme.accentOn : Theme.textSecondary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fontSizeXS
                                 }
                                 Text {
                                     text: modelData.label
                                     color: (pwrMa.containsMouse && modelData.id === "session") ? Theme.accentOn : Theme.textPrimary
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: true
                                 }
                             }

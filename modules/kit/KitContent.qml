@@ -363,7 +363,7 @@ FocusScope {
                     text: StyleTokens.isSolid ? "ENYXMA // KIT" : "✦ Enyxma Kit"
                     color: Theme.accent
                     font.family: Theme.fontDisplay
-                    font.pixelSize: 16
+                    font.pixelSize: Theme.fontSizeLarge
                     font.bold: true
                     font.letterSpacing: StyleTokens.isSolid ? 2.0 : 0.4
                 }
@@ -389,7 +389,7 @@ FocusScope {
                         anchors.centerIn: parent
                         text: "✕"
                         color: Theme.textPrimary
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontSizeSmall
                     }
                     MouseArea {
                         id: closeMa
@@ -420,7 +420,7 @@ FocusScope {
                         text: "󰍉"
                         color: Theme.textSecondary
                         font.family: Theme.fontMono
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.fontPx(14)
                     }
 
                     TextInput {
@@ -454,7 +454,7 @@ FocusScope {
                         visible: KitState.searchQuery !== ""
                         text: "✕"
                         color: Theme.textSecondary
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontSizeSmall
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
@@ -661,7 +661,7 @@ FocusScope {
                                             text: modelData.icon
                                             color: active ? Theme.accent : Theme.textSecondary
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 13
+                                            font.pixelSize: Theme.fontSizeNormal
                                         }
                                         Text {
                                             text: modelData.label
@@ -838,7 +838,7 @@ FocusScope {
                                             anchors.centerIn: parent
                                             text: starred ? "★" : "☆"
                                             color: starred ? Theme.accentOn : Theme.textSecondary
-                                            font.pixelSize: 12
+                                            font.pixelSize: Theme.fontSizeSmall
                                         }
                                         MouseArea {
                                             id: stMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -927,7 +927,7 @@ FocusScope {
                                     text: I18n.t("ŞİFRE ÜRETİCİ", "PASSWORD GENERATOR")
                                     color: Theme.textPrimary
                                     font.family: Theme.fontDisplay
-                                    font.pixelSize: 15
+                                    font.pixelSize: Theme.iconSm
                                     font.bold: true
                                 }
 
@@ -1008,7 +1008,7 @@ FocusScope {
                                     Text {
                                         anchors.centerIn: parent; width: parent.width - 20
                                         text: root.pwdOutput; color: Theme.accent
-                                        font.family: Theme.fontMono; font.pixelSize: 15; font.bold: true
+                                        font.family: Theme.fontMono; font.pixelSize: Theme.iconSm; font.bold: true
                                         horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle
                                     }
                                 }
@@ -1038,7 +1038,7 @@ FocusScope {
 
                                 Text {
                                     text: I18n.t("UUID v4 ÜRETİCİ", "UUID v4 GENERATOR")
-                                    color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: 15; font.bold: true
+                                    color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: Theme.iconSm; font.bold: true
                                 }
 
                                 RowLayout {
@@ -1066,7 +1066,7 @@ FocusScope {
                                     color: Theme.bgDark; border.width: 1; border.color: Theme.borderFocus
                                     Text {
                                         anchors.centerIn: parent; text: root.uuidOutput
-                                        color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 15; font.bold: true
+                                        color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.iconSm; font.bold: true
                                     }
                                 }
 
@@ -1097,7 +1097,7 @@ FocusScope {
                                     spacing: 12
                                     Text {
                                         text: I18n.t("JSON BİÇİMLENDİRİCİ", "JSON FORMATTER")
-                                        color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: 15; font.bold: true
+                                        color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: Theme.iconSm; font.bold: true
                                         Layout.fillWidth: true
                                     }
                                     Text {
@@ -1172,7 +1172,7 @@ FocusScope {
                                     spacing: 8
                                     Text {
                                         text: "BASE64 & URL"
-                                        color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: 15; font.bold: true
+                                        color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: Theme.iconSm; font.bold: true
                                         Layout.fillWidth: true
                                     }
                                     Repeater {
@@ -1260,7 +1260,7 @@ FocusScope {
 
                                 Text {
                                     text: I18n.t("RENK DÖNÜŞTÜRÜCÜ", "COLOR CONVERTER")
-                                    color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: 14; font.bold: true
+                                    color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: Theme.fontPx(14); font.bold: true
                                 }
 
                                 RowLayout {
@@ -1311,7 +1311,7 @@ FocusScope {
 
                                 Text {
                                     text: I18n.t("CHMOD HESAPLAYICI", "CHMOD CALCULATOR")
-                                    color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: 14; font.bold: true
+                                    color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: Theme.fontPx(14); font.bold: true
                                 }
 
                                 RowLayout {

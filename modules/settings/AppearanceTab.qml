@@ -66,19 +66,19 @@ Flickable {
                                         return Theme.uppercaseLabels ? I18n.upper(nm) : nm
                                     }
                                     color: profCard.active ? Theme.accent : Theme.textPrimary
-                                    font.family: Theme.fontMono; font.pixelSize: 12; font.bold: true
+                                    font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeSmall; font.bold: true
                                     Layout.fillWidth: true; elide: Text.ElideRight
                                 }
                                 Rectangle {
                                     visible: profCard.active
-                                    implicitWidth: activeLbl.implicitWidth + 10; implicitHeight: 18; radius: StyleTokens.isSolid ? 0 : 4; color: Theme.accent
-                                    Text { id: activeLbl; anchors.centerIn: parent; text: I18n.t("AKTİF", "ACTIVE"); color: Theme.accentOn; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                                    implicitWidth: activeLbl.implicitWidth + 12; implicitHeight: Theme.scaled(20); radius: StyleTokens.isSolid ? 0 : 4; color: Theme.accent
+                                    Text { id: activeLbl; anchors.centerIn: parent; text: I18n.t("AKTİF", "ACTIVE"); color: Theme.accentOn; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                                 }
                             }
                             Text {
                                 width: parent.width
                                 text: I18n.isEn ? profCard.modelData.descEn : profCard.modelData.descTr
-                                color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; elide: Text.ElideRight
+                                color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSizeXS; elide: Text.ElideRight
                             }
                         }
 
@@ -200,7 +200,7 @@ Flickable {
                                         : palCard.modelData.name
                                     color: palCard.active ? Theme.accent : Theme.textPrimary
                                     font.family: Theme.fontPanelBody
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fontSizeSmall
                                     font.bold: palCard.active
                                     elide: Text.ElideRight
                                 }
@@ -214,7 +214,7 @@ Flickable {
                                             : I18n.t("Küratörlü renk paleti", "Curated color palette"))
                                     color: Theme.textSecondary
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontSizeXS
                                     elide: Text.ElideRight
                                 }
                             }
@@ -287,7 +287,7 @@ Flickable {
                                 text: stageBtn.modelData.title
                                 color: stageBtn.active ? Theme.accent : Theme.textPrimary
                                 font.family: Theme.fontPanelBody
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontSizeSmall
                                 font.bold: stageBtn.active
                                 elide: Text.ElideRight
                             }
@@ -296,7 +296,7 @@ Flickable {
                                 text: stageBtn.modelData.desc
                                 color: Theme.textSecondary
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontSizeXS
                                 elide: Text.ElideRight
                             }
                         }
@@ -332,7 +332,7 @@ Flickable {
                 implicitWidth: 112; implicitHeight: 22; radius: StyleTokens.isSolid ? 0 : 6
                 color: rstHyprMa.containsMouse ? Theme.surfaceHover : Theme.surface2
                 border.color: rstHyprMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
-                Text { anchors.centerIn: parent; text: I18n.t("STİL VARSAYILANI", "STYLE DEFAULT"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                Text { anchors.centerIn: parent; text: I18n.t("STİL VARSAYILANI", "STYLE DEFAULT"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                 MouseArea { id: rstHyprMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.resetHyprStyle() }
             }
 

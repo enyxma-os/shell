@@ -271,7 +271,7 @@ Item {
                     text: "✦"
                     color: Theme.accent
                     font.family: Theme.fontFamily
-                    font.pixelSize: 18
+                    font.pixelSize: Theme.fontPx(18)
                     font.weight: Font.Bold
                 }
 

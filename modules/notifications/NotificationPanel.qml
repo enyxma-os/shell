@@ -56,7 +56,7 @@ EnyxmaOverlayWindow {
                                 text: Theme.uppercaseLabels ? I18n.upper(I18n.t("Temizle", "Clear")) : I18n.t("Temizle", "Clear")
                                 color: clearMa.containsMouse ? Theme.danger : Theme.textSecondary
                                 font.family: Theme.fontPanelBody
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                             }
 
@@ -81,7 +81,7 @@ EnyxmaOverlayWindow {
                             text: "󰂚"
                             color: Theme.textMuted
                             font.family: Theme.fontMono
-                            font.pixelSize: 22
+                            font.pixelSize: Theme.fontPx(22)
                         }
 
                         Text {
@@ -165,12 +165,12 @@ EnyxmaOverlayWindow {
                                                 text: notifDelegate.modelData.time || ""
                                                 color: Theme.textMuted
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 10
+                                                font.pixelSize: Theme.fontSizeXS
                                             }
 
                                             Rectangle {
-                                                implicitHeight: 18
-                                                implicitWidth: 18
+                                                implicitHeight: Theme.scaled(20)
+                                                implicitWidth: Theme.scaled(20)
                                                 radius: Math.min(9, Theme.radiusPill)
                                                 color: itemCloseMa.containsMouse ? Theme.surfaceHover : "transparent"
 
@@ -179,7 +179,7 @@ EnyxmaOverlayWindow {
                                                     text: Theme.closeGlyph
                                                     color: itemCloseMa.containsMouse ? Theme.danger : Theme.textMuted
                                                     font.family: Theme.fontMono
-                                                    font.pixelSize: 10
+                                                    font.pixelSize: Theme.fontSizeXS
                                                 }
 
                                                 MouseArea {
@@ -239,7 +239,7 @@ EnyxmaOverlayWindow {
                                                         text: actionDelegate.modelData.text || actionDelegate.modelData.identifier
                                                         color: Theme.accent
                                                         font.family: Theme.fontPanelBody
-                                                        font.pixelSize: 10
+                                                        font.pixelSize: Theme.fontSizeXS
                                                         font.bold: true
                                                     }
 

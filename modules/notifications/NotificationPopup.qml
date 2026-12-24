@@ -150,7 +150,7 @@ PanelWindow {
                         text: Theme.closeGlyph
                         color: Theme.textSecondary
                         font.family: Theme.fontMono
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                     }
 
                     MouseArea {

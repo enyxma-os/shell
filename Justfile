@@ -4,7 +4,7 @@ set shell := ["bash", "-e", "-o", "pipefail", "-c"]
 default: verify
 
 # ── Ajan Doğrulama Protokolü (AGENTS.md Bölüm 3) ───────────────────────
-verify: check-shell check-leaks check-qmldir check-imports lint
+verify: check-shell check-leaks check-typography check-qmldir check-imports lint
     @echo "✅ Tüm statik doğrulamalar geçti."
 
 # 1. Kabuk enjeksiyonu / RCE yüzeyi taraması (P0 kapısı)
@@ -34,6 +34,13 @@ check-leaks:
         services modules widgets ; then \
         echo "❌ HATA: kaçak sabit renk/yol bulundu." ; exit 1 ; \
     else echo "  ✔ temiz" ; fi
+
+# 2b. Evrensel Tipografi Standardı Kapısı (8–10 px sabit metin YASAK)
+check-typography:
+    @echo "🔍 Evrensel tipografi ölçek taraması..."
+    @if rg -n --glob '*.qml' 'font\.pixelSize\s*:\s*([89]|10)\b' modules widgets ; then \
+        echo "❌ HATA: 8-10 px sabit font.pixelSize bulundu; Theme.fontSizeXS / fontPx kullanın." ; exit 1 ; \
+    else echo "  ✔ standart ölçek temiz" ; fi
 
 # 3. services/*.qml dosyaları qmldir içinde kayıtlı mı?
 check-qmldir:

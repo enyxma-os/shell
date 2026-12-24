@@ -101,7 +101,7 @@ FocusScope {
                             text: "✦"
                             color: Theme.accent
                             font.family: Theme.fontMono
-                            font.pixelSize: 18
+                            font.pixelSize: Theme.fontPx(18)
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
@@ -109,7 +109,7 @@ FocusScope {
                             text: "ENYXMA OS"
                             color: Theme.textPrimary
                             font.family: Theme.fontDisplay
-                            font.pixelSize: 15
+                            font.pixelSize: Theme.iconSm
                             font.bold: true
                             font.letterSpacing: 1.8
                             anchors.verticalCenter: parent.verticalCenter
@@ -150,7 +150,7 @@ FocusScope {
                                         text: stChip.passed ? "✓" : String(stChip.index + 1)
                                         color: (stChip.active || stChip.passed) ? Theme.accent : Theme.textMuted
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                     }
 
@@ -158,7 +158,7 @@ FocusScope {
                                         text: stChip.modelData
                                         color: stChip.active ? Theme.textPrimary : Theme.textSecondary
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 12
+                                        font.pixelSize: Theme.fontSizeSmall
                                         font.bold: stChip.active
                                     }
                                 }
@@ -188,7 +188,7 @@ FocusScope {
                             text: Theme.closeGlyph
                             color: Theme.textSecondary
                             font.family: Theme.fontMono
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fontSizeNormal
                             font.bold: true
                         }
 
@@ -246,7 +246,7 @@ FocusScope {
                                 text: I18n.t("Enyxma OS'a Hoş Geldin", "Welcome to Enyxma OS")
                                 color: Theme.textPrimary
                                 font.family: Theme.fontDisplay
-                                font.pixelSize: 28
+                                font.pixelSize: Theme.fontPx(28)
                                 font.bold: true
                             }
 
@@ -258,7 +258,7 @@ FocusScope {
                                 )
                                 color: Theme.textSecondary
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 14
+                                font.pixelSize: Theme.fontPx(14)
                                 wrapMode: Text.WordWrap
                             }
                         }
@@ -285,14 +285,14 @@ FocusScope {
                                         text: (Quickshell.env("USER") || "user") + "@" + SettingsState.nixosHost + "  ·  " + SettingsState.nixosVersion
                                         color: Theme.textPrimary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 12
+                                        font.pixelSize: Theme.fontSizeSmall
                                         font.bold: true
                                     }
                                     Text {
                                         text: "Hyprland · " + SettingsState.nixosKernel + (SettingsState.isNixos ? (" · #" + SettingsState.nixosGeneration) : "")
                                         color: Theme.textSecondary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.fontSizeXS
                                     }
                                 }
 
@@ -318,7 +318,7 @@ FocusScope {
                                             ? Theme.success
                                             : Theme.textPrimary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                     }
                                 }
@@ -329,7 +329,7 @@ FocusScope {
                         Column {
                             width: parent.width
                             spacing: 10
-                            Text { text: I18n.t("ARAYÜZ DİLİ", "INTERFACE LANGUAGE"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
+                            Text { text: I18n.t("ARAYÜZ DİLİ", "INTERFACE LANGUAGE"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                             RowLayout {
                                 width: parent.width
                                 spacing: 12
@@ -353,8 +353,8 @@ FocusScope {
                                             anchors.verticalCenter: parent.verticalCenter
                                             anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 14
                                             spacing: 3
-                                            Text { text: wLang.modelData.title; color: wLang.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14; font.bold: true }
-                                            Text { text: wLang.modelData.sub; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; elide: Text.ElideRight; width: parent.width }
+                                            Text { text: wLang.modelData.title; color: wLang.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: Theme.fontPx(14); font.bold: true }
+                                            Text { text: wLang.modelData.sub; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSizeSmall; elide: Text.ElideRight; width: parent.width }
                                         }
 
                                         MouseArea {
@@ -370,7 +370,7 @@ FocusScope {
                         Column {
                             width: parent.width
                             spacing: 10
-                            Text { text: I18n.t("KLAVYE DÜZENİ", "KEYBOARD LAYOUT"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
+                            Text { text: I18n.t("KLAVYE DÜZENİ", "KEYBOARD LAYOUT"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                             RowLayout {
                                 width: parent.width
                                 spacing: 10
@@ -397,7 +397,7 @@ FocusScope {
                                             text: kbChip.modelData.label
                                             color: kbChip.active ? Theme.accent : Theme.textPrimary
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 12
+                                            font.pixelSize: Theme.fontSizeSmall
                                             font.bold: kbChip.active
                                         }
 
@@ -423,11 +423,11 @@ FocusScope {
                             width: parent.width; spacing: 5
                             Text {
                                 text: I18n.t("Görünüm ve Kimlik", "Surface Style & Palette")
-                                color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: 24; font.bold: true
+                                color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: Theme.fontPx(24); font.bold: true
                             }
                             Text {
                                 text: I18n.t("Yüzey stilini, renk paletini ve duvar kağıdını seç — masaüstü arkada anında değişir.", "Pick your surface style, color palette, and wallpaper — changes preview live behind this window.")
-                                color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13; wrapMode: Text.WordWrap; width: parent.width
+                                color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSizeNormal; wrapMode: Text.WordWrap; width: parent.width
                             }
                         }
 
@@ -456,12 +456,12 @@ FocusScope {
                                         Text {
                                             text: I18n.isEn ? wProf.modelData.nameEn : wProf.modelData.nameTr
                                             color: wProf.active ? Theme.accent : Theme.textPrimary
-                                            font.family: Theme.fontMono; font.pixelSize: 13; font.bold: true
+                                            font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeNormal; font.bold: true
                                         }
                                         Text {
                                             width: parent.width
                                             text: I18n.isEn ? wProf.modelData.descEn : wProf.modelData.descTr
-                                            color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; elide: Text.ElideRight
+                                            color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSizeSmall; elide: Text.ElideRight
                                         }
                                     }
 
@@ -478,9 +478,9 @@ FocusScope {
                             width: parent.width; spacing: 8
                             RowLayout {
                                 width: parent.width
-                                Text { text: I18n.t("RENK PALETİ", "COLOR PALETTE"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
+                                Text { text: I18n.t("RENK PALETİ", "COLOR PALETTE"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                                 Item { Layout.fillWidth: true }
-                                Text { text: ColorPalette.activePaletteName(I18n.isEn); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
+                                Text { text: ColorPalette.activePaletteName(I18n.isEn); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                             }
 
                             GridLayout {
@@ -515,7 +515,7 @@ FocusScope {
                                                 Layout.fillWidth: true
                                                 text: wPal.modelData.id === "auto" ? I18n.t("Otomatik", "Auto") : wPal.modelData.name
                                                 color: wPal.active ? Theme.accent : Theme.textPrimary
-                                                font.family: Theme.fontMono; font.pixelSize: 11; font.bold: wPal.active; elide: Text.ElideRight
+                                                font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: wPal.active; elide: Text.ElideRight
                                             }
                                         }
 
@@ -532,7 +532,7 @@ FocusScope {
                         Column {
                             visible: root.quickWallpapers.length > 0
                             width: parent.width; spacing: 8
-                            Text { text: I18n.t("HIZLI DUVAR KAĞIDI", "QUICK WALLPAPER"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
+                            Text { text: I18n.t("HIZLI DUVAR KAĞIDI", "QUICK WALLPAPER"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
 
                             RowLayout {
                                 width: parent.width
@@ -581,7 +581,7 @@ FocusScope {
                                                 text: wImgCard.wpLabel
                                                 color: wImgCard.active ? Theme.accent : Theme.textPrimary
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 9
+                                                font.pixelSize: Theme.fontSizeXS
                                                 elide: Text.ElideRight
                                             }
                                         }
@@ -615,11 +615,11 @@ FocusScope {
                             width: parent.width; spacing: 5
                             Text {
                                 text: I18n.t("Ekran Ölçeği ve Uygulamalar", "Display Scale & Default Apps")
-                                color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: 24; font.bold: true
+                                color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: Theme.fontPx(24); font.bold: true
                             }
                             Text {
                                 text: I18n.t("Yüksek çözünürlüklü ekranın için ölçeği ve günlük araçlarını doğrula.", "Adjust HiDPI display scaling and choose your default terminal and file manager.")
-                                color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13; wrapMode: Text.WordWrap; width: parent.width
+                                color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSizeNormal; wrapMode: Text.WordWrap; width: parent.width
                             }
                         }
 
@@ -631,13 +631,13 @@ FocusScope {
 
                             RowLayout {
                                 width: parent.width
-                                Text { text: I18n.t("BİRİNCİL EKRAN ÖLÇEĞİ", "PRIMARY DISPLAY SCALE"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
+                                Text { text: I18n.t("BİRİNCİL EKRAN ÖLÇEĞİ", "PRIMARY DISPLAY SCALE"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                                 Item { Layout.fillWidth: true }
                                 Text {
                                     text: parent.parent.primaryMon
                                         ? (parent.parent.primaryMon.name + " · " + parent.parent.primaryMon.width + "×" + parent.parent.primaryMon.height + " @ " + Math.round(parent.parent.primaryMon.refreshRate) + "Hz")
                                         : ""
-                                    color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 11
+                                    color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS
                                 }
                             }
 
@@ -658,7 +658,7 @@ FocusScope {
                                             anchors.centerIn: parent
                                             text: Number(scChip.modelData).toFixed(2) + "x"
                                             color: scChip.active ? Theme.accent : Theme.textPrimary
-                                            font.family: Theme.fontMono; font.pixelSize: 12; font.bold: scChip.active
+                                            font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeSmall; font.bold: scChip.active
                                         }
 
                                         MouseArea {
@@ -685,7 +685,7 @@ FocusScope {
                         // Varsayılan terminal
                         Column {
                             width: parent.width; spacing: 10
-                            Text { text: I18n.t("VARSAYILAN TERMİNAL", "DEFAULT TERMINAL"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
+                            Text { text: I18n.t("VARSAYILAN TERMİNAL", "DEFAULT TERMINAL"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                             RowLayout {
                                 width: parent.width; spacing: 10
                                 Repeater {
@@ -697,7 +697,7 @@ FocusScope {
                                         Layout.fillWidth: true; implicitHeight: 44; radius: root.r
                                         color: active ? root.activeTint : (wtMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
                                         border.width: active ? 2 : 1; border.color: active ? Theme.accent : Theme.borderSubtle
-                                        Text { anchors.centerIn: parent; text: I18n.upper(wtChip.modelData); color: wtChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 12; font.bold: wtChip.active }
+                                        Text { anchors.centerIn: parent; text: I18n.upper(wtChip.modelData); color: wtChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeSmall; font.bold: wtChip.active }
                                         MouseArea { id: wtMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.setDefaultApp("defaultTerminal", wtChip.modelData, I18n.t("Varsayılan terminal güncellendi", "Default terminal updated")) }
                                     }
                                 }
@@ -707,7 +707,7 @@ FocusScope {
                         // Varsayılan dosya yöneticisi
                         Column {
                             width: parent.width; spacing: 10
-                            Text { text: I18n.t("VARSAYILAN DOSYA YÖNETİCİSİ", "DEFAULT FILE MANAGER"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
+                            Text { text: I18n.t("VARSAYILAN DOSYA YÖNETİCİSİ", "DEFAULT FILE MANAGER"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                             RowLayout {
                                 width: parent.width; spacing: 10
                                 Repeater {
@@ -719,7 +719,7 @@ FocusScope {
                                         Layout.fillWidth: true; implicitHeight: 44; radius: root.r
                                         color: active ? root.activeTint : (wfmMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
                                         border.width: active ? 2 : 1; border.color: active ? Theme.accent : Theme.borderSubtle
-                                        Text { anchors.centerIn: parent; text: I18n.upper(wfmChip.modelData); color: wfmChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 12; font.bold: wfmChip.active }
+                                        Text { anchors.centerIn: parent; text: I18n.upper(wfmChip.modelData); color: wfmChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeSmall; font.bold: wfmChip.active }
                                         MouseArea { id: wfmMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.setDefaultApp("defaultFileManager", wfmChip.modelData, I18n.t("Varsayılan dosya yöneticisi güncellendi", "Default file manager updated")) }
                                     }
                                 }
@@ -739,11 +739,11 @@ FocusScope {
                             width: parent.width; spacing: 5
                             Text {
                                 text: I18n.t("Her Şey Hazır — Temel Kısayollar", "You're All Set — Essential Shortcuts")
-                                color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: 24; font.bold: true
+                                color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: Theme.fontPx(24); font.bold: true
                             }
                             Text {
                                 text: I18n.t("Günlük akışta elinin altında olacak en önemli 8 kısayol. Tüm listeye istediğin zaman SUPER + K ile ulaşabilirsin.", "The 8 shortcuts you will use most every day. Open the full list anytime with SUPER + K.")
-                                color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13; wrapMode: Text.WordWrap; width: parent.width
+                                color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSizeNormal; wrapMode: Text.WordWrap; width: parent.width
                             }
                         }
 
@@ -777,8 +777,8 @@ FocusScope {
                                         anchors.verticalCenter: parent.verticalCenter
                                         anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 14
                                         spacing: 3
-                                        Text { text: modelData.k; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 12; font.bold: true }
-                                        Text { width: parent.width; text: modelData.d; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; elide: Text.ElideRight }
+                                        Text { text: modelData.k; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeSmall; font.bold: true }
+                                        Text { width: parent.width; text: modelData.d; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSizeSmall; elide: Text.ElideRight }
                                     }
                                 }
                             }
@@ -817,7 +817,7 @@ FocusScope {
                         Text {
                             id: prevTxt; anchors.centerIn: parent
                             text: "← " + I18n.t("GERİ", "BACK")
-                            color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true
+                            color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true
                         }
                         MouseArea { id: prevMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: WelcomeState.prevStep() }
                     }
@@ -827,7 +827,7 @@ FocusScope {
                         text: I18n.t("Atla ve kapat: ESC", "Skip: ESC")
                         color: Theme.textMuted
                         font.family: Theme.fontMono
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                     }
 
                     Item { Layout.fillWidth: true }
@@ -836,7 +836,7 @@ FocusScope {
                         text: (root.step + 1) + " / " + WelcomeState.stepCount
                         color: Theme.textSecondary
                         font.family: Theme.fontMono
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontSizeSmall
                     }
 
                     Item { Layout.fillWidth: true }
@@ -853,7 +853,7 @@ FocusScope {
                         Text {
                             id: openSetTxt; anchors.centerIn: parent
                             text: I18n.t("AYARLARI AÇ", "OPEN SETTINGS")
-                            color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true
+                            color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true
                         }
                         MouseArea {
                             id: openSetMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -877,7 +877,7 @@ FocusScope {
                             text: root.step < WelcomeState.stepCount - 1
                                 ? (I18n.t("İLERİ", "NEXT") + " →")
                                 : ("✓ " + I18n.t("MASAÜSTÜNE BAŞLA", "START DESKTOP"))
-                            color: Theme.accentOn; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true
+                            color: Theme.accentOn; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true
                         }
                         MouseArea { id: nextMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: WelcomeState.nextStep() }
                     }

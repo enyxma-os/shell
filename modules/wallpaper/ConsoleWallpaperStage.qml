@@ -125,7 +125,7 @@ Item {
                                     text: I18n.upper(I18n.isEn ? segBtn.modelData.nameEn : segBtn.modelData.nameTr)
                                     color: segBtn.isSelected ? Theme.accentOn : Theme.textSecondary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: true
                                     font.letterSpacing: 1
                                 }
@@ -164,7 +164,7 @@ Item {
                         anchors.centerIn: parent
                         text: stage.onlyFavorites ? "★" : "☆"
                         color: stage.onlyFavorites ? Theme.accentOn : Theme.textPrimary
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontSizeSmall
                     }
                     MouseArea {
                         id: favFilterMa
@@ -189,7 +189,7 @@ Item {
                         text: "󰒟"
                         color: Theme.textPrimary
                         font.family: Theme.fontMono
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontSizeSmall
                     }
                     MouseArea {
                         id: rndMa
@@ -215,7 +215,7 @@ Item {
                         text: I18n.t("PALET", "PALETTES")
                         color: stage.showPalettes ? Theme.accentOn : Theme.textPrimary
                         font.family: Theme.fontMono
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                         font.letterSpacing: 1
                     }
@@ -269,7 +269,7 @@ Item {
                         text: I18n.t("ENYXMA RENK PALETLERİ", "ENYXMA COLOR PALETTES")
                         color: Theme.textSecondary
                         font.family: Theme.fontMono
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                         font.letterSpacing: 1.4
                     }
@@ -322,7 +322,7 @@ Item {
                                                 : I18n.upper(palTile.modelData.name)
                                             color: palTile.active ? Theme.accent : Theme.textPrimary
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 10
+                                            font.pixelSize: Theme.fontSizeXS
                                             font.bold: true
                                             elide: Text.ElideRight
                                             Layout.fillWidth: true
@@ -389,7 +389,7 @@ Item {
                             text: I18n.t("AKTİF", "ACTIVE")
                             color: Theme.accentOn
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: true
                             font.letterSpacing: 1
                         }
@@ -419,7 +419,7 @@ Item {
                             anchors.centerIn: parent
                             text: parent.isFav ? "★" : "☆"
                             color: parent.isFav ? Theme.accentOn : Theme.textPrimary
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fontSizeNormal
                         }
                         MouseArea {
                             id: starPreviewMa

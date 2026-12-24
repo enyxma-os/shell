@@ -74,7 +74,7 @@ Flickable {
 
             Column {
                 width: parent.width; spacing: 6
-                Text { text: I18n.t("ARAYÜZ DİLİ", "LANGUAGE"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                Text { text: I18n.t("ARAYÜZ DİLİ", "LANGUAGE"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                 RowLayout {
                     width: parent.width; spacing: 6
                     Repeater {
@@ -86,7 +86,7 @@ Flickable {
                             Layout.fillWidth: true; implicitHeight: 30; radius: root.r
                             color: active ? Theme.surfaceActive : (langMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
                             border.color: active ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35); border.width: 1
-                            Text { anchors.centerIn: parent; text: langChip.modelData.label; color: langChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: langChip.active }
+                            Text { anchors.centerIn: parent; text: langChip.modelData.label; color: langChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: langChip.active }
                             MouseArea { id: langMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.setLanguage(langChip.modelData.code) }
                         }
                     }
@@ -95,7 +95,7 @@ Flickable {
 
             Column {
                 width: parent.width; spacing: 6; topPadding: 6
-                Text { text: I18n.t("TERMİNAL", "TERMINAL"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                Text { text: I18n.t("TERMİNAL", "TERMINAL"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                 RowLayout {
                     visible: SettingsState.availableTerminals.length > 1
                     width: parent.width; spacing: 6
@@ -108,7 +108,7 @@ Flickable {
                             Layout.fillWidth: true; implicitHeight: 30; radius: root.r
                             color: active ? Theme.surfaceActive : (termMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
                             border.color: active ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35); border.width: 1
-                            Text { anchors.centerIn: parent; text: I18n.upper(termChip.modelData); color: termChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: termChip.active }
+                            Text { anchors.centerIn: parent; text: I18n.upper(termChip.modelData); color: termChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: termChip.active }
                             MouseArea { id: termMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.setDefaultApp("defaultTerminal", termChip.modelData, I18n.t("Varsayılan terminal güncellendi", "Default terminal updated")) }
                         }
                     }
@@ -116,14 +116,14 @@ Flickable {
                 RowLayout {
                     visible: SettingsState.availableTerminals.length <= 1
                     width: parent.width; height: 30; spacing: 8
-                    Text { text: "󰆍"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 14 }
+                    Text { text: "󰆍"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontPx(14) }
                     Text {
                         text: (SettingsState.availableTerminals.length === 1 ? SettingsState.availableTerminals[0] : SettingsState.defaultTerminal)
-                        color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true
+                        color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true
                     }
                     Text {
                         text: I18n.t("· Sistemde kurulu tek terminal", "· Only installed terminal")
-                        color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11
+                        color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSizeXS
                         Layout.fillWidth: true; elide: Text.ElideRight
                     }
                 }
@@ -131,7 +131,7 @@ Flickable {
 
             Column {
                 width: parent.width; spacing: 6; topPadding: 6
-                Text { text: I18n.t("DOSYA YÖNETİCİSİ", "FILE MANAGER"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                Text { text: I18n.t("DOSYA YÖNETİCİSİ", "FILE MANAGER"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                 RowLayout {
                     visible: SettingsState.availableFileManagers.length > 1
                     width: parent.width; spacing: 6
@@ -144,7 +144,7 @@ Flickable {
                             Layout.fillWidth: true; implicitHeight: 30; radius: root.r
                             color: active ? Theme.surfaceActive : (fmMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
                             border.color: active ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35); border.width: 1
-                            Text { anchors.centerIn: parent; text: I18n.upper(fmChip.modelData); color: fmChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: fmChip.active }
+                            Text { anchors.centerIn: parent; text: I18n.upper(fmChip.modelData); color: fmChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: fmChip.active }
                             MouseArea { id: fmMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.setDefaultApp("defaultFileManager", fmChip.modelData, I18n.t("Varsayılan dosya yöneticisi güncellendi", "Default file manager updated")) }
                         }
                     }
@@ -152,14 +152,14 @@ Flickable {
                 RowLayout {
                     visible: SettingsState.availableFileManagers.length <= 1
                     width: parent.width; height: 30; spacing: 8
-                    Text { text: "󰉋"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 14 }
+                    Text { text: "󰉋"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontPx(14) }
                     Text {
                         text: (SettingsState.availableFileManagers.length === 1 ? SettingsState.availableFileManagers[0] : SettingsState.defaultFileManager)
-                        color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true
+                        color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true
                     }
                     Text {
                         text: I18n.t("· Sistemde kurulu tek dosya yöneticisi", "· Only installed file manager")
-                        color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11
+                        color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSizeXS
                         Layout.fillWidth: true; elide: Text.ElideRight
                     }
                 }
@@ -169,8 +169,8 @@ Flickable {
 
             RowLayout {
                 width: parent.width; height: 30; spacing: 8
-                Text { text: "󰈔"; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 13 }
-                Text { Layout.fillWidth: true; text: SettingsState.configPath; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 11; elide: Text.ElideMiddle }
+                Text { text: "󰈔"; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeNormal }
+                Text { Layout.fillWidth: true; text: SettingsState.configPath; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; elide: Text.ElideMiddle }
             }
         }
 
@@ -187,7 +187,7 @@ Flickable {
                     text: "✦"
                     color: Theme.accent
                     font.family: Theme.fontMono
-                    font.pixelSize: 16
+                    font.pixelSize: Theme.fontSizeLarge
                 }
 
                 Column {
@@ -196,7 +196,7 @@ Flickable {
                         text: I18n.t("Enyxma Hoş Geldin Sihirbazı", "Enyxma Welcome Wizard")
                         color: Theme.textPrimary
                         font.family: Theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontSizeSmall
                         font.bold: true
                     }
                     Text {
@@ -204,7 +204,7 @@ Flickable {
                         text: I18n.t("4 adımda temel masaüstü tercihlerini canlı önizleme ile düzenle", "Configure core desktop preferences in 4 live-preview steps")
                         color: Theme.textSecondary
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                         elide: Text.ElideRight
                     }
                 }
@@ -223,7 +223,7 @@ Flickable {
                         text: I18n.t("SİHİRBAZI AÇ", "OPEN WIZARD")
                         color: wizMa.containsMouse ? Theme.accentOn : Theme.accent
                         font.family: Theme.fontMono
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
 
@@ -267,7 +267,7 @@ Flickable {
                         text: I18n.t("GÜNLÜK", "LOGS")
                         color: Theme.textSecondary
                         font.family: Theme.fontMono
-                        font.pixelSize: 9
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
 
@@ -294,7 +294,7 @@ Flickable {
                         text: MaintenanceState.doctorLoading ? "…" : I18n.t("DENETLE", "CHECK")
                         color: docRefMa.containsMouse ? Theme.accentOn : Theme.textPrimary
                         font.family: Theme.fontMono
-                        font.pixelSize: 9
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
 
@@ -332,7 +332,7 @@ Flickable {
                                 : I18n.t("Henüz denetlenmedi", "Not checked yet")))
                     color: Theme.textPrimary
                     font.family: Theme.fontMono
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSizeXS
                     font.bold: true
                 }
 
@@ -341,7 +341,7 @@ Flickable {
                     text: MaintenanceState.doctorExportMessage
                     color: Theme.success
                     font.family: Theme.fontMono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontSizeXS
                 }
             }
 
@@ -395,7 +395,7 @@ Flickable {
                                     text: chkRow.modelData.name || ""
                                     color: Theme.textPrimary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: true
                                     Layout.preferredWidth: 165
                                     elide: Text.ElideRight
@@ -407,7 +407,7 @@ Flickable {
                                     text: chkRow.modelData.detail || ""
                                     color: chkRow.isFail ? Theme.danger : Theme.textSecondary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontSizeXS
                                     elide: Text.ElideMiddle
                                 }
                             }
@@ -419,7 +419,7 @@ Flickable {
                                 text: "→ " + (chkRow.modelData.hint || "")
                                 color: Theme.accent
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontSizeXS
                                 elide: Text.ElideRight
                             }
                         }
@@ -448,7 +448,7 @@ Flickable {
                     text: UpdateState.refreshing ? "…" : (UpdateState.justChecked ? I18n.t("✓ GÜNCEL", "✓ OK") : I18n.t("DENETLE", "CHECK"))
                     color: UpdateState.justChecked ? Theme.success : Theme.textPrimary
                     font.family: Theme.fontMono
-                    font.pixelSize: 9
+                    font.pixelSize: Theme.fontSizeXS
                     font.bold: true
                 }
 
@@ -479,7 +479,7 @@ Flickable {
                                     : I18n.t("Henüz denetlenmedi", "Not checked yet")))
                         color: Theme.textPrimary
                         font.family: Theme.fontMono
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                         elide: Text.ElideRight
                     }
@@ -488,7 +488,7 @@ Flickable {
                         text: UpdateState.flakeDir + "  ·  " + UpdateState.checkedAt
                         color: Theme.textMuted
                         font.family: Theme.fontMono
-                        font.pixelSize: 9
+                        font.pixelSize: Theme.fontSizeXS
                         elide: Text.ElideMiddle
                         width: parent.width
                     }
@@ -505,7 +505,7 @@ Flickable {
                         id: upEnyxTxt; anchors.centerIn: parent
                         text: I18n.t("ENYXMA GÜNCELLE", "UPDATE ENYXMA")
                         color: upEnyxMa.containsMouse ? Theme.accentOn : Theme.accent
-                        font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true
+                        font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true
                     }
                     MouseArea {
                         id: upEnyxMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -524,7 +524,7 @@ Flickable {
                         id: upAllTxt; anchors.centerIn: parent
                         text: I18n.t("TÜMÜNÜ GÜNCELLE", "UPDATE ALL")
                         color: Theme.textPrimary
-                        font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true
+                        font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true
                     }
                     MouseArea {
                         id: upAllMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -566,7 +566,7 @@ Flickable {
                                 text: inpRow.modelData.name
                                 color: Theme.textPrimary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: inpRow.modelData.name.indexOf("enyxma") === 0
                                 elide: Text.ElideRight
                             }
@@ -576,7 +576,7 @@ Flickable {
                                 text: inpRow.modelData.ref
                                 color: Theme.textMuted
                                 font.family: Theme.fontMono
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontSizeXS
                                 elide: Text.ElideRight
                             }
 
@@ -586,7 +586,7 @@ Flickable {
                                 text: inpRow.modelData.rev
                                 color: Theme.accent
                                 font.family: Theme.fontMono
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontSizeXS
                             }
 
                             Text {
@@ -597,7 +597,7 @@ Flickable {
                                     : (inpRow.modelData.ageDays + (I18n.isEn ? "d" : "g"))
                                 color: inpRow.modelData.stale ? Theme.accent : Theme.textSecondary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: inpRow.modelData.stale
                             }
                         }
@@ -621,7 +621,7 @@ Flickable {
             headerRight: Text {
                 visible: SettingsState.copyFeedback !== ""
                 text: "✓ " + SettingsState.copyFeedback
-                color: Theme.success; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true
+                color: Theme.success; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true
             }
 
             Repeater {
@@ -644,8 +644,8 @@ Flickable {
                         anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6; spacing: 8
                         Column {
                             Layout.fillWidth: true; spacing: 2
-                            Text { text: cmdRow.modelData.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; font.bold: true; elide: Text.ElideRight; width: parent.width }
-                            Text { text: cmdRow.modelData.cmd; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 11; elide: Text.ElideMiddle; width: parent.width }
+                            Text { text: cmdRow.modelData.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSizeSmall; font.bold: true; elide: Text.ElideRight; width: parent.width }
+                            Text { text: cmdRow.modelData.cmd; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; elide: Text.ElideMiddle; width: parent.width }
                         }
 
                         Rectangle {
@@ -653,7 +653,7 @@ Flickable {
                             implicitWidth: runBtnTxt.implicitWidth + 16; height: 28; radius: root.r
                             color: cmdRunMa.containsMouse ? Theme.accent : Theme.bgDark
                             border.color: cmdRunMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
-                            Text { id: runBtnTxt; anchors.centerIn: parent; text: I18n.t("ÇALIŞTIR", "RUN"); color: cmdRunMa.containsMouse ? Theme.accentOn : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true }
+                            Text { id: runBtnTxt; anchors.centerIn: parent; text: I18n.t("ÇALIŞTIR", "RUN"); color: cmdRunMa.containsMouse ? Theme.accentOn : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                             MouseArea { id: cmdRunMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.runMaintenanceArgv(cmdRow.modelData.argv) }
                         }
 
@@ -665,7 +665,7 @@ Flickable {
                                 id: cpyBtnTxt; anchors.centerIn: parent
                                 text: cmdRow.wasCopied ? I18n.t("✓ KOPYALANDI", "✓ COPIED") : I18n.t("KOPYALA", "COPY")
                                 color: cmdRow.wasCopied ? Theme.accentOn : Theme.textPrimary
-                                font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true
+                                font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true
                             }
                             MouseArea { id: cmdCopyMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.copyCommand(cmdRow.modelData.cmd) }
                         }

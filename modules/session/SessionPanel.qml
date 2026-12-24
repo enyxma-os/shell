@@ -87,7 +87,7 @@ EnyxmaOverlayWindow {
             Rectangle {
                 id: card
                 anchors.centerIn: parent
-                width: Math.min(parent.width - 64, 680)
+                width: Math.min(parent.width - 64, Theme.scaled(780))
                 implicitHeight: mainCol.implicitHeight + 36
                 radius: StyleTokens.isSolid ? 0 : Theme.radiusPanel
                 color: Theme.bgPanel
@@ -125,7 +125,7 @@ EnyxmaOverlayWindow {
                             text: StyleTokens.isSolid ? I18n.t("ENYXMA // OTURUM", "ENYXMA // SESSION") : I18n.t("Oturum ve Güç", "Session & Power")
                             color: StyleTokens.isSolid ? Theme.accent : Theme.textPrimary
                             font.family: Theme.fontDisplay
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fontSizeNormal
                             font.bold: true
                             font.letterSpacing: StyleTokens.isSolid ? 1.5 : 0.4
                         }
@@ -137,7 +137,7 @@ EnyxmaOverlayWindow {
                             text: I18n.t("ÇALIŞMA: ", "UPTIME: ") + SystemState.uptime
                             color: Theme.textMuted
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                         }
                     }
 
@@ -158,7 +158,7 @@ EnyxmaOverlayWindow {
                                 readonly property color accentTone: modelData.danger ? Theme.danger : Theme.accent
 
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: 112
+                                Layout.preferredHeight: Theme.scaled(120)
                                 radius: StyleTokens.isSolid ? 0 : Theme.radiusWidget
                                 color: actionCard.active ? Theme.surfaceActive : Theme.surface1
                                 border.width: 1
@@ -195,7 +195,7 @@ EnyxmaOverlayWindow {
                                     text: actionCard.modelData.key
                                     color: actionCard.active ? actionCard.accentTone : Theme.textMuted
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: true
                                 }
 
@@ -208,7 +208,7 @@ EnyxmaOverlayWindow {
                                         text: actionCard.modelData.icon
                                         color: actionCard.active ? actionCard.accentTone : Theme.textPrimary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 28
+                                        font.pixelSize: Theme.fontPx(28)
                                     }
 
                                     Text {
@@ -216,7 +216,7 @@ EnyxmaOverlayWindow {
                                         text: actionCard.modelData.label
                                         color: actionCard.active ? actionCard.accentTone : Theme.textSecondary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                         font.letterSpacing: 0.8
                                     }
@@ -238,9 +238,9 @@ EnyxmaOverlayWindow {
                     Text {
                         Layout.alignment: Qt.AlignHCenter
                         text: I18n.t("1-5 HIZLI SEÇİM   ·   ← → GEZİN   ·   ENTER ONAYLA   ·   ESC KAPAT", "1-5 QUICK SELECT   ·   ← → NAVIGATE   ·   ENTER CONFIRM   ·   ESC CLOSE")
-                        color: Theme.textMuted
+                        color: Theme.textSecondary
                         font.family: Theme.fontMono
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSizeXS
                         font.letterSpacing: 1
                     }
                 }

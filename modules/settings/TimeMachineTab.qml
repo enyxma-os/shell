@@ -110,7 +110,7 @@ Column {
                 text: MaintenanceState.genLoading ? "…" : I18n.t("YENİLE", "REFRESH")
                 color: Theme.textPrimary
                 font.family: Theme.fontMono
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSizeXS
                 font.bold: true
             }
 
@@ -146,7 +146,7 @@ Column {
                         text: I18n.t("ŞU ANKİ SİSTEM", "CURRENT SYSTEM")
                         color: Theme.textMuted
                         font.family: Theme.fontMono
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
 
@@ -157,7 +157,7 @@ Column {
                             text: MaintenanceState.genLoaded ? ("#" + MaintenanceState.activeGen) : "…"
                             color: Theme.accent
                             font.family: Theme.fontDisplay
-                            font.pixelSize: 20
+                            font.pixelSize: Theme.fontPx(20)
                             font.bold: true
                         }
                         Text {
@@ -166,7 +166,7 @@ Column {
                                 : ""
                             color: Theme.textSecondary
                             font.family: Theme.fontFamily
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontSizeSmall
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
@@ -179,7 +179,7 @@ Column {
                             : ""
                         color: Theme.textSecondary
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                         elide: Text.ElideRight
                     }
                 }
@@ -202,7 +202,7 @@ Column {
                         text: I18n.t("LİNUX ÇEKİRDEĞİ", "LINUX KERNEL")
                         color: Theme.textMuted
                         font.family: Theme.fontMono
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
 
@@ -211,7 +211,7 @@ Column {
                         text: MaintenanceState.activeKernel || "—"
                         color: Theme.textPrimary
                         font.family: Theme.fontMono
-                        font.pixelSize: 15
+                        font.pixelSize: Theme.iconSm
                         font.bold: true
                         elide: Text.ElideRight
                     }
@@ -223,7 +223,7 @@ Column {
                             : I18n.t("Güncel ve uyumlu", "Up to date")
                         color: MaintenanceState.rebootRecommended ? Theme.warning : Theme.success
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                         elide: Text.ElideRight
                     }
                 }
@@ -248,7 +248,7 @@ Column {
                             text: I18n.t("SİSTEM DİSKİ", "SYSTEM DISK")
                             color: Theme.textMuted
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: true
                         }
                         Item { Layout.fillWidth: true }
@@ -256,7 +256,7 @@ Column {
                             text: MaintenanceState.storePercent
                             color: MaintenanceState.storePercentNum >= 85 ? Theme.danger : Theme.accent
                             font.family: Theme.fontMono
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontSizeSmall
                             font.bold: true
                         }
                     }
@@ -268,7 +268,7 @@ Column {
                             : "…"
                         color: Theme.textPrimary
                         font.family: Theme.fontDisplay
-                        font.pixelSize: 15
+                        font.pixelSize: Theme.iconSm
                         font.bold: true
                         elide: Text.ElideRight
                     }
@@ -310,7 +310,7 @@ Column {
                     text: I18n.t("Korunacak kayıt sayısı:", "Generations to keep:")
                     color: Theme.textSecondary
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeSmall
                     font.bold: true
                 }
 
@@ -336,7 +336,7 @@ Column {
                             text: keepChip.modelData.label
                             color: keepChip.active ? Theme.accentOn : Theme.textPrimary
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: keepChip.active
                         }
 
@@ -356,7 +356,7 @@ Column {
                 Rectangle {
                     width: 28; height: 28; radius: root.pillR
                     color: decMa.containsMouse ? Theme.surfaceHover : Theme.surface1
-                    Text { anchors.centerIn: parent; text: "−"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 14; font.bold: true }
+                    Text { anchors.centerIn: parent; text: "−"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontPx(14); font.bold: true }
                     MouseArea {
                         id: decMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: root.keepCount = Math.max(1, root.keepCount - 1)
@@ -369,14 +369,14 @@ Column {
                     text: String(root.keepCount)
                     color: Theme.accent
                     font.family: Theme.fontMono
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.fontSizeNormal
                     font.bold: true
                 }
 
                 Rectangle {
                     width: 28; height: 28; radius: root.pillR
                     color: incMa.containsMouse ? Theme.surfaceHover : Theme.surface1
-                    Text { anchors.centerIn: parent; text: "+"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 14; font.bold: true }
+                    Text { anchors.centerIn: parent; text: "+"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontPx(14); font.bold: true }
                     MouseArea {
                         id: incMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: root.keepCount = Math.min(30, root.keepCount + 1)
@@ -409,7 +409,7 @@ Column {
                         : I18n.t("Son " + root.keepCount + " Kaydı Tut + Çöp Topla", "Keep Last " + root.keepCount + " + GC")
                     color: cleanGoMa.containsMouse ? Theme.accentOn : Theme.accent
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeSmall
                     font.bold: true
                 }
 
@@ -436,7 +436,7 @@ Column {
                     text: I18n.t("Sadece Çöp Topla", "Garbage Collect")
                     color: Theme.textPrimary
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeSmall
                     font.bold: true
                 }
 
@@ -463,7 +463,7 @@ Column {
                     text: I18n.t("Store Optimize Et", "Optimise Store")
                     color: Theme.textPrimary
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeSmall
                     font.bold: true
                 }
 
@@ -484,7 +484,7 @@ Column {
             text: MaintenanceState.actionStatus
             color: MaintenanceState.actionError ? Theme.danger : Theme.success
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontSizeSmall
             wrapMode: Text.WordWrap
         }
     }
@@ -518,7 +518,7 @@ Column {
                     text: "󰍉"
                     color: Theme.textMuted
                     font.family: Theme.fontMono
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeSmall
                 }
 
                 TextInput {
@@ -527,7 +527,7 @@ Column {
                     text: root.genQuery
                     color: Theme.textPrimary
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeSmall
                     clip: true
                     selectByMouse: true
                     onTextChanged: root.genQuery = text
@@ -539,7 +539,7 @@ Column {
                         text: I18n.t("Ara (#315, bugün, dün...)", "Search (#315, today...)")
                         color: Theme.textMuted
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                     }
                 }
 
@@ -548,7 +548,7 @@ Column {
                     text: "✕"
                     color: Theme.textMuted
                     font.family: Theme.fontMono
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSizeXS
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
@@ -587,7 +587,7 @@ Column {
                             : I18n.t("Eşleşen kayıt bulunamadı", "No matching restore points")
                         color: Theme.textMuted
                         font.family: Theme.fontFamily
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontSizeNormal
                     }
 
                     Repeater {
@@ -635,7 +635,7 @@ Column {
                                     text: "#" + tlRow.modelData.generation
                                     color: tlRow.isSel || tlRow.isCur ? Theme.accent : Theme.textPrimary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 14
+                                    font.pixelSize: Theme.fontPx(14)
                                     font.bold: true
                                 }
 
@@ -646,7 +646,7 @@ Column {
                                         : (tlRow.modelData.dateTr || tlRow.modelData.date)
                                     color: Theme.textPrimary
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 13
+                                    font.pixelSize: Theme.fontSizeNormal
                                 }
 
                                 Rectangle {
@@ -661,7 +661,7 @@ Column {
                                         text: I18n.t("Şu An Aktif", "Active Now")
                                         color: Theme.accentOn
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                     }
                                 }
@@ -678,7 +678,7 @@ Column {
                                         text: I18n.t("Açılışta Yüklü", "Booted")
                                         color: Theme.success
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                     }
                                 }
@@ -689,7 +689,7 @@ Column {
                                     text: "Linux " + tlRow.modelData.kernelVersion
                                     color: Theme.textSecondary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fontSizeSmall
                                 }
                             }
 
@@ -744,7 +744,7 @@ Column {
                         text: cmpBtn.modelData.label
                         color: cmpBtn.active ? Theme.accentOn : Theme.textPrimary
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: cmpBtn.active
                     }
 
@@ -777,7 +777,7 @@ Column {
                     text: root.visibleUpgraded.length + " " + I18n.t("güncellendi", "upgraded")
                     color: Theme.accent
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeSmall
                     font.bold: true
                 }
 
@@ -785,7 +785,7 @@ Column {
                     text: root.visibleAdded.length + " " + I18n.t("eklendi", "added")
                     color: Theme.success
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeSmall
                     font.bold: true
                 }
 
@@ -793,7 +793,7 @@ Column {
                     text: root.visibleRemoved.length + " " + I18n.t("kaldırıldı", "removed")
                     color: root.visibleRemoved.length > 0 ? Theme.danger : Theme.textSecondary
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeSmall
                     font.bold: root.visibleRemoved.length > 0
                 }
 
@@ -803,7 +803,7 @@ Column {
                     text: I18n.t("Disk farkı: ", "Disk delta: ") + MaintenanceState.diffSummary.diskDelta
                     color: Theme.textPrimary
                     font.family: Theme.fontMono
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeSmall
                     font.bold: true
                 }
             }
@@ -839,7 +839,7 @@ Column {
                         text: I18n.t("Değişiklikler karşılaştırılıyor...", "Comparing restore points...")
                         color: Theme.accent
                         font.family: Theme.fontFamily
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontSizeNormal
                     }
 
                     Text {
@@ -850,7 +850,7 @@ Column {
                         text: MaintenanceState.diffError
                         color: Theme.danger
                         font.family: Theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontSizeSmall
                         wrapMode: Text.WordWrap
                     }
 
@@ -867,7 +867,7 @@ Column {
                         )
                         color: Theme.textSecondary
                         font.family: Theme.fontFamily
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontSizeNormal
                         wrapMode: Text.WordWrap
                     }
 
@@ -909,7 +909,7 @@ Column {
                                         text: dRow.labelTxt
                                         color: dRow.badgeCol
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                     }
                                 }
@@ -918,7 +918,7 @@ Column {
                                     text: dRow.modelData.name || ""
                                     color: Theme.textPrimary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 13
+                                    font.pixelSize: Theme.fontSizeNormal
                                     font.bold: true
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
@@ -931,7 +931,7 @@ Column {
                                         : (String(dRow.modelData.from || "") + "  →  " + String(dRow.modelData.to || ""))
                                     color: Theme.textSecondary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fontSizeSmall
                                     elide: Text.ElideRight
                                 }
                             }
@@ -954,7 +954,7 @@ Column {
                              root.hiddenInternalCount + " internal system units hidden for clarity")
                 color: Theme.textSecondary
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSizeXS
             }
 
             Item { Layout.fillWidth: true }
@@ -965,7 +965,7 @@ Column {
                     : I18n.t("Teknik detayları göster", "Show technical details")
                 color: Theme.accent
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSizeXS
                 font.bold: true
                 MouseArea {
                     anchors.fill: parent
@@ -1001,7 +1001,7 @@ Column {
                         : I18n.t("#" + MaintenanceState.selectedGen + " Noktasını Geçici Dene", "Temporarily Test #" + MaintenanceState.selectedGen)
                     color: root.pendingConfirmAction === "test" ? Theme.accentOn : Theme.textPrimary
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeSmall
                     font.bold: true
                 }
 
@@ -1040,7 +1040,7 @@ Column {
                         : I18n.t("#" + MaintenanceState.selectedGen + " Noktasına Geri Dön", "Restore Point #" + MaintenanceState.selectedGen)
                     color: root.pendingConfirmAction === "switch" ? Theme.accentOn : Theme.accent
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeSmall
                     font.bold: true
                 }
 
@@ -1072,7 +1072,7 @@ Column {
             )
             color: Theme.textSecondary
             font.family: Theme.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSizeXS
             wrapMode: Text.WordWrap
         }
 
@@ -1085,7 +1085,7 @@ Column {
             )
             color: Theme.textSecondary
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontSizeSmall
             wrapMode: Text.WordWrap
         }
     }

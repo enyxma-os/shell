@@ -22,7 +22,7 @@ Item {
             text: "󰝚"
             color: Theme.textMuted
             font.family: Theme.fontMono
-            font.pixelSize: 36
+            font.pixelSize: Theme.fontPx(36)
         }
 
         Text {
@@ -91,7 +91,7 @@ Item {
                         text: "󰝚"
                         color: Theme.accent
                         font.family: Theme.fontMono
-                        font.pixelSize: 44
+                        font.pixelSize: Theme.fontPx(44)
                         opacity: 0.7
                     }
                 }
@@ -292,7 +292,7 @@ Item {
                     color: pMa.containsMouse ? Theme.surfaceHover : Theme.surface1
                     border.width: 0
                     opacity: MediaState.canGoPrevious ? 1.0 : 0.4
-                    Text { anchors.centerIn: parent; text: "󰒮"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 15 }
+                    Text { anchors.centerIn: parent; text: "󰒮"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.iconSm }
                     MouseArea { id: pMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: MediaState.previous() }
                 }
 
@@ -300,7 +300,7 @@ Item {
                     implicitWidth: 44; implicitHeight: 34
                     radius: root.solid ? 0 : 17
                     color: ppMa.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent
-                    Text { anchors.centerIn: parent; text: MediaState.isPlaying ? "󰏤" : "󰐊"; color: Theme.accentOn; font.family: Theme.fontMono; font.pixelSize: 17; font.bold: true }
+                    Text { anchors.centerIn: parent; text: MediaState.isPlaying ? "󰏤" : "󰐊"; color: Theme.accentOn; font.family: Theme.fontMono; font.pixelSize: Theme.fontPx(17); font.bold: true }
                     MouseArea { id: ppMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: MediaState.togglePlayPause() }
                 }
 
@@ -310,7 +310,7 @@ Item {
                     color: nMa.containsMouse ? Theme.surfaceHover : Theme.surface1
                     border.width: 0
                     opacity: MediaState.canGoNext ? 1.0 : 0.4
-                    Text { anchors.centerIn: parent; text: "󰒭"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 15 }
+                    Text { anchors.centerIn: parent; text: "󰒭"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.iconSm }
                     MouseArea { id: nMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: MediaState.next() }
                 }
 

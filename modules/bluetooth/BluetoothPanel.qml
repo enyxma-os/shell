@@ -63,7 +63,7 @@ EnyxmaOverlayWindow {
                                 }
                                 color: BluetoothState.enabled ? Theme.accent : Theme.textMuted
                                 font.family: Theme.fontPanelBody
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                             }
 
@@ -88,7 +88,7 @@ EnyxmaOverlayWindow {
                                 text: BluetoothState.isScanning ? "…" : "↻"
                                 color: BluetoothState.isScanning ? Theme.accent : Theme.textSecondary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontSizeSmall
                             }
 
                             MouseArea {
@@ -118,7 +118,7 @@ EnyxmaOverlayWindow {
                             text: BluetoothState.lastError
                             color: Theme.danger
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSizeXS
                             elide: Text.ElideRight
                         }
                     }
@@ -149,7 +149,7 @@ EnyxmaOverlayWindow {
                                         : I18n.t("Bluetooth adaptörü kapalı", "Bluetooth adapter is off")
                                     color: Theme.textPrimary
                                     font.family: Theme.fontPanelBody
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fontSizeSmall
                                     font.bold: true
                                 }
 
@@ -169,7 +169,7 @@ EnyxmaOverlayWindow {
                                         text: I18n.t("Bluetooth'u Aç", "Enable Bluetooth")
                                         color: Theme.accent
                                         font.family: Theme.fontPanelBody
-                                        font.pixelSize: 12
+                                        font.pixelSize: Theme.fontSizeSmall
                                         font.bold: true
                                     }
 
@@ -211,7 +211,7 @@ EnyxmaOverlayWindow {
                                         text: root.deviceGlyph(devRow.modelData.icon)
                                         color: devRow.modelData.connected ? Theme.accent : Theme.textSecondary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 16
+                                        font.pixelSize: Theme.fontSizeLarge
                                     }
 
                                     Column {
@@ -223,7 +223,7 @@ EnyxmaOverlayWindow {
                                             text: devRow.modelData.name
                                             color: Theme.textPrimary
                                             font.family: Theme.fontPanelBody
-                                            font.pixelSize: 12
+                                            font.pixelSize: Theme.fontSizeSmall
                                             font.bold: devRow.modelData.connected
                                             elide: Text.ElideRight
                                         }
@@ -243,7 +243,7 @@ EnyxmaOverlayWindow {
                                             }
                                             color: devRow.modelData.connected ? Theme.accent : Theme.textSecondary
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fontSizeXS
                                             elide: Text.ElideRight
                                         }
                                     }
@@ -264,7 +264,7 @@ EnyxmaOverlayWindow {
                                                 : (devRow.modelData.paired ? I18n.t("Bağlan", "Connect") : I18n.t("Eşle", "Pair")))
                                             color: devRow.modelData.connected ? Theme.textPrimary : Theme.accent
                                             font.family: Theme.fontPanelBody
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fontSizeXS
                                             font.bold: true
                                         }
 
@@ -295,7 +295,7 @@ EnyxmaOverlayWindow {
                                             text: "󰆴"
                                             color: remMa.containsMouse ? Theme.danger : Theme.textMuted
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 12
+                                            font.pixelSize: Theme.fontSizeSmall
                                         }
 
                                         MouseArea {
@@ -317,7 +317,7 @@ EnyxmaOverlayWindow {
                                     : I18n.t("Kayıtlı veya yakında cihaz yok", "No paired or nearby devices")
                                 color: Theme.textMuted
                                 font.family: Theme.fontPanelBody
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontSizeSmall
                             }
                         }
                     }

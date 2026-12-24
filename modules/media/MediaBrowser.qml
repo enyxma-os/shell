@@ -228,7 +228,7 @@ PanelWindow {
                                 text: StyleTokens.isSolid ? "ENYXMA // MEDYA" : I18n.t("Medya Stüdyosu", "Media Studio")
                                 color: StyleTokens.isSolid ? Theme.accent : Theme.textPrimary
                                 font.family: Theme.fontDisplay
-                                font.pixelSize: 13
+                                font.pixelSize: Theme.fontSizeNormal
                                 font.bold: true
                                 font.letterSpacing: StyleTokens.isSolid ? 1.5 : 0.4
                             }
@@ -251,7 +251,7 @@ PanelWindow {
                                         text: I18n.t("EKRAN GÖRÜNTÜLERİ", "SCREENSHOTS")
                                         color: MediaBrowserState.mode === "screenshots" ? Theme.accent : Theme.textSecondary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: MediaBrowserState.mode === "screenshots"
                                     }
 
@@ -278,7 +278,7 @@ PanelWindow {
                                         text: I18n.t("KAYITLAR", "RECORDINGS")
                                         color: MediaBrowserState.mode === "videos" ? Theme.accent : Theme.textSecondary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: MediaBrowserState.mode === "videos"
                                     }
 
@@ -310,7 +310,7 @@ PanelWindow {
                                     text: "󰍉 " + modalRoot.filterText
                                     color: Theme.accent
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: true
                                 }
                             }
@@ -330,7 +330,7 @@ PanelWindow {
                                     text: I18n.t("+ YENİ ALINTI", "+ NEW SHOT")
                                     color: newShotMa.containsMouse ? Theme.accentOn : Theme.accent
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: true
                                 }
 
@@ -357,7 +357,7 @@ PanelWindow {
                                     text: I18n.t("● KAYIT", "● RECORD")
                                     color: recBtnMa.containsMouse ? Theme.accent : Theme.textSecondary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: true
                                 }
 
@@ -384,7 +384,7 @@ PanelWindow {
                                     text: "×"
                                     color: closeMa.containsMouse ? Theme.accent : Theme.textSecondary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 15
+                                    font.pixelSize: Theme.iconSm
                                 }
 
                                 MouseArea {
@@ -422,7 +422,7 @@ PanelWindow {
                                 text: MediaBrowserState.mode === "videos" ? "󰕧" : "󰄀"
                                 color: Theme.textMuted
                                 font.family: Theme.fontMono
-                                font.pixelSize: 36
+                                font.pixelSize: Theme.fontPx(36)
                             }
 
                             Text {
@@ -434,7 +434,7 @@ PanelWindow {
                                        : I18n.t("Henüz ekran görüntüsü yok — ~/Pictures/Screenshots", "No screenshots yet — ~/Pictures/Screenshots"))
                                 color: Theme.textSecondary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontSizeSmall
                             }
                         }
 
@@ -486,7 +486,7 @@ PanelWindow {
                                             anchors.centerIn: parent
                                             text: "▶"
                                             color: Theme.accent
-                                            font.pixelSize: 22
+                                            font.pixelSize: Theme.fontPx(22)
                                         }
                                     }
 
@@ -495,7 +495,7 @@ PanelWindow {
                                         text: modalRoot.currentItem ? modalRoot.currentItem.fileName : ""
                                         color: Theme.textPrimary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 14
+                                        font.pixelSize: Theme.fontPx(14)
                                         font.bold: true
                                     }
 
@@ -504,7 +504,7 @@ PanelWindow {
                                         text: I18n.t("Oynatmak için Enter veya tıkla", "Press Enter or click to play")
                                         color: Theme.textMuted
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.fontSizeXS
                                     }
                                 }
 
@@ -535,7 +535,7 @@ PanelWindow {
                                         text: MediaBrowserState.toastText
                                         color: Theme.accent
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                     }
                                 }
@@ -554,7 +554,7 @@ PanelWindow {
                                         text: modalRoot.currentItem ? modalRoot.currentItem.fileName : ""
                                         color: Theme.textPrimary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 12
+                                        font.pixelSize: Theme.fontSizeSmall
                                         font.bold: true
                                         elide: Text.ElideRight
                                         Layout.fillWidth: true
@@ -566,7 +566,7 @@ PanelWindow {
                                             : ""
                                         color: Theme.textMuted
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                     }
                                 }
 
@@ -587,7 +587,7 @@ PanelWindow {
                                             : I18n.t("GÖRSELİ KOPYALA", "COPY IMAGE")
                                         color: cpMa.containsMouse ? Theme.accentOn : Theme.textPrimary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                     }
 
@@ -616,7 +616,7 @@ PanelWindow {
                                         text: I18n.t("DÜZENLE", "ANNOTATE")
                                         color: edMa.containsMouse ? Theme.accent : Theme.textPrimary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                     }
 
@@ -644,7 +644,7 @@ PanelWindow {
                                         text: I18n.t("KLASÖR", "FOLDER")
                                         color: dirMa.containsMouse ? Theme.accent : Theme.textSecondary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                     }
 
                                     MouseArea {
@@ -671,7 +671,7 @@ PanelWindow {
                                         text: modalRoot.confirmDelete ? I18n.t("EMİN MİSİN?", "CONFIRM?") : I18n.t("SİL", "TRASH")
                                         color: modalRoot.confirmDelete ? Theme.textPrimary : (delMa.containsMouse ? Theme.danger : Theme.textSecondary)
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: modalRoot.confirmDelete
                                     }
 
@@ -757,7 +757,7 @@ PanelWindow {
                                         Layout.alignment: Qt.AlignHCenter
                                         text: "▶"
                                         color: thumbCard.selected ? Theme.accent : Theme.textSecondary
-                                        font.pixelSize: 16
+                                        font.pixelSize: Theme.fontSizeLarge
                                     }
 
                                     Text {
@@ -766,7 +766,7 @@ PanelWindow {
                                         text: thumbCard.modelData.fileName
                                         color: Theme.textPrimary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 9
+                                        font.pixelSize: Theme.fontSizeXS
                                         elide: Text.ElideMiddle
                                     }
                                 }

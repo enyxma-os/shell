@@ -77,7 +77,7 @@ Item {
             text: root.centerTitle
             color: Theme.textMuted
             font.family: Theme.fontMono
-            font.pixelSize: 10
+            font.pixelSize: Theme.fontSizeXS
         }
 
         Text {
@@ -85,7 +85,7 @@ Item {
             text: root.centerValue
             color: Theme.textPrimary
             font.family: Theme.fontMono
-            font.pixelSize: 13
+            font.pixelSize: Theme.fontSizeNormal
             font.bold: true
         }
     }

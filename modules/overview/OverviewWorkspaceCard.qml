@@ -128,7 +128,7 @@ Item {
                         text: card.wsId < 10 ? ("0" + card.wsId) : String(card.wsId)
                         color: card.isActive ? Theme.accent : Theme.textPrimary
                         font.family: Theme.fontMono
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                         anchors.verticalCenter: parent.verticalCenter
                     }
@@ -138,7 +138,7 @@ Item {
                         text: "· " + card.windowCount + " " + I18n.t("pencere", "win")
                         color: Theme.textSecondary
                         font.family: Theme.fontMono
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSizeXS
                         anchors.verticalCenter: parent.verticalCenter
                     }
                 }
@@ -230,7 +230,7 @@ Item {
                     text: card.wsId < 10 ? ("0" + card.wsId) : String(card.wsId)
                     color: card.highlighted ? Theme.accent : Theme.textMuted
                     font.family: Theme.fontDisplay
-                    font.pixelSize: 22
+                    font.pixelSize: Theme.fontPx(22)
                     font.bold: true
                     opacity: 0.55
                 }
@@ -463,7 +463,7 @@ Item {
                                         text: tileSlot.belongsHere ? (tileSlot.info.title || tileSlot.info.appName || "") : ""
                                         color: Theme.textPrimary
                                         font.family: Theme.fontPanelBody
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         elide: Text.ElideRight
                                     }
                                 }
@@ -554,7 +554,7 @@ Item {
                                     text: Theme.closeGlyph
                                     color: Theme.textPrimary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: true
                                 }
 
@@ -586,7 +586,7 @@ Item {
                     text: "+"
                     color: card.highlighted ? Theme.accent : Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: 28
+                    font.pixelSize: Theme.fontPx(28)
                     font.weight: Font.Light
                 }
 

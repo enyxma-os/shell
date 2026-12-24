@@ -229,9 +229,10 @@ RowLayout {
 
                 Item { Layout.fillHeight: true }
 
-                RowLayout {
+                Row {
                     spacing: 4
                     Text {
+                        id: calClockHm
                         text: TimeState.hours + ":" + TimeState.minutes
                         color: Theme.textPrimary
                         font.family: Theme.fontDisplay
@@ -244,8 +245,7 @@ RowLayout {
                         font.family: Theme.fontMono
                         font.pixelSize: Theme.fontPx(18)
                         font.bold: true
-                        Layout.alignment: Qt.AlignBottom
-                        Layout.bottomMargin: 6
+                        anchors.baseline: calClockHm.baseline
                     }
                 }
 

@@ -102,7 +102,7 @@ PanelWindow {
                 text: I18n.t("HIZLI AYARLAR & FORMAT", "QUICK SETTINGS & FORMAT")
                 color: Theme.textMuted
                 font.family: Theme.fontFamily
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontSizeXS
                 font.bold: true
                 Layout.alignment: Qt.AlignLeft
             }
@@ -144,7 +144,7 @@ PanelWindow {
                             anchors.centerIn: parent
                             text: "✓"
                             color: Theme.bgGlass
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: true
                             visible: TimeState.use24h
                         }
@@ -191,7 +191,7 @@ PanelWindow {
                             anchors.centerIn: parent
                             text: "✓"
                             color: Theme.bgGlass
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: true
                             visible: TimeState.showSeconds
                         }
@@ -290,7 +290,7 @@ PanelWindow {
                             text: FocusState.running ? I18n.t("Durdur", "Stop") : I18n.t("Başlat", "Start")
                             color: Theme.accentOn
                             font.family: Theme.fontFamily
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: true
                         }
 
@@ -316,14 +316,14 @@ PanelWindow {
 
                     Text {
                         text: "🔄"
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                     }
 
                     Text {
                         text: I18n.t("Hava Durumunu Güncelle", "Refresh Weather")
                         color: Theme.textSecondary
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                     }
                 }
 

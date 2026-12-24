@@ -479,8 +479,8 @@ Rectangle {
 
             Rectangle {
                 visible: NotificationState.notifications.length > 0
-                implicitWidth: notifCountTxt.implicitWidth + 6
-                implicitHeight: 16
+                implicitWidth: notifCountTxt.implicitWidth + 8
+                implicitHeight: Theme.scaled(18)
                 radius: root.solid ? 0 : Theme.radiusSmall
                 color: Theme.accent
 

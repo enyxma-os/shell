@@ -82,7 +82,7 @@ EnyxmaOverlayWindow {
                     text: ScreenTimeState.viewMode === "year" ? "󰃭" : (ScreenTimeState.viewMode === "settings" ? "󰒓" : "󰔟")
                     color: Theme.accent
                     font.family: Theme.fontMono
-                    font.pixelSize: 22
+                    font.pixelSize: Theme.fontPx(22)
                 }
 
                 ColumnLayout {
@@ -97,7 +97,7 @@ EnyxmaOverlayWindow {
                                 : ScreenTimeState.fmtCompact(ScreenTimeState.selectedTotal))
                         color: Theme.textPrimary
                         font.family: Theme.fontDisplay
-                        font.pixelSize: 18
+                        font.pixelSize: Theme.fontPx(18)
                         font.bold: true
                     }
 
@@ -109,7 +109,7 @@ EnyxmaOverlayWindow {
                                 : ScreenTimeState.selectedDateLabel)
                         color: Theme.textMuted
                         font.family: Theme.fontMono
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSizeXS
                     }
                 }
 
@@ -128,7 +128,7 @@ EnyxmaOverlayWindow {
                         text: ScreenTimeState.viewMode === "year" ? I18n.t("← Geri", "← Back") : I18n.t("Yıllık", "Year")
                         color: ScreenTimeState.viewMode === "year" ? Theme.accentOn : Theme.textPrimary
                         font.family: Theme.fontMono
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
 
@@ -154,7 +154,7 @@ EnyxmaOverlayWindow {
                         text: "󰒓"
                         color: ScreenTimeState.viewMode === "settings" ? Theme.accentOn : Theme.textSecondary
                         font.family: Theme.fontMono
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontSizeNormal
                     }
 
                     MouseArea {
@@ -187,7 +187,7 @@ EnyxmaOverlayWindow {
                             text: I18n.t("GÜNLÜK HEDEF", "DAILY GOAL") + " · " + ScreenTimeState.dailyGoalHours + I18n.t("s", "h")
                             color: Theme.textMuted
                             font.family: Theme.fontMono
-                            font.pixelSize: 9
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: true
                             Layout.fillWidth: true
                         }
@@ -195,7 +195,7 @@ EnyxmaOverlayWindow {
                             text: Math.round(ScreenTimeState.goalProgress * 100) + "%"
                             color: ScreenTimeState.goalReached ? Theme.danger : Theme.accent
                             font.family: Theme.fontMono
-                            font.pixelSize: 9
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: true
                         }
                     }
@@ -289,7 +289,7 @@ EnyxmaOverlayWindow {
                             text: "‹"
                             color: prevMa.containsMouse ? Theme.accent : Theme.textSecondary
                             font.family: Theme.fontMono
-                            font.pixelSize: 16
+                            font.pixelSize: Theme.fontSizeLarge
                             font.bold: true
                             MouseArea {
                                 id: prevMa
@@ -304,7 +304,7 @@ EnyxmaOverlayWindow {
                             text: ScreenTimeState.weekRangeLabel
                             color: Theme.textPrimary
                             font.family: Theme.fontMono
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: true
                         }
 
@@ -314,7 +314,7 @@ EnyxmaOverlayWindow {
                                 ? (nextMa.containsMouse ? Theme.accent : Theme.textSecondary)
                                 : Theme.textMuted
                             font.family: Theme.fontMono
-                            font.pixelSize: 16
+                            font.pixelSize: Theme.fontSizeLarge
                             font.bold: true
                             MouseArea {
                                 id: nextMa
@@ -331,15 +331,15 @@ EnyxmaOverlayWindow {
                             text: ScreenTimeState.fmtCompact(ScreenTimeState.weeklyTotal)
                             color: Theme.accent
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: true
                         }
                     }
 
                     RowLayout {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 96
-                        Layout.minimumHeight: 96
+                        Layout.preferredHeight: Theme.scaled(108)
+                        Layout.minimumHeight: Theme.scaled(108)
                         spacing: 6
 
                         Repeater {
@@ -383,7 +383,7 @@ EnyxmaOverlayWindow {
                                         text: wkBar.modelData.label
                                         color: wkBar.sel ? Theme.textPrimary : (wkBar.modelData.isToday ? Theme.accent : Theme.textMuted)
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 9
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: wkBar.sel || wkBar.modelData.isToday
                                     }
                                 }
@@ -496,7 +496,7 @@ EnyxmaOverlayWindow {
                                 text: mRow.modelData.label
                                 color: mRow.modelData.isCurrent ? Theme.accent : Theme.textSecondary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: mRow.modelData.isCurrent
                                 Layout.preferredWidth: 28
                             }
@@ -520,7 +520,7 @@ EnyxmaOverlayWindow {
                                 text: ScreenTimeState.fmtCompact(mRow.modelData.total)
                                 color: Theme.textPrimary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                                 Layout.preferredWidth: 52
                                 horizontalAlignment: Text.AlignRight
@@ -564,14 +564,14 @@ EnyxmaOverlayWindow {
                                     text: modelData.title
                                     color: Theme.textMuted
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 9
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: true
                                 }
                                 Text {
                                     text: modelData.value
                                     color: Theme.textPrimary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 15
+                                    font.pixelSize: Theme.iconSm
                                     font.bold: true
                                 }
                             }
@@ -607,7 +607,7 @@ EnyxmaOverlayWindow {
                             text: I18n.t("GÜNLÜK EKRAN SÜRESİ HEDEFİ", "DAILY SCREEN TIME GOAL")
                             color: Theme.textSecondary
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: true
                         }
 
@@ -638,7 +638,7 @@ EnyxmaOverlayWindow {
                                         text: gBtn.modelData.label
                                         color: gBtn.sel ? Theme.accentOn : Theme.textPrimary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: gBtn.sel
                                     }
 
@@ -674,7 +674,7 @@ EnyxmaOverlayWindow {
                             text: I18n.t("VERİ YÖNETİMİ", "DATA MANAGEMENT")
                             color: Theme.textSecondary
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: true
                         }
 
@@ -695,7 +695,7 @@ EnyxmaOverlayWindow {
                                     text: I18n.t("SEÇİLİ GÜNÜ SIFIRLA", "RESET DAY")
                                     color: Theme.textPrimary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: true
                                 }
 
@@ -721,7 +721,7 @@ EnyxmaOverlayWindow {
                                     text: I18n.t("TÜM GEÇMİŞİ SİL", "WIPE ALL")
                                     color: wipeMa.containsMouse ? Theme.accentOn : Theme.danger
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: true
                                 }
 
@@ -739,7 +739,7 @@ EnyxmaOverlayWindow {
                             text: ScreenTimeState.statePath
                             color: Theme.textMuted
                             font.family: Theme.fontMono
-                            font.pixelSize: 9
+                            font.pixelSize: Theme.fontSizeXS
                             elide: Text.ElideMiddle
                             Layout.fillWidth: true
                         }

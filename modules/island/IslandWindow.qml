@@ -298,7 +298,7 @@ PanelWindow {
                         text: "󰝚"
                         color: Theme.accent
                         font.family: Theme.fontMono
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontSizeNormal
                     }
                 }
 
@@ -496,7 +496,7 @@ PanelWindow {
                         text: "󰂚"
                         color: Theme.accent
                         font.family: Theme.fontMono
-                        font.pixelSize: 18
+                        font.pixelSize: Theme.fontPx(18)
                     }
                 }
 

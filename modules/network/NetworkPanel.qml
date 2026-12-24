@@ -82,7 +82,7 @@ EnyxmaOverlayWindow {
                                 text: NetworkState.wifiEnabled ? "Wi-Fi" : I18n.t("Kapalı", "Off")
                                 color: NetworkState.wifiEnabled ? Theme.accent : Theme.textMuted
                                 font.family: Theme.fontMono
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                             }
 
@@ -107,7 +107,7 @@ EnyxmaOverlayWindow {
                                 text: NetworkState.isScanning ? "…" : "↻"
                                 color: NetworkState.isScanning ? Theme.accent : Theme.textSecondary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontSizeSmall
                             }
 
                             MouseArea {
@@ -155,8 +155,8 @@ EnyxmaOverlayWindow {
 
                                 Rectangle {
                                     visible: NetworkState.isConnected && NetworkState.bandFromFreq(NetworkState.frequency) !== ""
-                                    implicitWidth: bandLbl.implicitWidth + 10
-                                    implicitHeight: 18
+                                    implicitWidth: bandLbl.implicitWidth + 12
+                                    implicitHeight: Theme.scaled(20)
                                     radius: Theme.radiusSmall
                                     color: Theme.surfaceActive
                                     border.color: Theme.accent
@@ -168,7 +168,7 @@ EnyxmaOverlayWindow {
                                         text: NetworkState.bandFromFreq(NetworkState.frequency)
                                         color: Theme.accent
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                     }
                                 }
 
@@ -250,7 +250,7 @@ EnyxmaOverlayWindow {
                                         text: "󰐲 QR"
                                         color: NetworkState.qrOpen ? Theme.accentOn : Theme.accent
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                     }
 
@@ -277,7 +277,7 @@ EnyxmaOverlayWindow {
                                         text: I18n.t("Kes", "Disconnect")
                                         color: discMa.containsMouse ? Theme.danger : Theme.textSecondary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                     }
 
                                     MouseArea {
@@ -296,10 +296,10 @@ EnyxmaOverlayWindow {
                                 visible: NetworkState.isConnected
                                 spacing: 12
 
-                                Text { text: "↓ " + NetworkState.formatRate(NetworkState.rxRate); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 11 }
-                                Text { text: "↑ " + NetworkState.formatRate(NetworkState.txRate); color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 11 }
+                                Text { text: "↓ " + NetworkState.formatRate(NetworkState.rxRate); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS }
+                                Text { text: "↑ " + NetworkState.formatRate(NetworkState.txRate); color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS }
                                 Item { Layout.fillWidth: true }
-                                Text { visible: NetworkState.linkSpeed.length > 0; text: NetworkState.linkSpeed; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 11 }
+                                Text { visible: NetworkState.linkSpeed.length > 0; text: NetworkState.linkSpeed; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS }
                             }
 
                             // Wi-Fi QR Paylaşım Kartı
@@ -324,7 +324,7 @@ EnyxmaOverlayWindow {
                                             text: "Wi-Fi QR · " + NetworkState.qrSsid
                                             color: Theme.accent
                                             font.family: Theme.fontPanelBody
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fontSizeXS
                                             font.bold: true
                                             elide: Text.ElideRight
                                             Layout.fillWidth: true
@@ -333,7 +333,7 @@ EnyxmaOverlayWindow {
                                             text: Theme.closeGlyph
                                             color: Theme.textSecondary
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fontSizeXS
                                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: NetworkState.closeWifiQr() }
                                         }
                                     }
@@ -361,7 +361,7 @@ EnyxmaOverlayWindow {
                                             text: NetworkState.qrBusy ? I18n.t("Üretiliyor...", "Generating...") : NetworkState.qrError
                                             color: Theme.bgDark
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fontSizeXS
                                         }
                                     }
                                 }
@@ -426,7 +426,7 @@ EnyxmaOverlayWindow {
                             text: NetworkState.actionError
                             color: Theme.danger
                             font.family: Theme.fontMono
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSizeXS
                             wrapMode: Text.WordWrap
                         }
 
@@ -497,7 +497,7 @@ EnyxmaOverlayWindow {
                                             text: I18n.pct(netItem.modelData.signal)
                                             color: netItem.modelData.inUse ? Theme.accent : Theme.textSecondary
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fontSizeXS
                                             Layout.preferredWidth: 34
                                         }
 
@@ -512,8 +512,8 @@ EnyxmaOverlayWindow {
                                         }
 
                                         Text { visible: NetworkState.connectingSsid === netItem.modelData.ssid; text: "…"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeSmall }
-                                        Text { visible: netItem.modelData.band !== ""; text: netItem.modelData.band; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 10 }
-                                        Text { visible: netItem.modelData.secured; text: "󰌾"; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 11 }
+                                        Text { visible: netItem.modelData.band !== ""; text: netItem.modelData.band; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS }
+                                        Text { visible: netItem.modelData.secured; text: "󰌾"; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS }
 
                                         Rectangle {
                                             visible: netItem.modelData.saved && !netItem.modelData.inUse
@@ -530,7 +530,7 @@ EnyxmaOverlayWindow {
                                                 text: I18n.t("Unut", "Forget")
                                                 color: forgetMa.containsMouse ? Theme.danger : Theme.textSecondary
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 10
+                                                font.pixelSize: Theme.fontSizeXS
                                             }
 
                                             MouseArea {
@@ -611,7 +611,7 @@ EnyxmaOverlayWindow {
                                             anchors.verticalCenter: parent.verticalCenter
                                             text: netRoot.showPassword ? "◉" : "◎"
                                             color: Theme.textSecondary
-                                            font.pixelSize: 12
+                                            font.pixelSize: Theme.fontSizeSmall
                                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: netRoot.showPassword = !netRoot.showPassword }
                                         }
                                     }
@@ -624,7 +624,7 @@ EnyxmaOverlayWindow {
                                         border.color: Theme.accent
                                         border.width: Theme.borderWidth
 
-                                        Text { id: connTxt; anchors.centerIn: parent; text: I18n.t("Bağlan", "Connect"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 11 }
+                                        Text { id: connTxt; anchors.centerIn: parent; text: I18n.t("Bağlan", "Connect"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS }
                                         MouseArea {
                                             anchors.fill: parent
                                             cursorShape: Qt.PointingHandCursor
@@ -650,7 +650,7 @@ EnyxmaOverlayWindow {
                                 text: netRoot.hiddenOpen ? I18n.t("▾ Gizli ağa bağlan", "▾ Connect to hidden network") : I18n.t("▸ Gizli ağa bağlan", "▸ Connect to hidden network")
                                 color: hiddenToggleMa.containsMouse ? Theme.accent : Theme.textSecondary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSizeXS
                                 MouseArea { id: hiddenToggleMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: netRoot.hiddenOpen = !netRoot.hiddenOpen }
                             }
                         }
@@ -714,7 +714,7 @@ EnyxmaOverlayWindow {
                                     color: Theme.surfaceActive
                                     border.color: Theme.accent
                                     border.width: Theme.borderWidth
-                                    Text { id: hidConnTxt; anchors.centerIn: parent; text: I18n.t("Bağlan", "Connect"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 11 }
+                                    Text { id: hidConnTxt; anchors.centerIn: parent; text: I18n.t("Bağlan", "Connect"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS }
                                     MouseArea {
                                         anchors.fill: parent
                                         cursorShape: Qt.PointingHandCursor
@@ -740,7 +740,7 @@ EnyxmaOverlayWindow {
                             spacing: 4
 
                             Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle }
-                            Text { text: "VPN / WIREGUARD"; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
+                            Text { text: "VPN / WIREGUARD"; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
 
                             Repeater {
                                 model: NetworkState.vpnProfiles
@@ -758,7 +758,7 @@ EnyxmaOverlayWindow {
                                         anchors.fill: parent
                                         anchors.leftMargin: 8; anchors.rightMargin: 8
                                         Text { text: vpnRow.modelData.name; color: vpnRow.modelData.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeSmall; elide: Text.ElideRight; Layout.fillWidth: true }
-                                        Text { text: vpnRow.modelData.active ? I18n.t("Açık", "On") : I18n.t("Kapalı", "Off"); color: vpnRow.modelData.active ? Theme.success : Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 11 }
+                                        Text { text: vpnRow.modelData.active ? I18n.t("Açık", "On") : I18n.t("Kapalı", "Off"); color: vpnRow.modelData.active ? Theme.success : Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS }
                                     }
 
                                     MouseArea {
@@ -788,7 +788,7 @@ EnyxmaOverlayWindow {
                                 font.bold: true
                                 Layout.fillWidth: true
                             }
-                            Text { text: NetworkState.dnsBusy ? I18n.t("uygulanıyor...", "applying...") : ""; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 11; visible: NetworkState.dnsBusy }
+                            Text { text: NetworkState.dnsBusy ? I18n.t("uygulanıyor...", "applying...") : ""; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; visible: NetworkState.dnsBusy }
                         }
 
                         RowLayout {
@@ -817,7 +817,7 @@ EnyxmaOverlayWindow {
                                     border.color: active ? Theme.accent : (dnsBtnMa.containsMouse ? Theme.accent : Theme.borderSubtle)
                                     border.width: Theme.borderWidth
 
-                                    Text { anchors.centerIn: parent; text: dnsBtn.modelData.label; color: dnsBtn.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10 }
+                                    Text { anchors.centerIn: parent; text: dnsBtn.modelData.label; color: dnsBtn.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS }
 
                                     MouseArea {
                                         id: dnsBtnMa
@@ -847,7 +847,7 @@ EnyxmaOverlayWindow {
                             text: I18n.t("Aktif: ", "Active: ") + NetworkState.dnsServers.join(", ")
                             color: Theme.textMuted
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                             elide: Text.ElideRight
                         }
 
@@ -890,7 +890,7 @@ EnyxmaOverlayWindow {
                                 border.color: Theme.accent
                                 border.width: Theme.borderWidth
 
-                                Text { id: saveDnsTxt; anchors.centerIn: parent; text: I18n.t("Kaydet", "Save"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 11 }
+                                Text { id: saveDnsTxt; anchors.centerIn: parent; text: I18n.t("Kaydet", "Save"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS }
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
@@ -912,11 +912,11 @@ EnyxmaOverlayWindow {
                             border.color: Theme.accent
                             border.width: Theme.borderWidth
 
-                            Text { anchors.centerIn: parent; text: I18n.t("Yeniden Bağlan ve DNS'i Uygula", "Reconnect & Apply DNS"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 11 }
+                            Text { anchors.centerIn: parent; text: I18n.t("Yeniden Bağlan ve DNS'i Uygula", "Reconnect & Apply DNS"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; enabled: !NetworkState.dnsBusy; onClicked: NetworkState.reconnect() }
                         }
 
-                        Text { Layout.fillWidth: true; visible: NetworkState.dnsError.length > 0; text: NetworkState.dnsError; color: Theme.danger; font.family: Theme.fontMono; font.pixelSize: 11 }
+                        Text { Layout.fillWidth: true; visible: NetworkState.dnsError.length > 0; text: NetworkState.dnsError; color: Theme.danger; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS }
 
                         Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle; opacity: 0.5 }
 
@@ -945,7 +945,7 @@ EnyxmaOverlayWindow {
                                     text: NetworkState.speedRunning ? I18n.t("Durdur", "Stop") : I18n.t("Başlat", "Start")
                                     color: NetworkState.isConnected ? Theme.accent : Theme.textMuted
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: true
                                 }
 
@@ -970,26 +970,26 @@ EnyxmaOverlayWindow {
 
                             RowLayout {
                                 Layout.fillWidth: true
-                                Text { text: I18n.t("Sunucu", "Server"); color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 11; Layout.preferredWidth: 80 }
-                                Text { text: NetworkState.speedEdgeText; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true }
+                                Text { text: I18n.t("Sunucu", "Server"); color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; Layout.preferredWidth: 80 }
+                                Text { text: NetworkState.speedEdgeText; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; elide: Text.ElideRight; Layout.fillWidth: true }
                             }
                             RowLayout {
                                 Layout.fillWidth: true
-                                Text { text: I18n.t("Gecikme", "Latency"); color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 11; Layout.preferredWidth: 80 }
-                                Text { text: NetworkState.speedPhase === "latency" ? I18n.t("Ölçülüyor...", "Measuring...") : (NetworkState.speedPingMs > 0 ? (NetworkState.speedPingMs.toFixed(1) + " ms") : "—"); color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 11; Layout.fillWidth: true }
+                                Text { text: I18n.t("Gecikme", "Latency"); color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; Layout.preferredWidth: 80 }
+                                Text { text: NetworkState.speedPhase === "latency" ? I18n.t("Ölçülüyor...", "Measuring...") : (NetworkState.speedPingMs > 0 ? (NetworkState.speedPingMs.toFixed(1) + " ms") : "—"); color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; Layout.fillWidth: true }
                             }
                             RowLayout {
                                 Layout.fillWidth: true
-                                Text { text: I18n.t("İndirme", "Download"); color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 11; Layout.preferredWidth: 80 }
-                                Text { text: NetworkState.speedPhase === "download" ? I18n.t("Ölçülüyor...", "Measuring...") : (NetworkState.speedDownloadMbps > 0 ? (NetworkState.speedDownloadMbps.toFixed(1) + " Mbps") : "—"); color: NetworkState.speedDownloadMbps > 0 ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 11; Layout.fillWidth: true }
+                                Text { text: I18n.t("İndirme", "Download"); color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; Layout.preferredWidth: 80 }
+                                Text { text: NetworkState.speedPhase === "download" ? I18n.t("Ölçülüyor...", "Measuring...") : (NetworkState.speedDownloadMbps > 0 ? (NetworkState.speedDownloadMbps.toFixed(1) + " Mbps") : "—"); color: NetworkState.speedDownloadMbps > 0 ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; Layout.fillWidth: true }
                             }
                             RowLayout {
                                 Layout.fillWidth: true
-                                Text { text: I18n.t("Yükleme", "Upload"); color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 11; Layout.preferredWidth: 80 }
-                                Text { text: NetworkState.speedPhase === "upload" ? I18n.t("Ölçülüyor...", "Measuring...") : (NetworkState.speedUploadMbps > 0 ? (NetworkState.speedUploadMbps.toFixed(1) + " Mbps") : "—"); color: NetworkState.speedUploadMbps > 0 ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 11; Layout.fillWidth: true }
+                                Text { text: I18n.t("Yükleme", "Upload"); color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; Layout.preferredWidth: 80 }
+                                Text { text: NetworkState.speedPhase === "upload" ? I18n.t("Ölçülüyor...", "Measuring...") : (NetworkState.speedUploadMbps > 0 ? (NetworkState.speedUploadMbps.toFixed(1) + " Mbps") : "—"); color: NetworkState.speedUploadMbps > 0 ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; Layout.fillWidth: true }
                             }
-                            Text { Layout.fillWidth: true; visible: NetworkState.speedPhase === "success" && NetworkState.speedLastStamp.length > 0; text: I18n.t("Tamamlandı · ", "Completed · ") + NetworkState.speedLastStamp; color: Theme.success; font.family: Theme.fontMono; font.pixelSize: 11 }
-                            Text { Layout.fillWidth: true; visible: NetworkState.speedErrorText.length > 0; text: NetworkState.speedErrorText; color: Theme.danger; font.family: Theme.fontMono; font.pixelSize: 11 }
+                            Text { Layout.fillWidth: true; visible: NetworkState.speedPhase === "success" && NetworkState.speedLastStamp.length > 0; text: I18n.t("Tamamlandı · ", "Completed · ") + NetworkState.speedLastStamp; color: Theme.success; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS }
+                            Text { Layout.fillWidth: true; visible: NetworkState.speedErrorText.length > 0; text: NetworkState.speedErrorText; color: Theme.danger; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS }
                         }
                     }
 

@@ -27,7 +27,7 @@ ColumnLayout {
                 text: I18n.t("MEDYA İNDİRİCİ", "MEDIA DOWNLOADER")
                 color: Theme.textPrimary
                 font.family: StyleTokens.isSolid ? Theme.fontMono : Theme.fontDisplay
-                font.pixelSize: 15
+                font.pixelSize: Theme.iconSm
                 font.bold: true
             }
 
@@ -57,7 +57,7 @@ ColumnLayout {
                     text: "󰈰"
                     color: ToolsState.isCompressing ? Theme.accent : Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeSmall
                 }
 
                 Text {
@@ -98,7 +98,7 @@ ColumnLayout {
                     text: "󰉋"
                     color: Theme.accent
                     font.family: Theme.fontMono
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSizeSmall
                 }
 
                 Text {
@@ -139,7 +139,7 @@ ColumnLayout {
                 text: "󰌷"
                 color: urlInput.activeFocus ? Theme.accent : Theme.textSecondary
                 font.family: Theme.fontMono
-                font.pixelSize: 14
+                font.pixelSize: Theme.fontPx(14)
             }
 
             TextInput {
@@ -181,7 +181,7 @@ ColumnLayout {
                     text: "✕"
                     color: Theme.textMuted
                     font.family: Theme.fontMono
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSizeXS
                 }
 
                 MouseArea {
@@ -356,7 +356,7 @@ ColumnLayout {
                     text: "󰇚"
                     color: dlBtn.canStart ? (dlBtnMa.containsMouse ? Theme.accentOn : Theme.accent) : Theme.textMuted
                     font.family: Theme.fontMono
-                    font.pixelSize: 14
+                    font.pixelSize: Theme.fontPx(14)
                 }
 
                 Text {
@@ -538,7 +538,7 @@ ColumnLayout {
                         text: "󰈙"
                         color: Theme.accent
                         font.family: Theme.fontMono
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontSizeSmall
                     }
 
                     Text {
@@ -561,7 +561,7 @@ ColumnLayout {
                             text: "✕"
                             color: rmMa.containsMouse ? Theme.danger : Theme.textMuted
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                         }
 
                         MouseArea {

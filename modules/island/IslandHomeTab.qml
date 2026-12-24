@@ -30,12 +30,18 @@ RowLayout {
 
         onPercentChanged: canvas.requestPaint()
         onRingColorChanged: canvas.requestPaint()
+        onWidthChanged: canvas.requestPaint()
+        onHeightChanged: canvas.requestPaint()
 
         Canvas {
             id: canvas
             anchors.fill: parent
+            Component.onCompleted: requestPaint()
+            onAvailableChanged: if (available) requestPaint()
             onPaint: {
+                if (width <= 0 || height <= 0) return
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 var cx = width / 2
                 var cy = height / 2
@@ -46,16 +52,17 @@ RowLayout {
                 ctx.lineWidth = 4
                 ctx.lineCap = "round"
 
-                // Zemin halkasi
+                // Zemin halkasi (Solid ve Glass'ta her zaman net gorunur)
                 ctx.beginPath()
                 ctx.arc(cx, cy, rad, 0, Math.PI * 2, false)
-                ctx.strokeStyle = Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35)
+                ctx.strokeStyle = Qt.rgba(Theme.textSecondary.r, Theme.textSecondary.g, Theme.textSecondary.b, 0.28)
                 ctx.stroke()
 
-                // Dolu yay
-                if (frac > 0.01) {
+                // Dolu yay (dusuk yuzdelerde de en az ince bir belirti cizer)
+                if (frac > 0.005) {
+                    var sweep = Math.max(0.14, Math.PI * 2 * frac)
                     ctx.beginPath()
-                    ctx.arc(cx, cy, rad, start, start + Math.PI * 2 * frac, false)
+                    ctx.arc(cx, cy, rad, start, start + sweep, false)
                     ctx.strokeStyle = rg.ringColor
                     ctx.stroke()
                 }
@@ -268,7 +275,7 @@ RowLayout {
                             text: "󰝚"
                             color: Theme.accent
                             font.family: Theme.fontMono
-                            font.pixelSize: 20
+                            font.pixelSize: Theme.fontPx(20)
                         }
                     }
 
@@ -340,9 +347,10 @@ RowLayout {
 
                 Item { Layout.fillHeight: true }
 
-                RowLayout {
+                Row {
                     spacing: 4
                     Text {
+                        id: homeClockHm
                         text: TimeState.hours + ":" + TimeState.minutes
                         color: Theme.textPrimary
                         font.family: Theme.fontDisplay
@@ -355,8 +363,7 @@ RowLayout {
                         font.family: Theme.fontMono
                         font.pixelSize: Theme.fontSizeLarge
                         font.bold: true
-                        Layout.alignment: Qt.AlignBottom
-                        Layout.bottomMargin: 4
+                        anchors.baseline: homeClockHm.baseline
                     }
                 }
 
@@ -374,7 +381,7 @@ RowLayout {
         // Alt kart: Odak / Kronometre (hangisi aktifse onu net gosterir)
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: Theme.scaled(96)
+            Layout.preferredHeight: Theme.scaled(104)
             radius: root.cardRadius
             color: focusCardMa.containsMouse ? Theme.surfaceHover : Theme.surface1
             border.width: root.solid ? 1 : 0
@@ -390,7 +397,7 @@ RowLayout {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 13
+                anchors.margins: 11
                 spacing: 4
 
                 RowLayout {

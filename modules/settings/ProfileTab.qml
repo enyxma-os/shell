@@ -50,7 +50,7 @@ Flickable {
                     text: "ENYXMA OS // " + I18n.upper(StyleTokens.profileLabel) + " · " + I18n.upper(ColorPalette.activePaletteName(I18n.isEn))
                     color: Theme.accent
                     font.family: Theme.fontMono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontSizeXS
                     font.bold: true
                     font.letterSpacing: 1.4
                 }
@@ -59,7 +59,7 @@ Flickable {
                     text: root.userName
                     color: Theme.textPrimary
                     font.family: Theme.fontDisplay
-                    font.pixelSize: 34
+                    font.pixelSize: Theme.fontPx(34)
                     font.bold: true
                     elide: Text.ElideRight
                     width: parent.width
@@ -69,7 +69,7 @@ Flickable {
                     text: "@" + SettingsState.nixosHost + "  ·  " + SettingsState.nixosVersion + (SettingsState.isNixos ? (" · #" + SettingsState.nixosGeneration) : "")
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSizeXS
                     elide: Text.ElideRight
                     width: parent.width
                 }
@@ -103,14 +103,14 @@ Flickable {
                         text: "󰈈"
                         color: Theme.accent
                         font.family: Theme.fontMono
-                        font.pixelSize: 28
+                        font.pixelSize: Theme.fontPx(28)
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: "ENYXMA"
                         color: Theme.textSecondary
                         font.family: Theme.fontDisplay
-                        font.pixelSize: 8
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                         font.letterSpacing: 1.2
                     }
@@ -140,9 +140,9 @@ Flickable {
                     clip: true
                     spacing: 2
 
-                    Text { text: modelData.label; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true; font.letterSpacing: 0.8 }
-                    Text { text: modelData.value; color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: 24; font.bold: true }
-                    Text { width: parent.width; text: modelData.sub; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 10; elide: Text.ElideRight }
+                    Text { text: modelData.label; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true; font.letterSpacing: 0.8 }
+                    Text { text: modelData.value; color: Theme.textPrimary; font.family: Theme.fontDisplay; font.pixelSize: Theme.fontPx(24); font.bold: true }
+                    Text { width: parent.width; text: modelData.sub; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; elide: Text.ElideRight }
                 }
             }
         }
@@ -170,8 +170,8 @@ Flickable {
 
                     RowLayout {
                         anchors.fill: parent
-                        Text { text: modelData.k; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true; Layout.preferredWidth: 160 }
-                        Text { text: modelData.v; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 11; Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight }
+                        Text { text: modelData.k; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true; Layout.preferredWidth: 160 }
+                        Text { text: modelData.v; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight }
                     }
 
                     Rectangle {
@@ -191,7 +191,7 @@ Flickable {
                 text: I18n.t("AKTİF TEMA PALETİ", "ACTIVE THEME PALETTE")
                 color: Theme.textMuted
                 font.family: Theme.fontMono
-                font.pixelSize: 9
+                font.pixelSize: Theme.fontSizeXS
                 font.bold: true
                 font.letterSpacing: 0.8
             }

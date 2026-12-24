@@ -43,7 +43,7 @@ Flickable {
             Column {
                 width: parent.width; spacing: 5; topPadding: 4
                 opacity: SettingsState.idleEnabled ? 1.0 : 0.45
-                Text { text: I18n.t("EKRANI KİLİTLE", "LOCK SCREEN"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                Text { text: I18n.t("EKRANI KİLİTLE", "LOCK SCREEN"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                 RowLayout {
                     width: parent.width; spacing: 6
                     Repeater {
@@ -55,7 +55,7 @@ Flickable {
                             Layout.fillWidth: true; implicitHeight: 28; radius: root.r
                             color: active ? Theme.surfaceActive : (lockMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
                             border.color: active ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.32); border.width: 1
-                            Text { anchors.centerIn: parent; text: lockChip.modelData === 0 ? I18n.t("KAPALI", "OFF") : (lockChip.modelData + I18n.t(" DK", " M")); color: lockChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: lockChip.active }
+                            Text { anchors.centerIn: parent; text: lockChip.modelData === 0 ? I18n.t("KAPALI", "OFF") : (lockChip.modelData + I18n.t(" DK", " M")); color: lockChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: lockChip.active }
                             MouseArea { id: lockMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.setIdleSetting("idleLockMin", lockChip.modelData, I18n.t("Kilit süresi güncellendi", "Lock timeout updated")) }
                         }
                     }
@@ -65,7 +65,7 @@ Flickable {
             Column {
                 width: parent.width; spacing: 5; topPadding: 4
                 opacity: SettingsState.idleEnabled ? 1.0 : 0.45
-                Text { text: I18n.t("EKRANI KAPAT", "SCREEN OFF"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                Text { text: I18n.t("EKRANI KAPAT", "SCREEN OFF"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                 RowLayout {
                     width: parent.width; spacing: 6
                     Repeater {
@@ -77,7 +77,7 @@ Flickable {
                             Layout.fillWidth: true; implicitHeight: 28; radius: root.r
                             color: active ? Theme.surfaceActive : (dpmsMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
                             border.color: active ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.32); border.width: 1
-                            Text { anchors.centerIn: parent; text: dpmsChip.modelData === 0 ? I18n.t("KAPALI", "OFF") : (dpmsChip.modelData + I18n.t(" DK", " M")); color: dpmsChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: dpmsChip.active }
+                            Text { anchors.centerIn: parent; text: dpmsChip.modelData === 0 ? I18n.t("KAPALI", "OFF") : (dpmsChip.modelData + I18n.t(" DK", " M")); color: dpmsChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: dpmsChip.active }
                             MouseArea { id: dpmsMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.setIdleSetting("idleScreenOffMin", dpmsChip.modelData, I18n.t("Ekran kapatma süresi güncellendi", "Screen-off timeout updated")) }
                         }
                     }
@@ -87,7 +87,7 @@ Flickable {
             Column {
                 width: parent.width; spacing: 5; topPadding: 4
                 opacity: SettingsState.idleEnabled ? 1.0 : 0.45
-                Text { text: I18n.t("SİSTEMİ UYUT", "SUSPEND SYSTEM"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                Text { text: I18n.t("SİSTEMİ UYUT", "SUSPEND SYSTEM"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                 RowLayout {
                     width: parent.width; spacing: 6
                     Repeater {
@@ -99,7 +99,7 @@ Flickable {
                             Layout.fillWidth: true; implicitHeight: 28; radius: root.r
                             color: active ? Theme.surfaceActive : (suspMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
                             border.color: active ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.32); border.width: 1
-                            Text { anchors.centerIn: parent; text: suspChip.modelData === 0 ? I18n.t("KAPALI", "OFF") : (suspChip.modelData + I18n.t(" DK", " M")); color: suspChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: suspChip.active }
+                            Text { anchors.centerIn: parent; text: suspChip.modelData === 0 ? I18n.t("KAPALI", "OFF") : (suspChip.modelData + I18n.t(" DK", " M")); color: suspChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: suspChip.active }
                             MouseArea { id: suspMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.setIdleSetting("idleSuspendMin", suspChip.modelData, I18n.t("Uyku süresi güncellendi", "Suspend timeout updated")) }
                         }
                     }
@@ -123,7 +123,7 @@ Flickable {
 
             Column {
                 width: parent.width; spacing: 5; topPadding: 4
-                Text { text: I18n.t("BİLDİRİM SÜRESİ", "TOAST DURATION"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                Text { text: I18n.t("BİLDİRİM SÜRESİ", "TOAST DURATION"); color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                 RowLayout {
                     width: parent.width; spacing: 6
                     Repeater {
@@ -135,7 +135,7 @@ Flickable {
                             Layout.fillWidth: true; implicitHeight: 28; radius: root.r
                             color: active ? Theme.surfaceActive : (ntMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
                             border.color: active ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.32); border.width: 1
-                            Text { anchors.centerIn: parent; text: ntChip.modelData + I18n.t(" SN", " S"); color: ntChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: ntChip.active }
+                            Text { anchors.centerIn: parent; text: ntChip.modelData + I18n.t(" SN", " S"); color: ntChip.active ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: ntChip.active }
                             MouseArea { id: ntMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.setNotifTimeout(ntChip.modelData) }
                         }
                     }

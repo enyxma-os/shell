@@ -86,7 +86,7 @@ Item {
                 ? (btn.danger ? Theme.danger : Theme.accent)
                 : (btn.hovered ? Theme.textPrimary : Theme.textSecondary)
             font.family: Theme.fontMono
-            font.pixelSize: StyleTokens.isSolid ? Theme.fontSizeNormal : 12
+            font.pixelSize: StyleTokens.isSolid ? Theme.fontSizeNormal : Theme.fontSizeSmall
         }
 
         MouseArea {
@@ -181,7 +181,7 @@ Item {
                 text: "󰅶"
                 color: Theme.accent
                 font.family: Theme.fontMono
-                font.pixelSize: StyleTokens.isSolid ? Theme.fontSizeNormal : 12
+                font.pixelSize: StyleTokens.isSolid ? Theme.fontSizeNormal : Theme.fontSizeSmall
             }
 
             MouseArea {

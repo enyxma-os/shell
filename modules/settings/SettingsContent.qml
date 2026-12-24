@@ -120,7 +120,7 @@ Item {
                     color: Theme.surface1
                     border.color: Theme.accent
                     border.width: 1
-                    Text { anchors.centerIn: parent; text: "󰈈"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 15 }
+                    Text { anchors.centerIn: parent; text: "󰈈"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.iconSm }
                 }
 
                 Column {
@@ -217,7 +217,7 @@ Item {
                         text: "✕"
                         color: Theme.textMuted
                         font.family: Theme.fontMono
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSizeXS
                         MouseArea {
                             anchors.fill: parent
                             anchors.margins: -4
@@ -342,7 +342,7 @@ Item {
                             text: srRow.modelData.title
                             color: Theme.textPrimary
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSizeXS
                             elide: Text.ElideRight
                         }
 
@@ -367,7 +367,7 @@ Item {
                     text: I18n.t("Sonuç bulunamadı", "No results found")
                     color: Theme.textMuted
                     font.family: Theme.fontMono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontSizeXS
                 }
             }
 
@@ -382,7 +382,7 @@ Item {
                     text: I18n.upper(StyleTokens.profileLabel) + " · " + I18n.upper(ColorPalette.activePaletteName(I18n.isEn))
                     color: Theme.accent
                     font.family: Theme.fontMono
-                    font.pixelSize: 9
+                    font.pixelSize: Theme.fontSizeXS
                     font.bold: true
                 }
 
@@ -392,7 +392,7 @@ Item {
                     text: I18n.t("ESC KAPAT", "ESC CLOSE")
                     color: Theme.textMuted
                     font.family: Theme.fontMono
-                    font.pixelSize: 9
+                    font.pixelSize: Theme.fontSizeXS
                 }
             }
         }
@@ -440,7 +440,7 @@ Item {
                             text: StyleTokens.isSolid ? I18n.upper(root.currentNav.title) : root.currentNav.title
                             color: Theme.textPrimary
                             font.family: StyleTokens.isSolid ? Theme.fontMono : Theme.fontDisplay
-                            font.pixelSize: StyleTokens.isSolid ? 15 : 17
+                            font.pixelSize: StyleTokens.isSolid ? Theme.fontPx(15) : Theme.fontPx(17)
                             font.bold: true
                             font.letterSpacing: StyleTokens.isSolid ? 0.8 : 0
                             elide: Text.ElideRight
@@ -453,7 +453,7 @@ Item {
                                 ? Theme.success
                                 : Theme.textSecondary
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSizeXS
                             elide: Text.ElideRight
                             width: parent.width
                         }
@@ -464,7 +464,7 @@ Item {
                         visible: SettingsState.canUndo
                         Layout.alignment: Qt.AlignVCenter
                         implicitWidth: undoBtnTxt.implicitWidth + 16
-                        height: 28
+                        height: Theme.scaled(30)
                         radius: root.r
                         color: undoBtnMa.containsMouse ? Theme.surfaceActive : Theme.surface1
                         border.color: Theme.accent
@@ -476,7 +476,7 @@ Item {
                             text: "↩ " + I18n.t("GERİ AL", "UNDO")
                             color: Theme.accent
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: true
                         }
 
@@ -493,7 +493,7 @@ Item {
                     Rectangle {
                         Layout.alignment: Qt.AlignVCenter
                         implicitWidth: resetBtnTxt.implicitWidth + 16
-                        height: 28
+                        height: Theme.scaled(30)
                         radius: root.r
                         color: contentArea.confirmReset
                             ? Theme.danger
@@ -511,7 +511,7 @@ Item {
                                 ? Theme.accentOn
                                 : (resetBtnMa.containsMouse ? Theme.danger : Theme.textSecondary)
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: true
                         }
 
@@ -535,10 +535,10 @@ Item {
 
                     Rectangle {
                         Layout.alignment: Qt.AlignVCenter
-                        width: 28; height: 28
+                        width: Theme.scaled(30); height: Theme.scaled(30)
                         radius: root.r
                         color: closeMa.containsMouse ? Theme.surfaceHover : "transparent"
-                        Text { anchors.centerIn: parent; text: "✕"; color: closeMa.containsMouse ? Theme.textPrimary : Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 12 }
+                        Text { anchors.centerIn: parent; text: "✕"; color: closeMa.containsMouse ? Theme.textPrimary : Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeSmall }
                         MouseArea { id: closeMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.close() }
                     }
                 }

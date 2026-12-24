@@ -23,7 +23,7 @@ Flickable {
             { prop: "showWindowTitle",  icon: "󰖯", label: I18n.t("Aktif Pencere Adı", "Active Window Title"), desc: I18n.t("Odaktaki pencere başlığını gösterir", "Shows the focused window title") },
             { prop: "showClock",           icon: "󰥔", label: I18n.t("Saat ve Hava Durumu", "Clock & Weather"),      desc: I18n.t("Tarih, saat ve canlı sıcaklık bilgisi", "Date, time, and live weather") },
             { prop: "centerQuickShelf",    icon: "󰅶", label: I18n.t("Merkez Hızlı Raf", "Center Quick Shelf"),      desc: I18n.t("Klasik saat modunda hızlı araç rafını açar", "Reveal quick tools on classic clock hover") },
-            { prop: "enableIsland",        icon: "✦",  label: I18n.t("Enyxma Island Kokpit", "Enyxma Island Cockpit"), desc: I18n.t("Klasik saat paneli yerine üst ortadan açılan canlı kokpit adası", "Replace classic clock panel with morphing top-center cockpit") },
+            { prop: "enableIsland",        icon: "󱂬", label: I18n.t("Enyxma Island Kokpit", "Enyxma Island Cockpit"), desc: I18n.t("Klasik saat paneli yerine üst ortadan açılan canlı kokpit adası", "Replace classic clock panel with morphing top-center cockpit") },
             { prop: "enableAudioSpectrum", icon: "󰐰", label: I18n.t("Canlı Ses Spektrumu", "Live Audio Spectrum"),  desc: I18n.t("Ada içinde 24 bantlı gerçek zamanlı PipeWire CAVA dalgaları", "24-band real-time PipeWire CAVA spectrum inside the Island") },
             { prop: "islandNotifications", icon: "󰂚", label: I18n.t("Ada Bildirimleri", "Island Notifications"),    desc: I18n.t("Normal bildirimleri sağ üst panellere binmeden Ada'dan indirir", "Drop standard alerts from the Island without overlapping right panels") }
         ]
@@ -138,7 +138,7 @@ Flickable {
                 implicitWidth: resetBarTxt.implicitWidth + 14; height: 22; radius: StyleTokens.isSolid ? 0 : 6
                 color: resetBarMa.containsMouse ? Theme.surfaceHover : Theme.surface2
                 border.color: resetBarMa.containsMouse ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.4); border.width: 1
-                Text { id: resetBarTxt; anchors.centerIn: parent; text: I18n.t("SIRAYI SIFIRLA", "RESET ORDER"); color: resetBarMa.containsMouse ? Theme.accent : Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                Text { id: resetBarTxt; anchors.centerIn: parent; text: I18n.t("SIRAYI SIFIRLA", "RESET ORDER"); color: resetBarMa.containsMouse ? Theme.accent : Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                 MouseArea { id: resetBarMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsState.resetBarOrder() }
             }
 
@@ -167,15 +167,15 @@ Flickable {
 
                     RowLayout {
                         anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12; spacing: 10
-                        Text { text: barRow.modelData.icon; color: barRow.isOn ? Theme.accent : Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 15 }
+                        Text { text: barRow.modelData.icon; color: barRow.isOn ? Theme.accent : Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.iconSm }
                         Column {
                             Layout.fillWidth: true; spacing: 2
                             Text {
                                 width: parent.width
                                 text: StyleTokens.isSolid ? I18n.upper(barRow.modelData.label) : barRow.modelData.label
-                                color: Theme.textPrimary; font.family: StyleTokens.isSolid ? Theme.fontMono : Theme.fontFamily; font.pixelSize: 12; font.bold: true; elide: Text.ElideRight
+                                color: Theme.textPrimary; font.family: StyleTokens.isSolid ? Theme.fontMono : Theme.fontFamily; font.pixelSize: Theme.fontSizeSmall; font.bold: true; elide: Text.ElideRight
                             }
-                            Text { width: parent.width; text: barRow.modelData.desc; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; elide: Text.ElideRight }
+                            Text { width: parent.width; text: barRow.modelData.desc; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSizeXS; elide: Text.ElideRight }
                         }
                         Row {
                             spacing: 4
@@ -183,14 +183,14 @@ Flickable {
                                 width: 24; height: 24; radius: StyleTokens.isSolid ? 0 : 6
                                 color: upMa.containsMouse ? Theme.surfaceActive : Theme.bgDark
                                 border.color: upMa.containsMouse ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35); border.width: 1
-                                Text { anchors.centerIn: parent; text: "↑"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
+                                Text { anchors.centerIn: parent; text: "↑"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                                 MouseArea { id: upMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: (mouse) => { mouse.accepted = true; SettingsState.moveBarModule(barRow.modelData.orderKey, -1) } }
                             }
                             Rectangle {
                                 width: 24; height: 24; radius: StyleTokens.isSolid ? 0 : 6
                                 color: dnMa.containsMouse ? Theme.surfaceActive : Theme.bgDark
                                 border.color: dnMa.containsMouse ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35); border.width: 1
-                                Text { anchors.centerIn: parent; text: "↓"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
+                                Text { anchors.centerIn: parent; text: "↓"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                                 MouseArea { id: dnMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: (mouse) => { mouse.accepted = true; SettingsState.moveBarModule(barRow.modelData.orderKey, 1) } }
                             }
                         }

@@ -189,7 +189,7 @@ Item {
                         text: Theme.isSolid ? "×" : "✕"
                         color: Theme.textSecondary
                         font.family: Theme.fontMono
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontSizeNormal
                         font.bold: true
                     }
 
@@ -219,7 +219,7 @@ Item {
                         text: card.busyLabel || Theme.t("Seçili alan çözümleniyor...", "Analyzing selection...")
                         color: Theme.textPrimary
                         font.family: Theme.fontFamily
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontSizeNormal
                         font.bold: true
                     }
                     Text {
@@ -227,7 +227,7 @@ Item {
                         text: Theme.t("PP-OCRv6 yerel metin motoru çalışıyor", "Running local PP-OCRv6 engine")
                         color: Theme.textSecondary
                         font.family: Theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontSizeSmall
                     }
                 }
             }
@@ -249,7 +249,7 @@ Item {
                     text: card.errorText || Theme.t("Sonuç bulunamadı", "No result found")
                     color: Theme.textPrimary
                     font.family: Theme.fontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.fontSizeNormal
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
                 }
@@ -395,7 +395,7 @@ Item {
                                     : card.translateError)
                             color: Theme.textPrimary
                             font.family: Theme.fontFamily
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontSizeSmall
                             wrapMode: Text.WordWrap
                         }
 
@@ -414,7 +414,7 @@ Item {
                                 text: Theme.t("Paketi İndir (~50 MB)", "Download Pack (~50 MB)")
                                 color: dlArgosMa.containsMouse ? Theme.accentOn : Theme.accent
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                             }
 
@@ -595,7 +595,7 @@ Item {
                         text: wordCount + " " + Theme.t("kelime", "words") + "  ·  " + charCount + " " + Theme.t("karakter", "chars")
                         color: Theme.textSecondary
                         font.family: Theme.fontMono
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                     }
 
                     Item { Layout.fillWidth: true }
@@ -606,7 +606,7 @@ Item {
                             + (card.result && card.result.confidence ? ("  ·  %" + card.result.confidence) : "")
                         color: Theme.accent
                         font.family: Theme.fontMono
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
                 }
@@ -633,7 +633,7 @@ Item {
                         text: card.resultText
                         color: (card.result && card.result.isUrl) ? Theme.accent : Theme.textPrimary
                         font.family: Theme.fontMono
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontSizeNormal
                         wrapMode: Text.WrapAnywhere
                     }
                 }
@@ -685,7 +685,7 @@ Item {
                                     text: swTile.modelData.hex || ""
                                     color: swTile.selected ? Theme.accent : Theme.textSecondary
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: swTile.selected
                                 }
                             }
@@ -753,7 +753,7 @@ Item {
                                         text: colRow.modelData.tag
                                         color: Theme.textMuted
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                         Layout.preferredWidth: 32
                                     }
@@ -763,7 +763,7 @@ Item {
                                         text: colRow.modelData.val
                                         color: Theme.textPrimary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 12
+                                        font.pixelSize: Theme.fontSizeSmall
                                         font.bold: true
                                     }
 
@@ -771,7 +771,7 @@ Item {
                                         text: colRow.copied ? "✓" : Theme.t("KOPYALA", "COPY")
                                         color: colRow.copied ? Theme.success : Theme.accent
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                     }
                                 }
@@ -809,7 +809,7 @@ Item {
                         text: Theme.t("TEKRAR SEÇ", "SELECT AGAIN")
                         color: Theme.textPrimary
                         font.family: Theme.fontMono
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
 
@@ -839,7 +839,7 @@ Item {
                         text: Theme.t("BAĞLANTIYI AÇ", "OPEN URL")
                         color: Theme.accent
                         font.family: Theme.fontMono
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
 
@@ -867,7 +867,7 @@ Item {
                         text: Theme.t("KOPYALA VE KAPAT", "COPY & CLOSE")
                         color: Theme.accentOn
                         font.family: Theme.fontMono
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
 
@@ -901,7 +901,7 @@ Item {
                         text: Theme.t("TAMAM", "DONE")
                         color: Theme.accentOn
                         font.family: Theme.fontMono
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                         font.bold: true
                     }
 

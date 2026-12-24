@@ -125,7 +125,7 @@ PanelWindow {
                 Rectangle {
                     id: deck
                     anchors.centerIn: parent
-                    implicitWidth: 650
+                    implicitWidth: Theme.scaled(660)
                     implicitHeight: mainCol.implicitHeight + 28
                     color: StyleTokens.isSolid ? Theme.bgPanel : Theme.bgGlass
                     radius: Theme.radiusPanel
@@ -167,7 +167,7 @@ PanelWindow {
                                     : I18n.t("Enyxma Başlatıcı", "Enyxma Launcher")
                                 color: Theme.textPrimary
                                 font.family: Theme.fontDisplay
-                                font.pixelSize: StyleTokens.isSolid ? 11 : 13
+                                font.pixelSize: StyleTokens.isSolid ? Theme.fontSizeXS : Theme.fontSizeNormal
                                 font.bold: true
                                 font.letterSpacing: StyleTokens.isSolid ? 1.4 : 0.2
                                 Layout.fillWidth: true
@@ -179,7 +179,7 @@ PanelWindow {
                                     : I18n.t("öğe", "items"))
                                 color: Theme.accent
                                 font.family: Theme.fontMono
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                             }
                         }
@@ -221,7 +221,7 @@ PanelWindow {
                                                 text: modeTab.modelData.icon
                                                 color: modeTab.isTabActive ? Theme.accent : Theme.textSecondary
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 12
+                                                font.pixelSize: Theme.fontSizeSmall
                                             }
 
                                             Text {
@@ -230,7 +230,7 @@ PanelWindow {
                                                     : modeTab.modelData.label
                                                 color: modeTab.isTabActive ? Theme.textPrimary : Theme.textSecondary
                                                 font.family: Theme.fontPanelBody
-                                                font.pixelSize: 10
+                                                font.pixelSize: Theme.fontSizeXS
                                                 font.bold: modeTab.isTabActive
                                                 font.letterSpacing: StyleTokens.isSolid ? 1 : 0.2
                                             }
@@ -272,7 +272,7 @@ PanelWindow {
                                     text: StyleTokens.isSolid ? ">" : "󰍉"
                                     color: Theme.accent
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 15
+                                    font.pixelSize: Theme.iconSm
                                     font.bold: true
                                 }
 
@@ -287,7 +287,7 @@ PanelWindow {
                                     placeholderTextColor: Theme.textMuted
                                     color: Theme.textPrimary
                                     font.family: Theme.fontPanelBody
-                                    font.pixelSize: 13
+                                    font.pixelSize: Theme.fontSizeNormal
                                     background: null
                                     focus: true
 
@@ -325,7 +325,7 @@ PanelWindow {
                                         text: Theme.uppercaseLabels ? I18n.upper(I18n.t("Temizle", "Clear")) : I18n.t("Temizle", "Clear")
                                         color: Theme.danger
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 9
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                     }
 
@@ -352,7 +352,7 @@ PanelWindow {
                                         text: Theme.closeGlyph
                                         color: Theme.textSecondary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                     }
 
                                     MouseArea {
@@ -465,7 +465,7 @@ PanelWindow {
                                                 }
                                                 color: (appList.currentIndex === itemRow.index) ? Theme.accent : Theme.textSecondary
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 13
+                                                font.pixelSize: Theme.fontSizeNormal
                                                 font.bold: true
                                             }
                                         }
@@ -480,7 +480,7 @@ PanelWindow {
                                             text: itemRow.modelData.title || ""
                                             color: Theme.textPrimary
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 12
+                                            font.pixelSize: Theme.fontSizeSmall
                                             font.bold: true
                                             elide: Text.ElideRight
                                         }
@@ -490,7 +490,7 @@ PanelWindow {
                                             text: itemRow.modelData.subtitle || ""
                                             color: Theme.textSecondary
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 10
+                                            font.pixelSize: Theme.fontSizeXS
                                             elide: Text.ElideRight
                                             visible: text.length > 0
                                         }
@@ -498,8 +498,8 @@ PanelWindow {
 
                                     Rectangle {
                                         visible: itemRow.modelData.badge && itemRow.modelData.badge.length > 0 && itemRow.modelData.kind !== "app"
-                                        implicitWidth: badgeText.implicitWidth + 10
-                                        implicitHeight: 18
+                                        implicitWidth: badgeText.implicitWidth + 12
+                                        implicitHeight: Theme.scaled(20)
                                         radius: Theme.radiusSmall
                                         color: (appList.currentIndex === itemRow.index) ? Theme.surfaceActive : Theme.bgDark
                                         border.color: Theme.borderSubtle
@@ -511,7 +511,7 @@ PanelWindow {
                                             text: itemRow.modelData.badge || ""
                                             color: (appList.currentIndex === itemRow.index) ? Theme.accent : Theme.textSecondary
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 9
+                                            font.pixelSize: Theme.fontSizeXS
                                             font.bold: true
                                         }
                                     }
@@ -521,7 +521,7 @@ PanelWindow {
                                         text: StyleTokens.isSolid ? "[ ↵ ]" : "↵"
                                         color: (appList.currentIndex === itemRow.index) ? Theme.accent : "transparent"
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                     }
                                 }
@@ -552,7 +552,7 @@ PanelWindow {
                                     text: LauncherState.activeMode === "clipboard" ? "󰅍" : "󰍉"
                                     color: Theme.textMuted
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 16
+                                    font.pixelSize: Theme.fontSizeLarge
                                 }
 
                                 Text {
@@ -567,7 +567,7 @@ PanelWindow {
                                     }
                                     color: Theme.textMuted
                                     font.family: Theme.fontPanelBody
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fontSizeXS
                                 }
                             }
                         }
@@ -581,7 +581,7 @@ PanelWindow {
                                 text: I18n.t("TAB Sekme  ·  ↑↓ Gezin  ·  ↵ Çalıştır  ·  ESC Kapat", "TAB Mode  ·  ↑↓ Navigate  ·  ↵ Run  ·  ESC Close")
                                 color: Theme.textMuted
                                 font.family: Theme.fontMono
-                                font.pixelSize: 9
+                                font.pixelSize: Theme.fontSizeXS
                             }
 
                             Item { Layout.fillWidth: true }
@@ -595,7 +595,7 @@ PanelWindow {
                                 }
                                 color: Theme.accent
                                 font.family: Theme.fontMono
-                                font.pixelSize: 9
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                             }
                         }

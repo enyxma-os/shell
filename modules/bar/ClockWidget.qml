@@ -11,7 +11,7 @@ Rectangle {
     readonly property bool isActive: TimeState.isPanelOpen
     readonly property bool hovered: clockMouse.containsMouse
 
-    implicitHeight: StyleTokens.clockStacked ? (Theme.barHeight - 1) : 24
+    implicitHeight: StyleTokens.clockStacked ? (Theme.barHeight - 1) : Theme.scaled(26)
     implicitWidth: StyleTokens.clockStacked ? (stackedCol.implicitWidth + 18) : (inlineRow.implicitWidth + 20)
     radius: StyleTokens.clockStacked ? 0 : Theme.radiusButton
 
@@ -50,7 +50,7 @@ Rectangle {
         id: stackedCol
         visible: StyleTokens.clockStacked
         anchors.centerIn: parent
-        spacing: 1
+        spacing: 0
 
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
@@ -60,7 +60,7 @@ Rectangle {
                 text: TimeState.hours + ":" + TimeState.minutes
                 color: root.isActive ? Theme.accent : Theme.textPrimary
                 font.family: Theme.fontDisplay
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontSizeSmall
                 font.bold: true
                 Layout.alignment: Qt.AlignVCenter
             }
@@ -70,17 +70,17 @@ Rectangle {
                 text: ":" + TimeState.seconds
                 color: Theme.textMuted
                 font.family: Theme.fontMono
-                font.pixelSize: 9
+                font.pixelSize: Theme.fontSizeXS
                 Layout.alignment: Qt.AlignVCenter
             }
 
-            Text { text: "·"; color: Theme.borderSubtle; font.pixelSize: 9; Layout.alignment: Qt.AlignVCenter }
+            Text { text: "·"; color: Theme.borderSubtle; font.pixelSize: Theme.fontSizeXS; Layout.alignment: Qt.AlignVCenter }
 
             Text {
                 text: WeatherState.displayTemp
                 color: Theme.textSecondary
                 font.family: Theme.fontMono
-                font.pixelSize: 9
+                font.pixelSize: Theme.fontSizeXS
                 Layout.alignment: Qt.AlignVCenter
             }
         }
@@ -93,7 +93,7 @@ Rectangle {
                 text: I18n.upper(TimeState.formattedDate)
                 color: Theme.textSecondary
                 font.family: Theme.fontFamily
-                font.pixelSize: 9
+                font.pixelSize: Theme.fontSizeXS
                 Layout.alignment: Qt.AlignVCenter
             }
 
@@ -101,7 +101,7 @@ Rectangle {
                 text: "· " + I18n.upper(TimeState.dayName)
                 color: root.isActive ? Theme.accent : Theme.textMuted
                 font.family: Theme.fontFamily
-                font.pixelSize: 9
+                font.pixelSize: Theme.fontSizeXS
                 font.bold: true
                 Layout.alignment: Qt.AlignVCenter
             }
@@ -117,7 +117,7 @@ Rectangle {
 
         Text {
             text: WeatherState.conditionGlyph
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontSizeSmall
             Layout.alignment: Qt.AlignVCenter
         }
 
@@ -130,7 +130,7 @@ Rectangle {
             Layout.alignment: Qt.AlignVCenter
         }
 
-        Text { text: "•"; color: Theme.textMuted; font.pixelSize: 10; Layout.alignment: Qt.AlignVCenter }
+        Text { text: "•"; color: Theme.textMuted; font.pixelSize: Theme.fontSizeXS; Layout.alignment: Qt.AlignVCenter }
 
         Text {
             text: TimeState.formattedDate + " · " + TimeState.dayName
@@ -144,7 +144,7 @@ Rectangle {
             text: WeatherState.displayTemp
             color: Theme.textMuted
             font.family: Theme.fontMono
-            font.pixelSize: 10
+            font.pixelSize: Theme.fontSizeXS
             Layout.alignment: Qt.AlignVCenter
         }
     }

@@ -275,7 +275,7 @@ FocusScope {
                         : I18n.t("Çalışma Alanları", "Workspaces")
                     color: Theme.textPrimary
                     font.family: Theme.fontDisplay
-                    font.pixelSize: StyleTokens.isSolid ? 14 : 16
+                    font.pixelSize: StyleTokens.isSolid ? Theme.fontPx(14) : Theme.fontSizeLarge
                     font.bold: true
                     font.letterSpacing: StyleTokens.isSolid ? 2.0 : 0.3
                     anchors.verticalCenter: parent.verticalCenter
@@ -324,7 +324,7 @@ FocusScope {
                         text: "✦"
                         color: Theme.accent
                         font.family: Theme.fontMono
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSizeXS
                     }
 
                     Text {
@@ -361,7 +361,7 @@ FocusScope {
                     text: Theme.closeGlyph
                     color: closeAllMouse.containsMouse ? Theme.textPrimary : Theme.textSecondary
                     font.family: Theme.fontMono
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.fontSizeNormal
                     font.bold: true
                 }
 
@@ -453,7 +453,7 @@ FocusScope {
                 )
                 color: Theme.textSecondary
                 font.family: Theme.fontMono
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontSizeXS
                 font.letterSpacing: StyleTokens.isSolid ? 1.1 : 0.3
             }
         }
@@ -496,7 +496,7 @@ FocusScope {
                 text: root.dragTitle
                 color: Theme.textPrimary
                 font.family: Theme.fontPanelBody
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontSizeXS
                 elide: Text.ElideRight
             }
         }

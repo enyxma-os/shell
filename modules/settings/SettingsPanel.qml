@@ -16,8 +16,8 @@ LazyLoader {
     FloatingWindow {
         id: settingsWindow
         title: I18n.t("Enyxma Ayarlar", "Enyxma Settings")
-        implicitWidth: 1040
-        implicitHeight: 680
+        implicitWidth: Theme.scaled(1040)
+        implicitHeight: Theme.scaled(680)
         minimumSize: Qt.size(760, 500)
         color: Theme.bgPanel
         visible: true

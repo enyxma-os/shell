@@ -423,7 +423,7 @@ EnyxmaOverlayWindow {
                                         text: "󰏘"
                                         color: palDot.active ? Theme.accent : Theme.textSecondary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.fontSizeXS
                                     }
 
                                     Rectangle {
@@ -599,7 +599,7 @@ EnyxmaOverlayWindow {
                                 text: "󰝚"
                                 color: Theme.accent
                                 font.family: Theme.fontMono
-                                font.pixelSize: 14
+                                font.pixelSize: Theme.fontPx(14)
                             }
 
                             ColumnLayout {
@@ -672,15 +672,15 @@ EnyxmaOverlayWindow {
                             Layout.fillWidth: true
                             implicitHeight: Theme.scaled(36)
                             radius: Theme.radiusButton
-                            color: trMa.containsMouse ? Theme.accent : Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.14)
-                            border.color: Theme.accent
+                            color: trMa.containsMouse ? Theme.surfaceHover : Theme.surface1
+                            border.color: trMa.containsMouse ? Theme.accent : Theme.borderSubtle
                             border.width: Theme.borderWidth
 
                             RowLayout {
                                 anchors.centerIn: parent
                                 spacing: 6
-                                Text { text: "󰗊"; color: trMa.containsMouse ? Theme.accentOn : Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.iconSm }
-                                Text { text: I18n.t("Ekran Çevir", "Translate"); color: trMa.containsMouse ? Theme.accentOn : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
+                                Text { text: "󰗊"; color: trMa.containsMouse ? Theme.accent : Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.iconSm }
+                                Text { text: I18n.t("Ekran Çevir", "Translate"); color: trMa.containsMouse ? Theme.accent : Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                             }
 
                             MouseArea {
@@ -750,7 +750,7 @@ EnyxmaOverlayWindow {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
                                     SystemState.closeControlCenter()
-                                    Quickshell.execDetached(["hyprlock"])
+                                    Quickshell.execDetached(["enyxma-lock"])
                                 }
                             }
                         }

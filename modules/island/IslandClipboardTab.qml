@@ -202,7 +202,7 @@ ColumnLayout {
             radius: root.r
             color: refMa.containsMouse ? Theme.surfaceHover : Theme.surface1
             border.width: 0
-            Text { anchors.centerIn: parent; text: "󰑐"; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: "󰑐"; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeNormal }
             MouseArea { id: refMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.refresh() }
         }
 

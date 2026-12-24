@@ -109,7 +109,7 @@ Item {
             height: 28; width: 32; radius: Theme.radiusButton
             color: stage.onlyFavorites ? Theme.accent : (dynFavMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
             border.width: Theme.borderWidth; border.color: stage.onlyFavorites ? Theme.accent : Theme.borderSubtle
-            Text { anchors.centerIn: parent; text: stage.onlyFavorites ? "★" : "☆"; color: stage.onlyFavorites ? Theme.accentOn : Theme.textPrimary; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: stage.onlyFavorites ? "★" : "☆"; color: stage.onlyFavorites ? Theme.accentOn : Theme.textPrimary; font.pixelSize: Theme.fontSizeNormal }
             MouseArea { id: dynFavMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: stage.toggleFavoritesRequested() }
         }
 
@@ -118,7 +118,7 @@ Item {
             height: 28; width: 32; radius: Theme.radiusButton
             color: dynRndMa.containsMouse ? Theme.surfaceHover : Theme.surface1
             border.width: Theme.borderWidth; border.color: Theme.borderSubtle
-            Text { anchors.centerIn: parent; text: "󰒟"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: "󰒟"; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeNormal }
             MouseArea { id: dynRndMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: stage.randomRequested() }
         }
 
@@ -191,7 +191,7 @@ Item {
                                 : carPalTile.modelData.name
                             color: carPalTile.active ? Theme.accent : Theme.textPrimary
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: carPalTile.active
                             elide: Text.ElideRight
                         }
@@ -347,7 +347,7 @@ Item {
                         anchors.centerIn: parent
                         text: parent.fav ? "★" : "☆"
                         color: parent.fav ? Theme.accentOn : Theme.textPrimary
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontSizeNormal
                     }
 
                     MouseArea {
@@ -389,7 +389,7 @@ Item {
                             text: I18n.t("AKTİF", "ACTIVE")
                             color: Theme.textPrimary
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                             font.bold: true
                             anchors.verticalCenter: parent.verticalCenter
                         }
@@ -438,7 +438,7 @@ Item {
                 : ""
             color: Theme.textPrimary
             font.family: Theme.fontMono
-            font.pixelSize: 22
+            font.pixelSize: Theme.fontPx(22)
             font.weight: Font.DemiBold
             horizontalAlignment: Text.AlignHCenter
         }

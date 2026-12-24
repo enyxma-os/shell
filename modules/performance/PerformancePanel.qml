@@ -22,7 +22,7 @@ EnyxmaOverlayWindow {
             EnyxmaPopupCard {
                 isOpen: PerformanceState.isOpen
                 anchorSide: "right"
-                cardWidth: StyleTokens.panelWidthStandard
+                cardWidth: StyleTokens.panelWidthWide
                 contentHeight: contentCol.implicitHeight
                 maxCardHeight: Math.max(280, parent.height - Theme.barHeight - 28)
 
@@ -72,7 +72,7 @@ EnyxmaOverlayWindow {
                                     text: Theme.uppercaseLabels ? I18n.upper(perfTab.modelData.label) : perfTab.modelData.label
                                     color: perfTab.active ? Theme.accent : Theme.textSecondary
                                     font.family: Theme.fontPanelBody
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: perfTab.active
                                 }
 
@@ -101,7 +101,7 @@ EnyxmaOverlayWindow {
                                 text: PerformanceState.cpuModel
                                 color: Theme.textPrimary
                                 font.family: Theme.fontPanelBody
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
@@ -111,13 +111,13 @@ EnyxmaOverlayWindow {
                                 text: PerformanceState.cpuTempC + "°C"
                                 color: PerformanceState.cpuTempC > 80 ? Theme.danger : Theme.textSecondary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSizeXS
                             }
                             Text {
                                 text: PerformanceState.cpuPercent + "%"
                                 color: PerformanceState.cpuPercent > 80 ? Theme.danger : Theme.accent
                                 font.family: Theme.fontMono
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                             }
                         }
@@ -152,7 +152,7 @@ EnyxmaOverlayWindow {
                                 text: Theme.uppercaseLabels ? I18n.upper(I18n.t("Bellek", "Memory")) : I18n.t("Bellek", "Memory")
                                 color: Theme.textPrimary
                                 font.family: Theme.fontPanelBody
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                                 Layout.fillWidth: true
                             }
@@ -160,13 +160,13 @@ EnyxmaOverlayWindow {
                                 text: PerformanceState.memUsedGiB.toFixed(1) + " / " + PerformanceState.memTotalGiB.toFixed(1) + " GiB"
                                 color: Theme.textSecondary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSizeXS
                             }
                             Text {
                                 text: PerformanceState.memPercent + "%"
                                 color: PerformanceState.memPercent > 85 ? Theme.danger : Theme.accent
                                 font.family: Theme.fontMono
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                             }
                         }
@@ -194,7 +194,7 @@ EnyxmaOverlayWindow {
                                 text: PerformanceState.gpuModel
                                 color: Theme.textPrimary
                                 font.family: Theme.fontPanelBody
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
@@ -204,13 +204,13 @@ EnyxmaOverlayWindow {
                                 text: PerformanceState.gpuTempC + "°C"
                                 color: PerformanceState.gpuTempC > 82 ? Theme.danger : Theme.textSecondary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSizeXS
                             }
                             Text {
                                 text: PerformanceState.gpuPercent + "%"
                                 color: PerformanceState.gpuPercent > 80 ? Theme.danger : Theme.accent
                                 font.family: Theme.fontMono
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                             }
                         }
@@ -231,20 +231,20 @@ EnyxmaOverlayWindow {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 6
-                            Text { text: "VRAM"; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: 11; Layout.fillWidth: true }
+                            Text { text: "VRAM"; color: Theme.textSecondary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; Layout.fillWidth: true }
                             Text {
                                 text: PerformanceState.vramTotalGiB > 0
                                     ? (PerformanceState.vramUsedGiB.toFixed(1) + " / " + PerformanceState.vramTotalGiB.toFixed(1) + " GiB")
                                     : "—"
                                 color: Theme.textSecondary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSizeXS
                             }
                             Text {
                                 text: PerformanceState.vramPercent + "%"
                                 color: PerformanceState.vramPercent > 85 ? Theme.danger : Theme.textPrimary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                             }
                         }
@@ -260,7 +260,7 @@ EnyxmaOverlayWindow {
                                 text: Theme.uppercaseLabels ? I18n.upper(I18n.t("Uygulamalar", "Applications")) : I18n.t("Uygulamalar", "Applications")
                                 color: Theme.textPrimary
                                 font.family: Theme.fontPanelBody
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                                 Layout.fillWidth: true
                             }
@@ -274,8 +274,8 @@ EnyxmaOverlayWindow {
                                     id: sortBtn
                                     required property var modelData
                                     readonly property bool active: PerformanceState.sortBy === modelData.key
-                                    implicitWidth: 44
-                                    implicitHeight: 20
+                                    implicitWidth: Theme.scaled(48)
+                                    implicitHeight: Theme.scaled(24)
                                     radius: Theme.radiusSmall
                                     color: active ? Theme.surfaceActive : Theme.surface1
                                     border.color: active ? Theme.accent : Theme.borderSubtle
@@ -285,7 +285,7 @@ EnyxmaOverlayWindow {
                                         text: sortBtn.modelData.label
                                         color: sortBtn.active ? Theme.accent : Theme.textSecondary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: sortBtn.active
                                     }
                                     MouseArea {
@@ -304,17 +304,17 @@ EnyxmaOverlayWindow {
                                 text: Theme.uppercaseLabels ? I18n.upper(I18n.t("Uygulama", "Process")) : I18n.t("Uygulama", "Process")
                                 color: Theme.textMuted
                                 font.family: Theme.fontMono
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontSizeXS
                                 Layout.fillWidth: true
                             }
-                            Text { text: "CPU"; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 10; horizontalAlignment: Text.AlignRight; Layout.preferredWidth: 42 }
-                            Text { text: "RAM"; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 10; horizontalAlignment: Text.AlignRight; Layout.preferredWidth: 56 }
-                            Item { Layout.preferredWidth: 20 }
+                            Text { text: "CPU"; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; horizontalAlignment: Text.AlignRight; Layout.preferredWidth: Theme.scaled(52) }
+                            Text { text: "RAM"; color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; horizontalAlignment: Text.AlignRight; Layout.preferredWidth: Theme.scaled(68) }
+                            Item { Layout.preferredWidth: Theme.scaled(22) }
                         }
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: 3
+                            spacing: 4
 
                             Repeater {
                                 model: PerformanceState.topProcesses
@@ -322,7 +322,7 @@ EnyxmaOverlayWindow {
                                     id: procRow
                                     required property var modelData
                                     Layout.fillWidth: true
-                                    implicitHeight: 24
+                                    implicitHeight: Theme.scaled(28)
                                     radius: Theme.radiusSmall
                                     color: Theme.surface1
                                     border.color: Theme.borderSubtle
@@ -338,7 +338,7 @@ EnyxmaOverlayWindow {
                                             text: procRow.modelData.name
                                             color: Theme.textPrimary
                                             font.family: Theme.fontPanelBody
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fontSizeXS
                                             elide: Text.ElideRight
                                             Layout.fillWidth: true
                                         }
@@ -347,23 +347,23 @@ EnyxmaOverlayWindow {
                                             text: procRow.modelData.cpuText
                                             color: PerformanceState.sortBy === "cpu" ? Theme.accent : Theme.textSecondary
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fontSizeXS
                                             horizontalAlignment: Text.AlignRight
-                                            Layout.preferredWidth: 42
+                                            Layout.preferredWidth: Theme.scaled(52)
                                         }
 
                                         Text {
                                             text: procRow.modelData.memText
                                             color: PerformanceState.sortBy === "mem" ? Theme.accent : Theme.textSecondary
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fontSizeXS
                                             horizontalAlignment: Text.AlignRight
-                                            Layout.preferredWidth: 56
+                                            Layout.preferredWidth: Theme.scaled(68)
                                         }
 
                                         Rectangle {
-                                            implicitWidth: 20
-                                            implicitHeight: 18
+                                            implicitWidth: Theme.scaled(22)
+                                            implicitHeight: Theme.scaled(20)
                                             radius: Theme.radiusSmall
                                             visible: procRow.modelData.canKill
                                             color: killMa.containsMouse ? Theme.surfaceHover : "transparent"
@@ -374,7 +374,7 @@ EnyxmaOverlayWindow {
                                                 text: Theme.closeGlyph
                                                 color: killMa.containsMouse ? Theme.danger : Theme.textMuted
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 10
+                                                font.pixelSize: Theme.fontSizeXS
                                             }
                                             MouseArea {
                                                 id: killMa
@@ -387,7 +387,7 @@ EnyxmaOverlayWindow {
 
                                         Item {
                                             visible: !procRow.modelData.canKill
-                                            Layout.preferredWidth: 20
+                                            Layout.preferredWidth: Theme.scaled(22)
                                         }
                                     }
                                 }
@@ -421,7 +421,7 @@ EnyxmaOverlayWindow {
                                         text: (Theme.uppercaseLabels ? I18n.upper(I18n.t("Ana Disk", "Root Disk")) : I18n.t("Ana Disk", "Root Disk")) + " · " + StorageState.rootMount
                                         color: Theme.textPrimary
                                         font.family: Theme.fontPanelBody
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                         Layout.fillWidth: true
                                     }
@@ -429,7 +429,7 @@ EnyxmaOverlayWindow {
                                         text: StorageState.rootPercent + "%"
                                         color: StorageState.rootPercent > 85 ? Theme.danger : Theme.accent
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.fontSizeXS
                                         font.bold: true
                                     }
                                 }
@@ -453,20 +453,20 @@ EnyxmaOverlayWindow {
                                         text: I18n.t("Kullanılan: ", "Used: ") + StorageState.rootUsedGiB.toFixed(1) + " GiB"
                                         color: Theme.textSecondary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                         Layout.fillWidth: true
                                     }
                                     Text {
                                         text: I18n.t("Boş: ", "Free: ") + StorageState.rootFreeGiB.toFixed(1) + " GiB"
                                         color: Theme.textSecondary
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                     }
                                     Text {
                                         text: "/ " + StorageState.rootTotalGiB.toFixed(1) + " GiB"
                                         color: Theme.textMuted
                                         font.family: Theme.fontMono
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXS
                                     }
                                 }
                             }
@@ -478,7 +478,7 @@ EnyxmaOverlayWindow {
                                 text: (Theme.uppercaseLabels ? I18n.upper(I18n.t("Sürücüler", "Drives")) : I18n.t("Sürücüler", "Drives")) + " · " + StorageState.driveCount
                                 color: Theme.textSecondary
                                 font.family: Theme.fontPanelBody
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontSizeXS
                                 font.bold: true
                                 Layout.fillWidth: true
                             }
@@ -495,7 +495,7 @@ EnyxmaOverlayWindow {
                                     text: Theme.uppercaseLabels ? I18n.upper(I18n.t("Yenile", "Refresh")) : I18n.t("Yenile", "Refresh")
                                     color: Theme.accent
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 9
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: true
                                 }
                                 MouseArea { id: refMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: StorageState.refresh() }
@@ -508,7 +508,7 @@ EnyxmaOverlayWindow {
                             text: "! " + StorageState.actionError
                             color: Theme.danger
                             font.family: Theme.fontMono
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXS
                             wrapMode: Text.WordWrap
                         }
 
@@ -550,7 +550,7 @@ EnyxmaOverlayWindow {
                                             text: StorageState.driveTypeIcon(drvRow.modelData.driveType) + " " + drvRow.modelData.model
                                             color: Theme.textPrimary
                                             font.family: Theme.fontPanelBody
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fontSizeXS
                                             font.bold: true
                                             elide: Text.ElideRight
                                             Layout.fillWidth: true
@@ -559,7 +559,7 @@ EnyxmaOverlayWindow {
                                             text: StorageState.formatCapacity(drvRow.modelData.size)
                                             color: Theme.accent
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fontSizeXS
                                         }
                                     }
 
@@ -572,7 +572,7 @@ EnyxmaOverlayWindow {
                                                 + (drvRow.modelData.mounted && drvRow.modelData.percent >= 0 ? (" · " + I18n.pct(drvRow.modelData.percent)) : "")
                                             color: Theme.textSecondary
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 10
+                                            font.pixelSize: Theme.fontSizeXS
                                             elide: Text.ElideRight
                                             Layout.fillWidth: true
                                         }
@@ -581,7 +581,7 @@ EnyxmaOverlayWindow {
                                             text: StorageState.formatFree(drvRow.modelData.freeBytes)
                                             color: Theme.textMuted
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 10
+                                            font.pixelSize: Theme.fontSizeXS
                                         }
                                     }
 
@@ -603,7 +603,7 @@ EnyxmaOverlayWindow {
                                                 text: drvRow.modelData.mounted ? I18n.t("Ayır", "Unmount") : I18n.t("Bağla", "Mount")
                                                 color: Theme.accent
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 9
+                                                font.pixelSize: Theme.fontSizeXS
                                                 font.bold: true
                                             }
                                             MouseArea {
@@ -631,7 +631,7 @@ EnyxmaOverlayWindow {
                                                 text: I18n.t("Çıkar", "Eject")
                                                 color: Theme.textSecondary
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 9
+                                                font.pixelSize: Theme.fontSizeXS
                                                 font.bold: true
                                             }
                                             MouseArea {

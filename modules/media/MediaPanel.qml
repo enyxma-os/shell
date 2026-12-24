@@ -127,7 +127,7 @@ EnyxmaOverlayWindow {
                                 text: Theme.closeGlyph
                                 color: closeMa.containsMouse ? Theme.accent : Theme.textSecondary
                                 font.family: Theme.fontMono
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontSizeSmall
                                 font.bold: true
                             }
 
@@ -193,7 +193,7 @@ EnyxmaOverlayWindow {
                                     text: "󰝚"
                                     color: Theme.accent
                                     font.family: Theme.fontMono
-                                    font.pixelSize: 36
+                                    font.pixelSize: Theme.fontPx(36)
                                     opacity: 0.65
                                 }
                             }
@@ -355,7 +355,7 @@ EnyxmaOverlayWindow {
                                 text: MediaState.isPlaying ? "󰏤" : "󰐊"
                                 color: Theme.accentOn
                                 font.family: Theme.fontMono
-                                font.pixelSize: 22
+                                font.pixelSize: Theme.fontPx(22)
                                 font.bold: true
                             }
 

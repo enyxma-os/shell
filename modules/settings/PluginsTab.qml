@@ -18,7 +18,7 @@ Flickable {
     readonly property var builtinModules: {
         var _l = I18n.lang
         return [
-            { prop: "enableIsland",           icon: "✦",  label: I18n.t("Enyxma Island Kokpit", "Enyxma Island Cockpit"), desc: I18n.t("Üst ortadan aşağı açılan dinamik kokpit — saat, medya, CAVA, sistem ve bildirimler", "Morphing top-center cockpit — clock, media, CAVA, system, and alerts") },
+            { prop: "enableIsland",           icon: "󱂬", label: I18n.t("Enyxma Island Kokpit", "Enyxma Island Cockpit"), desc: I18n.t("Üst ortadan aşağı açılan dinamik kokpit — saat, medya, CAVA, sistem ve bildirimler", "Morphing top-center cockpit — clock, media, CAVA, system, and alerts") },
             { prop: "showScreenTime",         icon: "󰔟", label: I18n.t("Ekran Süresi", "Screen Time"),               desc: I18n.t("Uygulama kullanım istatistikleri ve üst çubuk sayacı", "Application usage statistics and top bar counter") },
             { prop: "enableAudioMixer",       icon: "󰓃", label: I18n.t("Ses Karıştırıcı", "Audio Mixer"),           desc: I18n.t("Uygulama bazlı ses düzeyi kontrolü", "Per-application volume control") },
             { prop: "enableBluetoothPanel",   icon: "󰂯", label: I18n.t("Bluetooth Yöneticisi", "Bluetooth Manager"), desc: I18n.t("Cihaz eşleştirme ve pil takibi", "Device pairing and battery tracking") },
@@ -63,14 +63,14 @@ Flickable {
                     implicitWidth: 84; implicitHeight: 22; radius: StyleTokens.isSolid ? 0 : 6
                     color: plOpenMa.containsMouse ? Theme.surfaceHover : Theme.surface2
                     border.color: plOpenMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
-                    Text { anchors.centerIn: parent; text: I18n.t("KLASÖRÜ AÇ", "OPEN FOLDER"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                    Text { anchors.centerIn: parent; text: I18n.t("KLASÖRÜ AÇ", "OPEN FOLDER"); color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                     MouseArea { id: plOpenMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: PluginState.openPluginsDir() }
                 }
                 Rectangle {
                     implicitWidth: 58; implicitHeight: 22; radius: StyleTokens.isSolid ? 0 : 6
                     color: plRefMa.containsMouse ? Theme.surfaceHover : Theme.surface2
                     border.color: plRefMa.containsMouse ? Theme.accent : Theme.borderSubtle; border.width: 1
-                    Text { anchors.centerIn: parent; text: I18n.t("YENİLE", "REFRESH"); color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 9; font.bold: true }
+                    Text { anchors.centerIn: parent; text: I18n.t("YENİLE", "REFRESH"); color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
                     MouseArea { id: plRefMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: PluginState.refresh() }
                 }
             }
@@ -82,7 +82,7 @@ Flickable {
                 Text {
                     anchors.centerIn: parent
                     text: I18n.t("Özel eklenti bulunamadı", "No local plugins found")
-                    color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: 11
+                    color: Theme.textMuted; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS
                 }
             }
 

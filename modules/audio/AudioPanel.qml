@@ -63,7 +63,7 @@ EnyxmaOverlayWindow {
                                     text: Theme.uppercaseLabels ? I18n.upper(tabBtn.modelData.label) : tabBtn.modelData.label
                                     color: tabBtn.active ? Theme.accent : Theme.textPrimary
                                     font.family: Theme.fontPanelBody
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: tabBtn.active
                                 }
 
@@ -124,7 +124,7 @@ EnyxmaOverlayWindow {
                                                     text: AudioState.muted ? "󰝟" : "󰕾"
                                                     color: AudioState.muted ? Theme.accentOn : Theme.accent
                                                     font.family: Theme.fontMono
-                                                    font.pixelSize: 13
+                                                    font.pixelSize: Theme.fontSizeNormal
                                                 }
 
                                                 MouseArea {
@@ -138,7 +138,7 @@ EnyxmaOverlayWindow {
                                                 text: AudioState.sinkName
                                                 color: Theme.textPrimary
                                                 font.family: Theme.fontPanelBody
-                                                font.pixelSize: 12
+                                                font.pixelSize: Theme.fontSizeSmall
                                                 font.bold: true
                                                 elide: Text.ElideRight
                                                 Layout.fillWidth: true
@@ -148,7 +148,7 @@ EnyxmaOverlayWindow {
                                                 text: AudioState.muted ? I18n.t("Sessiz", "Muted") : (Math.round(AudioState.volume * 100) + "%")
                                                 color: AudioState.muted ? Theme.danger : Theme.accent
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 11
+                                                font.pixelSize: Theme.fontSizeXS
                                                 font.bold: true
                                             }
                                         }
@@ -191,7 +191,7 @@ EnyxmaOverlayWindow {
                                                     text: AudioState.micMuted ? "󰍭" : "󰍬"
                                                     color: AudioState.micMuted ? Theme.accentOn : Theme.accent
                                                     font.family: Theme.fontMono
-                                                    font.pixelSize: 13
+                                                    font.pixelSize: Theme.fontSizeNormal
                                                 }
 
                                                 MouseArea {
@@ -205,7 +205,7 @@ EnyxmaOverlayWindow {
                                                 text: AudioState.sourceName
                                                 color: Theme.textPrimary
                                                 font.family: Theme.fontPanelBody
-                                                font.pixelSize: 12
+                                                font.pixelSize: Theme.fontSizeSmall
                                                 font.bold: true
                                                 elide: Text.ElideRight
                                                 Layout.fillWidth: true
@@ -215,7 +215,7 @@ EnyxmaOverlayWindow {
                                                 text: AudioState.micMuted ? I18n.t("Sessiz", "Muted") : (Math.round(AudioState.micVolume * 100) + "%")
                                                 color: AudioState.micMuted ? Theme.danger : Theme.accent
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 11
+                                                font.pixelSize: Theme.fontSizeXS
                                                 font.bold: true
                                             }
                                         }
@@ -235,7 +235,7 @@ EnyxmaOverlayWindow {
                                         : I18n.t("Çıkış Cihazları", "Output Devices")
                                     color: Theme.textSecondary
                                     font.family: Theme.fontPanelBody
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: true
                                 }
 
@@ -261,14 +261,14 @@ EnyxmaOverlayWindow {
                                                 text: sinkRow.modelData.isDefault ? "●" : "○"
                                                 color: sinkRow.modelData.isDefault ? Theme.accent : Theme.textMuted
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 11
+                                                font.pixelSize: Theme.fontSizeXS
                                             }
 
                                             Text {
                                                 text: sinkRow.modelData.name
                                                 color: sinkRow.modelData.isDefault ? Theme.textPrimary : Theme.textSecondary
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 12
+                                                font.pixelSize: Theme.fontSizeSmall
                                                 font.bold: sinkRow.modelData.isDefault
                                                 elide: Text.ElideRight
                                                 Layout.fillWidth: true
@@ -278,7 +278,7 @@ EnyxmaOverlayWindow {
                                                 text: Math.round(sinkRow.modelData.volume * 100) + "%"
                                                 color: Theme.textMuted
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 10
+                                                font.pixelSize: Theme.fontSizeXS
                                             }
                                         }
 
@@ -298,7 +298,7 @@ EnyxmaOverlayWindow {
                                         : I18n.t("Giriş Cihazları", "Input Devices")
                                     color: Theme.textSecondary
                                     font.family: Theme.fontPanelBody
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontSizeXS
                                     font.bold: true
                                 }
 
@@ -324,14 +324,14 @@ EnyxmaOverlayWindow {
                                                 text: srcRow.modelData.isDefault ? "●" : "○"
                                                 color: srcRow.modelData.isDefault ? Theme.accent : Theme.textMuted
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 11
+                                                font.pixelSize: Theme.fontSizeXS
                                             }
 
                                             Text {
                                                 text: srcRow.modelData.name
                                                 color: srcRow.modelData.isDefault ? Theme.textPrimary : Theme.textSecondary
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 12
+                                                font.pixelSize: Theme.fontSizeSmall
                                                 font.bold: srcRow.modelData.isDefault
                                                 elide: Text.ElideRight
                                                 Layout.fillWidth: true
@@ -341,7 +341,7 @@ EnyxmaOverlayWindow {
                                                 text: Math.round(srcRow.modelData.volume * 100) + "%"
                                                 color: Theme.textMuted
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 10
+                                                font.pixelSize: Theme.fontSizeXS
                                             }
                                         }
 
@@ -398,7 +398,7 @@ EnyxmaOverlayWindow {
                                                     text: streamRow.modelData.muted ? "󰝟" : "󰕾"
                                                     color: streamRow.modelData.muted ? Theme.accentOn : Theme.accent
                                                     font.family: Theme.fontMono
-                                                    font.pixelSize: 13
+                                                    font.pixelSize: Theme.fontSizeNormal
                                                 }
 
                                                 MouseArea {
@@ -412,7 +412,7 @@ EnyxmaOverlayWindow {
                                                 text: streamRow.modelData.name
                                                 color: Theme.textPrimary
                                                 font.family: Theme.fontPanelBody
-                                                font.pixelSize: 12
+                                                font.pixelSize: Theme.fontSizeSmall
                                                 font.bold: true
                                                 elide: Text.ElideRight
                                                 Layout.fillWidth: true
@@ -422,7 +422,7 @@ EnyxmaOverlayWindow {
                                                 text: streamRow.modelData.muted ? I18n.t("Sessiz", "Muted") : (Math.round(streamRow.modelData.volume * 100) + "%")
                                                 color: streamRow.modelData.muted ? Theme.danger : Theme.accent
                                                 font.family: Theme.fontMono
-                                                font.pixelSize: 11
+                                                font.pixelSize: Theme.fontSizeXS
                                                 font.bold: true
                                             }
                                         }
@@ -442,7 +442,7 @@ EnyxmaOverlayWindow {
                                     text: I18n.t("Aktif ses akışı yok", "No active audio streams")
                                     color: Theme.textMuted
                                     font.family: Theme.fontPanelBody
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fontSizeSmall
                                 }
                             }
                         }

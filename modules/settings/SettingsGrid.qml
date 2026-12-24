@@ -1,20 +1,22 @@
 import QtQuick
 
 /**
- * SettingsGrid — Tek ortalanmis temiz kart sutunu.
+ * SettingsGrid — Tam genislikli temiz kart sutunu.
  *
- * Kartlar en fazla `maxColumnWidth` genisliginde pencere icinde tam ortalanir;
- * hem 27 inc genis ekranda hem kucuk pencerelerde dengeli gorunur.
+ * Ust baslik cubuguyla birebir ayni sol ve sag hizada akar.
  */
 Column {
     id: root
 
-    property int maxColumnWidth: 960
-
-    readonly property real availW: parent ? parent.width : 0
-    readonly property int colWidth: availW > 0 ? Math.min(availW, maxColumnWidth) : maxColumnWidth
+    readonly property real availW: {
+        if (!parent) return 0
+        if (parent.width > 0) return parent.width
+        if (parent.parent && parent.parent.width > 0) return parent.parent.width
+        return 0
+    }
+    readonly property int colWidth: availW > 0 ? Math.floor(availW) : 760
 
     width: colWidth
-    x: Math.max(0, Math.floor((availW - width) / 2))
+    x: 0
     spacing: 12
 }

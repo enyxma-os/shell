@@ -48,7 +48,7 @@ EnyxmaOverlayWindow {
                                 text: "↻"
                                 color: Theme.accent
                                 font.family: Theme.fontMono
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontSizeSmall
                             }
 
                             MouseArea {
@@ -81,7 +81,7 @@ EnyxmaOverlayWindow {
                                 text: I18n.t("Docker veya Podman kurulu değil", "Docker or Podman is not installed")
                                 color: Theme.textSecondary
                                 font.family: Theme.fontPanelBody
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontSizeSmall
                             }
                         }
 
@@ -126,7 +126,7 @@ EnyxmaOverlayWindow {
                                             text: cRow.modelData.name
                                             color: Theme.textPrimary
                                             font.family: Theme.fontPanelBody
-                                            font.pixelSize: 12
+                                            font.pixelSize: Theme.fontSizeSmall
                                             font.bold: true
                                             elide: Text.ElideRight
                                         }
@@ -136,7 +136,7 @@ EnyxmaOverlayWindow {
                                             text: cRow.modelData.image + " · " + cRow.modelData.status
                                             color: Theme.textSecondary
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fontSizeXS
                                             elide: Text.ElideRight
                                         }
                                     }
@@ -155,7 +155,7 @@ EnyxmaOverlayWindow {
                                             text: cRow.isBusy ? "…" : (cRow.modelData.running ? I18n.t("Durdur", "Stop") : I18n.t("Başlat", "Start"))
                                             color: cRow.modelData.running ? Theme.danger : Theme.accent
                                             font.family: Theme.fontPanelBody
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fontSizeXS
                                             font.bold: true
                                         }
 
@@ -185,7 +185,7 @@ EnyxmaOverlayWindow {
                                             text: "↻"
                                             color: Theme.textPrimary
                                             font.family: Theme.fontMono
-                                            font.pixelSize: 12
+                                            font.pixelSize: Theme.fontSizeSmall
                                         }
 
                                         MouseArea {
@@ -205,7 +205,7 @@ EnyxmaOverlayWindow {
                                 text: ContainerState.lastError !== "" ? ContainerState.lastError : I18n.t("Konteyner bulunamadı", "No containers found")
                                 color: Theme.textMuted
                                 font.family: Theme.fontPanelBody
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontSizeSmall
                             }
                         }
                     }

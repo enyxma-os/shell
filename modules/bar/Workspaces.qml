@@ -23,8 +23,8 @@ RowLayout {
             readonly property bool isFocused: wsId === HyprlandState.focusedWorkspaceId
             readonly property bool isOccupied: HyprlandState.isOccupied(wsId)
 
-            implicitWidth: root.cellMode ? 26 : (isFocused ? 28 : (isOccupied ? 14 : 10))
-            implicitHeight: root.cellMode ? 20 : 10
+            implicitWidth: root.cellMode ? Theme.scaled(28) : (isFocused ? Theme.scaled(28) : (isOccupied ? Theme.scaled(14) : Theme.scaled(10)))
+            implicitHeight: root.cellMode ? Theme.scaled(22) : Theme.scaled(10)
             radius: root.cellMode ? 0 : (height / 2)
 
             color: isFocused
@@ -56,7 +56,7 @@ RowLayout {
                     ? Theme.accentOn
                     : (wsItem.isOccupied ? Theme.textPrimary : Theme.textMuted)
                 font.family: Theme.fontMono
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontSizeXS
                 font.bold: wsItem.isFocused || wsItem.isOccupied
             }
 
@@ -90,8 +90,8 @@ RowLayout {
     Rectangle {
         id: magicBadge
         visible: HyprlandState.magicWindowCount > 0 || HyprlandState.magicActive
-        implicitWidth: magicRow.implicitWidth + (root.cellMode ? 10 : 12)
-        implicitHeight: root.cellMode ? 20 : 18
+        implicitWidth: magicRow.implicitWidth + (root.cellMode ? 12 : 14)
+        implicitHeight: root.cellMode ? Theme.scaled(22) : Theme.scaled(20)
         radius: root.cellMode ? 0 : (height / 2)
         color: HyprlandState.magicActive
             ? Theme.accent
@@ -108,13 +108,13 @@ RowLayout {
                 text: "✦"
                 color: HyprlandState.magicActive ? Theme.accentOn : Theme.accent
                 font.family: Theme.fontMono
-                font.pixelSize: 9
+                font.pixelSize: Theme.fontSizeXS
             }
             Text {
                 text: String(HyprlandState.magicWindowCount)
                 color: HyprlandState.magicActive ? Theme.accentOn : Theme.textPrimary
                 font.family: Theme.fontMono
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontSizeXS
                 font.bold: true
             }
         }
