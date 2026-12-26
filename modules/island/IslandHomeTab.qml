@@ -11,7 +11,7 @@ import "../performance"
  *  2. Orta sutun: Su An Calan Medya (veya Saat) + Odak Sayaci
  *  3. Sag kart  : Dairesel CPU/RAM halkalari, GPU/Disk, canli Sparkline ve NixOS nesil rozeti
  */
-RowLayout {
+ColumnLayout {
     id: root
     spacing: 10
 
@@ -78,6 +78,12 @@ RowLayout {
             font.bold: true
         }
     }
+
+    // Ust 3 sutunlu kokpit kartlari
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        spacing: 10
 
     // ── 1. SOL KART: CANLI HAVA DURUMU ────────────────────────────────
     Rectangle {
@@ -673,6 +679,89 @@ RowLayout {
                     lineColor: Theme.accent
                     fillOpacity: 0.22
                 }
+            }
+        }
+    }
+    }
+
+    // ── ALT KOKPIT SERIDI: ENYXMA SAHNE MODLARI ──────────────────────
+    Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: Theme.scaled(36)
+        radius: root.cardRadius
+        color: Theme.surface1
+        border.width: root.solid ? 1 : 0
+        border.color: root.softStroke
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
+            spacing: 8
+
+            Text {
+                text: I18n.upper(I18n.t("Sahne", "Scene"))
+                color: Theme.textSecondary
+                font.family: Theme.fontMono
+                font.pixelSize: Theme.fontSizeXS
+                font.bold: true
+            }
+
+            Repeater {
+                model: SceneState.scenes
+                delegate: Rectangle {
+                    id: iscnBtn
+                    required property var modelData
+                    readonly property bool active: SceneState.activeScene === modelData.id
+
+                    implicitHeight: Theme.scaled(26)
+                    implicitWidth: iscnRow.implicitWidth + 16
+                    radius: root.solid ? 0 : Theme.scaled(13)
+                    color: active
+                        ? Theme.accent
+                        : (iscnMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
+                    border.width: 0
+
+                    RowLayout {
+                        id: iscnRow
+                        anchors.centerIn: parent
+                        spacing: 5
+
+                        Text {
+                            text: iscnBtn.modelData.icon
+                            color: iscnBtn.active ? Theme.accentOn : Theme.textSecondary
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.fontSizeSmall
+                        }
+
+                        Text {
+                            text: root.solid ? I18n.upper(iscnBtn.modelData.label) : iscnBtn.modelData.label
+                            color: iscnBtn.active ? Theme.accentOn : Theme.textPrimary
+                            font.family: root.solid ? Theme.fontMono : Theme.fontFamily
+                            font.pixelSize: Theme.fontSizeXS
+                            font.bold: iscnBtn.active
+                        }
+                    }
+
+                    MouseArea {
+                        id: iscnMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: SceneState.setScene(iscnBtn.modelData.id)
+                    }
+                }
+            }
+
+            Item { Layout.fillWidth: true }
+
+            Text {
+                text: SceneState.currentSceneObj ? SceneState.currentSceneObj.desc : ""
+                color: SceneState.isDefault ? Theme.textMuted : Theme.accent
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeXS
+                elide: Text.ElideRight
+                Layout.maximumWidth: Theme.scaled(240)
             }
         }
     }

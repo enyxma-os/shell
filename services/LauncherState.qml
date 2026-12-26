@@ -34,6 +34,10 @@ Singleton {
             { id: "enyxma-translate",  title: I18n.t("Anlık Ekran Çevirisi — Enyxma Lens", "Instant Screen Translate — Enyxma Lens"),  subtitle: I18n.t("Ekrandan seçtiğin metni tek adımda Türkçeye çevirir (Çevrimiçi / Argos / Ollama)", "Drag any screen text to translate immediately (Online / Argos / Ollama)"), icon: "󰗊", badge: "SUPER + ALT + T" },
             { id: "enyxma-lens",       title: I18n.t("Enyxma Lens — OCR, Çeviri, QR ve Renk", "Enyxma Lens — OCR, Translate, QR & Color"), subtitle: I18n.t("Seçili alandan metin oku, Türkçeye çevir, QR çöz veya HEX renk yakala", "OCR text extract, hybrid translate, QR decode, or HEX color picker"), icon: "󰚀", badge: "SUPER + SHIFT + O" },
             { id: "control-center",    title: I18n.t("Kontrol Merkezi", "Control Center"),                                           subtitle: I18n.t("Ses, parlaklık, gece ışığı, Bluetooth ve hızlı ayarlar", "Volume, brightness, night light, Bluetooth, and quick settings"),       icon: "󰒓", badge: "SUPER + D" },
+            { id: "scene-gaming",      title: I18n.t("Sahne: Oyun Modu", "Scene: Gaming Mode"),                                      subtitle: I18n.t("Düşük gecikme, VRR, Performans güç profili, sessiz ve uyanık tut", "Low latency, VRR, Performance power, DND, and keep awake"),       icon: "󰊗", badge: "SUPER + G" },
+            { id: "scene-focus",       title: I18n.t("Sahne: Odak Modu", "Scene: Focus Mode"),                                       subtitle: I18n.t("Pomodoro sayacını başlatır, bildirimleri susturur ve aktif pencereyi öne çıkarır", "Starts Pomodoro, enables DND, and softly dims inactive windows"), icon: "󰔟", badge: I18n.t("SAHNE", "SCENE") },
+            { id: "scene-cinema",      title: I18n.t("Sahne: Sinema Modu", "Scene: Cinema Mode"),                                    subtitle: I18n.t("Ekran kararmasını ve bildirimleri durdurur, pasif pencereleri karartır", "Stops idle blanking & popups, dims inactive windows for viewing"), icon: "󰿎", badge: I18n.t("SAHNE", "SCENE") },
+            { id: "scene-work",        title: I18n.t("Sahne: Çalışma Modu (Varsayılan)", "Scene: Work Mode (Default)"),              subtitle: I18n.t("Aktif sahneden çıkıp tüm masaüstü ayarlarını eski haline döndürür", "Exits active scene and restores normal desktop settings"),        icon: "󰌢", badge: "SUPER + ALT + G" },
             { id: "enyxma-settings",   title: I18n.t("Enyxma Ayarlar", "Enyxma Settings"),                                           subtitle: I18n.t("Görünüm, üst çubuk modülleri, kısayollar ve sistem tercihleri", "Appearance, top bar modules, shortcuts, and system preferences"),   icon: "󰒓", badge: "SUPER + I" },
             { id: "performance-panel", title: I18n.t("Sistem Performans ve Telemetri Paneli", "System Performance & Telemetry"),     subtitle: I18n.t("Canlı CPU, RAM ve süreç kaynak kullanımı", "Live CPU, RAM, and process resource usage"),                                       icon: "󰍛", badge: I18n.t("TELEMETRİ", "TELEMETRY") },
             { id: "network-panel",     title: I18n.t("Ağ ve Bağlantı Yönetimi", "Network & Connection Manager"),                     subtitle: I18n.t("Wi-Fi, Ethernet ve veri akışı bilgileri", "Wi-Fi, Ethernet, and data flow details"),                                         icon: "󰤨", badge: I18n.t("AĞ", "NETWORK") },
@@ -219,6 +223,18 @@ Singleton {
             break
         case "control-center":
             SystemState.openControlCenter()
+            break
+        case "scene-gaming":
+            SceneState.toggleScene("gaming")
+            break
+        case "scene-focus":
+            SceneState.toggleScene("focus")
+            break
+        case "scene-cinema":
+            SceneState.toggleScene("cinema")
+            break
+        case "scene-work":
+            SceneState.setScene("work")
             break
         case "enyxma-settings":
             SettingsState.open("")

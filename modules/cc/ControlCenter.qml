@@ -447,6 +447,87 @@ EnyxmaOverlayWindow {
                         }
                     }
 
+                    // 2.5. Enyxma Sahne Modları — Çalışma / Oyun / Odak / Sinema
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 5
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Text {
+                                text: Theme.uppercaseLabels
+                                    ? I18n.upper(I18n.t("Sahne Modu", "Scene Mode"))
+                                    : I18n.t("Sahne Modu", "Scene Mode")
+                                color: Theme.textSecondary
+                                font.family: Theme.fontMono
+                                font.pixelSize: Theme.fontSizeXS
+                                font.bold: true
+                            }
+                            Item { Layout.fillWidth: true }
+                            Text {
+                                visible: !SceneState.isDefault
+                                text: SceneState.currentSceneObj ? SceneState.currentSceneObj.desc : ""
+                                color: Theme.accent
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSizeXS
+                                elide: Text.ElideRight
+                                Layout.maximumWidth: Theme.scaled(220)
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: Theme.spacingXS
+
+                            Repeater {
+                                model: SceneState.scenes
+
+                                delegate: Rectangle {
+                                    id: scnBtn
+                                    required property var modelData
+                                    readonly property bool isSelected: SceneState.activeScene === modelData.id
+
+                                    Layout.fillWidth: true
+                                    implicitHeight: Theme.scaled(32)
+                                    radius: Theme.radiusSmall
+                                    color: isSelected
+                                        ? Theme.accent
+                                        : (scnMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
+                                    border.color: isSelected ? Theme.accent : Theme.borderSubtle
+                                    border.width: Theme.borderWidth
+
+                                    RowLayout {
+                                        anchors.centerIn: parent
+                                        spacing: 4
+
+                                        Text {
+                                            text: scnBtn.modelData.icon
+                                            color: scnBtn.isSelected ? Theme.accentOn : Theme.textSecondary
+                                            font.family: Theme.fontMono
+                                            font.pixelSize: Theme.fontSizeSmall
+                                        }
+
+                                        Text {
+                                            text: scnBtn.modelData.label
+                                            color: scnBtn.isSelected ? Theme.accentOn : Theme.textSecondary
+                                            font.family: Theme.fontPanelBody
+                                            font.pixelSize: Theme.fontSizeXS
+                                            font.bold: scnBtn.isSelected
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: scnMa
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: SceneState.setScene(scnBtn.modelData.id)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     // 3. Güç Profili Seçici
                     RowLayout {
                         visible: SystemState.powerProfileAvailable

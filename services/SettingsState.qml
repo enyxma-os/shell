@@ -322,7 +322,8 @@ Singleton {
             { keys: "SUPER + Q", action: en ? "Close active window" : "Aktif pencereyi kapat" },
             { keys: "SUPER + F", action: en ? "Toggle fullscreen" : "Tam ekran aç / kapat" },
             { keys: "SUPER + V", action: en ? "Toggle floating mode" : "Yüzen pencere modu" },
-            { keys: "SUPER + G", action: en ? "Gaming mode" : "Oyun modu" },
+            { keys: "SUPER + G", action: en ? "Gaming Mode — Enyxma Scene" : "Oyun Modu — Enyxma Sahnesi" },
+            { keys: "SUPER + ALT + G", action: en ? "Cycle Scene Mode (Work / Gaming / Focus / Cinema)" : "Sahne Modu Değiştir (Çalışma / Oyun / Odak / Sinema)" },
             { keys: "SUPER + ALT + R", action: en ? "Screen recording studio" : "Ekran kaydı stüdyosu" },
             { keys: "SUPER + CTRL + R", action: en ? "Quick start / stop recording" : "Hızlı ekran kaydı başlat / durdur" },
             { keys: "SUPER + CTRL + P", action: en ? "Pause / resume recording" : "Ekran kaydını duraklat / devam et" },
@@ -760,13 +761,19 @@ Singleton {
         }
     }
 
-    function toggleKeepAwake() {
-        root.keepAwake = !root.keepAwake
+    function setKeepAwake(enabled) {
+        var next = !!enabled
+        if (root.keepAwake === next) return
+        root.keepAwake = next
         if (root.keepAwake) {
             Quickshell.execDetached(["pkill", "-x", "hypridle"])
         } else {
             root.applyIdleSettings()
         }
+    }
+
+    function toggleKeepAwake() {
+        root.setKeepAwake(!root.keepAwake)
     }
 
     function applyIdleSettings() {
@@ -1253,7 +1260,8 @@ Singleton {
         if (s.indexOf("float") >= 0) return en ? "Toggle floating mode" : "Yüzen pencere modu"
         if (s.indexOf("window.pin") >= 0) return en ? "Pin window" : "Pencereyi sabitle"
         if (s.indexOf("window.center") >= 0) return en ? "Center floating window" : "Yüzen pencereyi ortala"
-        if (s.indexOf("GamingMode") >= 0) return en ? "Gaming mode" : "Oyun modu"
+        if (s.indexOf("scene") >= 0 && s.indexOf("cycle") >= 0) return en ? "Cycle Scene Mode (Work / Gaming / Focus / Cinema)" : "Sahne Modu Değiştir (Çalışma / Oyun / Odak / Sinema)"
+        if (s.indexOf("GamingMode") >= 0 || (s.indexOf("scene") >= 0 && s.indexOf("gaming") >= 0)) return en ? "Gaming Mode — Enyxma Scene" : "Oyun Modu — Enyxma Sahnesi"
         if (s.indexOf("enyxma-record panel") >= 0) return en ? "Screen recording studio" : "Ekran kaydı stüdyosu"
         if (s.indexOf("enyxma-record pause") >= 0) return en ? "Pause / resume recording" : "Ekran kaydını duraklat / devam et"
         if (s.indexOf("enyxma-record replay save") >= 0) return en ? "Save recent moment clip" : "Son an klibini kaydet"

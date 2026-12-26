@@ -25,16 +25,19 @@ PanelWindow {
         return "idle"
     }
 
+    readonly property bool showScenePill: !SceneState.isDefault && !(SceneState.activeScene === "focus" && FocusState.anyActive)
+    readonly property real scenePillExtra: showScenePill ? Theme.scaled(86) : 0
+
     readonly property real targetWidth: {
         if (visualState === "expanded") return Theme.scaled(828)
         if (visualState === "notif") return Theme.scaled(456)
-        if (visualState === "media") return Theme.scaled(FocusState.anyActive ? (FocusState.running && FocusState.stopwatchRunning ? 536 : 476) : 376)
-        if (FocusState.anyActive) return Theme.scaled((FocusState.running && FocusState.stopwatchRunning) ? 426 : 362)
-        return Theme.scaled(252)
+        if (visualState === "media") return Theme.scaled(FocusState.anyActive ? (FocusState.running && FocusState.stopwatchRunning ? 536 : 476) : 376) + scenePillExtra
+        if (FocusState.anyActive) return Theme.scaled((FocusState.running && FocusState.stopwatchRunning) ? 426 : 362) + scenePillExtra
+        return Theme.scaled(252) + scenePillExtra
     }
 
     readonly property real targetHeight: {
-        if (visualState === "expanded") return NotificationState.routePopupToIsland ? Theme.scaled(398) : Theme.scaled(356)
+        if (visualState === "expanded") return NotificationState.routePopupToIsland ? Theme.scaled(440) : Theme.scaled(398)
         if (visualState === "notif") return Theme.scaled(96)
         if (visualState === "media") return Theme.barHeight + Theme.scaled(8)
         return FocusState.anyActive ? (Theme.barHeight + Theme.scaled(4)) : Theme.barHeight
@@ -162,6 +165,52 @@ PanelWindow {
             RowLayout {
                 anchors.centerIn: parent
                 spacing: 7
+
+                // Aktif Sahne Modu rozeti (Oyun / Sinema / duraklatilmis Odak)
+                Item {
+                    visible: root.showScenePill
+                    Layout.alignment: Qt.AlignVCenter
+                    implicitHeight: 20
+                    implicitWidth: idleSceneRow.implicitWidth + 4
+
+                    RowLayout {
+                        id: idleSceneRow
+                        anchors.centerIn: parent
+                        spacing: 4
+
+                        Text {
+                            text: SceneState.badgeIcon
+                            color: Theme.accent
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.fontSizeSmall
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+
+                        Text {
+                            text: SceneState.badgeText
+                            color: Theme.accent
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.fontSizeXS
+                            font.bold: true
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: IslandState.open("home")
+                    }
+                }
+
+                Rectangle {
+                    visible: root.showScenePill
+                    Layout.preferredWidth: 1
+                    Layout.preferredHeight: 12
+                    Layout.alignment: Qt.AlignVCenter
+                    color: Theme.borderSubtle
+                    opacity: 0.45
+                }
 
                 // Canli Odak / Kronometre metni (kutusuz, cercevesiz, net etiketli!)
                 Item {
@@ -355,6 +404,37 @@ PanelWindow {
                                 NumberAnimation { duration: 60; easing.type: Easing.OutQuad }
                             }
                         }
+                    }
+                }
+
+                // Aktif Sahne Modu rozeti (medya calarken de gorunur)
+                Rectangle {
+                    visible: root.showScenePill
+                    Layout.preferredWidth: 1
+                    Layout.preferredHeight: 14
+                    Layout.alignment: Qt.AlignVCenter
+                    color: Theme.borderSubtle
+                    opacity: 0.45
+                }
+
+                Item {
+                    visible: root.showScenePill
+                    Layout.alignment: Qt.AlignVCenter
+                    implicitHeight: 22
+                    implicitWidth: mediaSceneRow.implicitWidth + 4
+
+                    RowLayout {
+                        id: mediaSceneRow
+                        anchors.centerIn: parent
+                        spacing: 4
+                        Text { text: SceneState.badgeIcon; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeSmall }
+                        Text { text: SceneState.badgeText; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXS; font.bold: true }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: IslandState.open("home")
                     }
                 }
 

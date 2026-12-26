@@ -33,3 +33,4 @@ singleton MaintenanceState 1.0 MaintenanceState.qml
 singleton WelcomeState 1.0 WelcomeState.qml
 singleton IslandState 1.0 IslandState.qml
 singleton CavaState 1.0 CavaState.qml
+singleton SceneState 1.0 SceneState.qml
