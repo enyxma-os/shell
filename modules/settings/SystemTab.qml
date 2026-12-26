@@ -40,6 +40,7 @@ Flickable {
         if (root.subTab === 1) {
             if (!MaintenanceState.doctorLoaded) MaintenanceState.refreshDoctor()
             if (!UpdateState.hasData) UpdateState.refresh()
+            HealthState.refresh()
         } else if (root.subTab === 2 && SettingsState.isNixos) {
             if (!MaintenanceState.genLoaded) MaintenanceState.refreshGenerations()
         }
@@ -242,8 +243,272 @@ Flickable {
         }
 
         // ══════════════════════════════════════════════════════════════
-        // ALT SEKME 1: SAĞLIK (enyxma doctor) VE FLAKE GÜNCELLİĞİ
+        // ALT SEKME 1: DONANIM / SERVİS GÖZETİMİ, SAĞLIK VE GÜNCELLİK
         // ══════════════════════════════════════════════════════════════
+        SettingsCard {
+            visible: root.subTab === 1
+            title: I18n.t("Donanım ve Servis Gözetimi", "Hardware & Service Watchdog")
+            subtitle: I18n.t("NVMe SMART, termal sensörler, gerçek disk doluluğu ve başarısız systemd servisleri", "NVMe SMART, thermal sensors, real disk pressure, and failed systemd units")
+
+            headerRight: Row {
+                spacing: 8
+
+                Text {
+                    visible: HealthState.lastChecked.length > 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: I18n.t("Son: ", "Last: ") + HealthState.lastChecked
+                    color: Theme.textMuted
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.fontSizeXS
+                }
+
+                Rectangle {
+                    implicitWidth: hlthBtnTxt.implicitWidth + 14
+                    implicitHeight: Theme.scaled(26)
+                    radius: root.r
+                    color: hlthMa.containsMouse ? Theme.accent : Theme.bgDark
+                    border.color: hlthMa.containsMouse ? Theme.accent : Theme.borderSubtle
+                    border.width: 1
+
+                    Text {
+                        id: hlthBtnTxt
+                        anchors.centerIn: parent
+                        text: HealthState.loading ? "…" : I18n.t("ŞİMDİ TARA", "SCAN NOW")
+                        color: hlthMa.containsMouse ? Theme.accentOn : Theme.textPrimary
+                        font.family: Theme.fontMono
+                        font.pixelSize: Theme.fontSizeXS
+                        font.bold: true
+                    }
+
+                    MouseArea {
+                        id: hlthMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: HealthState.refresh()
+                    }
+                }
+            }
+
+            // 3 gercek telemetri kutusu
+            RowLayout {
+                width: parent.width
+                spacing: 8
+
+                // 1. NVMe / Disk SMART
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: Theme.scaled(68)
+                    radius: root.r
+                    color: Theme.bgDark
+                    border.width: 1
+                    border.color: (!HealthState.telemetry.nvmeSmartOk) ? Theme.danger : Theme.borderSubtle
+
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 10
+                        spacing: 3
+
+                        Text {
+                            width: parent.width
+                            text: I18n.t("DISK SMART", "DISK SMART")
+                            color: Theme.textMuted
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.fontSizeXS
+                            font.bold: true
+                        }
+                        Text {
+                            width: parent.width
+                            text: !HealthState.loaded
+                                ? "…"
+                                : (HealthState.telemetry.nvmeSupported
+                                    ? (HealthState.telemetry.nvmeSmartOk ? I18n.t("✓ Sağlıklı", "✓ Healthy") : I18n.t("✕ Kritik Uyarı", "✕ Critical"))
+                                    : I18n.t("SMART Yok", "No SMART"))
+                            color: !HealthState.loaded
+                                ? Theme.textSecondary
+                                : (HealthState.telemetry.nvmeSmartOk ? Theme.success : Theme.danger)
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSizeNormal
+                            font.bold: true
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            width: parent.width
+                            text: {
+                                var m = HealthState.telemetry.nvmeModel || ""
+                                var h = HealthState.telemetry.nvmePowerOnHours || 0
+                                if (m && h > 0) return m + " · " + h + I18n.t(" sa", "h")
+                                return m || "—"
+                            }
+                            color: Theme.textSecondary
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.fontSizeXS
+                            elide: Text.ElideRight
+                        }
+                    }
+                }
+
+                // 2. Termal Sensorler
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: Theme.scaled(68)
+                    radius: root.r
+                    color: Theme.bgDark
+                    border.width: 1
+                    border.color: (HealthState.telemetry.nvmeTempC >= 70 || HealthState.telemetry.cpuTempC >= 90 || HealthState.telemetry.gpuTempC >= 90)
+                        ? Theme.warning : Theme.borderSubtle
+
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 10
+                        spacing: 3
+
+                        Text {
+                            width: parent.width
+                            text: I18n.t("TERMAL", "THERMALS")
+                            color: Theme.textMuted
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.fontSizeXS
+                            font.bold: true
+                        }
+                        Text {
+                            width: parent.width
+                            text: "CPU " + (HealthState.telemetry.cpuTempC || "—") + "°C  ·  GPU " + (HealthState.telemetry.gpuTempC || "—") + "°C"
+                            color: Theme.textPrimary
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.fontSizeSmall
+                            font.bold: true
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            width: parent.width
+                            text: "NVMe " + (HealthState.telemetry.nvmeTempC > 0 ? (HealthState.telemetry.nvmeTempC + "°C") : "—")
+                            color: HealthState.telemetry.nvmeTempC >= 70 ? Theme.warning : Theme.textSecondary
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.fontSizeXS
+                            elide: Text.ElideRight
+                        }
+                    }
+                }
+
+                // 3. Systemd & Diskler
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: Theme.scaled(68)
+                    radius: root.r
+                    color: Theme.bgDark
+                    border.width: 1
+                    border.color: ((HealthState.telemetry.failedSystem ? HealthState.telemetry.failedSystem.length : 0)
+                        + (HealthState.telemetry.failedUser ? HealthState.telemetry.failedUser.length : 0)) > 0
+                        ? Theme.danger : Theme.borderSubtle
+
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 10
+                        spacing: 3
+
+                        readonly property int failCount: (HealthState.telemetry.failedSystem ? HealthState.telemetry.failedSystem.length : 0)
+                            + (HealthState.telemetry.failedUser ? HealthState.telemetry.failedUser.length : 0)
+
+                        Text {
+                            width: parent.width
+                            text: I18n.t("SERVİS VE DİSK", "SERVICES & DISKS")
+                            color: Theme.textMuted
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.fontSizeXS
+                            font.bold: true
+                        }
+                        Text {
+                            width: parent.width
+                            text: parent.failCount === 0
+                                ? I18n.t("✓ 0 hatalı servis", "✓ 0 failed units")
+                                : (parent.failCount + I18n.t(" hatalı servis", " failed units"))
+                            color: parent.failCount === 0 ? Theme.success : Theme.danger
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSizeNormal
+                            font.bold: true
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            width: parent.width
+                            text: {
+                                var ds = HealthState.telemetry.disks || []
+                                var parts = []
+                                for (var i = 0; i < ds.length && i < 3; i++) {
+                                    parts.push(ds[i].mount + " %" + ds[i].percent)
+                                }
+                                return parts.length > 0 ? parts.join(" · ") : "—"
+                            }
+                            color: Theme.textSecondary
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.fontSizeXS
+                            elide: Text.ElideRight
+                        }
+                    }
+                }
+            }
+
+            // Aktif uyari satirlari (yalnizca gercek uyari/kritik varken gorunur)
+            Column {
+                visible: HealthState.hasAlerts
+                width: parent.width
+                spacing: 6
+                topPadding: 6
+
+                Repeater {
+                    model: HealthState.alerts
+                    delegate: Rectangle {
+                        id: alertCard
+                        required property var modelData
+                        readonly property bool isCrit: modelData.severity === "critical"
+                        width: parent.width
+                        implicitHeight: alertRow.implicitHeight + 14
+                        radius: root.r
+                        color: isCrit
+                            ? Qt.rgba(Theme.danger.r, Theme.danger.g, Theme.danger.b, 0.14)
+                            : Qt.rgba(Theme.warning.r, Theme.warning.g, Theme.warning.b, 0.14)
+                        border.width: 1
+                        border.color: isCrit ? Theme.danger : Theme.warning
+
+                        RowLayout {
+                            id: alertRow
+                            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 12; rightMargin: 12 }
+                            spacing: 10
+
+                            Text {
+                                text: alertCard.isCrit ? "󰅚" : "󰀦"
+                                color: alertCard.isCrit ? Theme.danger : Theme.warning
+                                font.family: Theme.fontMono
+                                font.pixelSize: Theme.iconSm
+                            }
+
+                            Column {
+                                Layout.fillWidth: true
+                                spacing: 2
+                                Text {
+                                    width: parent.width
+                                    text: I18n.isEn ? (alertCard.modelData.titleEn || alertCard.modelData.titleTr) : (alertCard.modelData.titleTr || alertCard.modelData.titleEn)
+                                    color: Theme.textPrimary
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fontSizeSmall
+                                    font.bold: true
+                                    elide: Text.ElideRight
+                                }
+                                Text {
+                                    width: parent.width
+                                    text: I18n.isEn ? (alertCard.modelData.detailEn || alertCard.modelData.detailTr) : (alertCard.modelData.detailTr || alertCard.modelData.detailEn)
+                                    color: Theme.textSecondary
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: Theme.fontSizeXS
+                                    elide: Text.ElideRight
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         SettingsCard {
             visible: root.subTab === 1
             title: I18n.t("Canlı Sistem Sağlığı", "Live System Health")

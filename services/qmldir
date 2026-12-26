@@ -34,3 +34,4 @@ singleton WelcomeState 1.0 WelcomeState.qml
 singleton IslandState 1.0 IslandState.qml
 singleton CavaState 1.0 CavaState.qml
 singleton SceneState 1.0 SceneState.qml
+singleton HealthState 1.0 HealthState.qml

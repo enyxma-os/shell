@@ -617,7 +617,7 @@ ColumnLayout {
                 }
             }
 
-            // GPU ve Disk ozeti
+            // GPU, NVMe ve Saglik ozeti
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
@@ -630,6 +630,41 @@ ColumnLayout {
                 }
 
                 Item { Layout.fillWidth: true }
+
+                Text {
+                    visible: HealthState.hasAlerts
+                    text: (HealthState.hasCritical ? "󰅚 " : "󰀦 ") + HealthState.badgeText
+                    color: HealthState.hasCritical ? Theme.danger : Theme.warning
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.fontSizeXS
+                    font.bold: true
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            IslandState.close()
+                            SettingsState.openHealth()
+                        }
+                    }
+                }
+
+                Text {
+                    visible: !HealthState.hasAlerts && HealthState.telemetry.nvmeTempC > 0
+                    text: "NVMe " + HealthState.telemetry.nvmeTempC + "°C"
+                    color: HealthState.telemetry.nvmeTempC >= 70 ? Theme.warning : Theme.textSecondary
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.fontSizeXS
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            IslandState.close()
+                            SettingsState.openHealth()
+                        }
+                    }
+                }
 
                 Text {
                     text: "󰋊 " + StorageState.rootPercent + "%"

@@ -39,8 +39,9 @@ import "./modules/island"
 ShellRoot {
     id: root
 
-    // SceneState IPC'sinin Ada kapaliyken de her zaman canli kalmasini saglar
+    // SceneState ve HealthState IPC + sessiz gozetiminin her zaman canli kalmasini saglar
     readonly property string _activeSceneRef: SceneState.activeScene
+    readonly property string _healthStatusRef: HealthState.status
 
     // ── 1. Arka plan / duvar kağıdı (tüm ekranlar, en altta) ──────────
     Variants {

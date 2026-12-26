@@ -170,7 +170,6 @@ Singleton {
     property bool showVolume: true
     property bool showPower: true
     property bool unifiedSystemCapsule: true
-    property bool showAi: true
     property bool showNotifications: true
     property bool showScreenTime: true
     property bool showTray: true
@@ -346,6 +345,11 @@ Singleton {
         root.open("system")
     }
 
+    function openHealth() {
+        root.requestedSystemSubTab = 1
+        root.open("system")
+    }
+
     function toggle() {
         if (isOpen) close()
         else open("")
@@ -413,7 +417,6 @@ Singleton {
             showVolume: root.showVolume,
             showPower: root.showPower,
             unifiedSystemCapsule: root.unifiedSystemCapsule,
-            showAi: root.showAi,
             showNotifications: root.showNotifications,
             showScreenTime: root.showScreenTime,
             showTray: root.showTray,
@@ -992,7 +995,6 @@ Singleton {
         showVolume = true
         showPower = true
         unifiedSystemCapsule = true
-        showAi = true
         showNotifications = true
         showScreenTime = true
         showTray = true
@@ -1153,7 +1155,6 @@ Singleton {
             if (typeof d.showVolume === "boolean") root.showVolume = d.showVolume
             if (typeof d.showPower === "boolean") root.showPower = d.showPower
             if (typeof d.unifiedSystemCapsule === "boolean") root.unifiedSystemCapsule = d.unifiedSystemCapsule
-            if (typeof d.showAi === "boolean") root.showAi = d.showAi
             if (typeof d.showNotifications === "boolean") root.showNotifications = d.showNotifications
             if (typeof d.showScreenTime === "boolean") root.showScreenTime = d.showScreenTime
             if (typeof d.showTray === "boolean") root.showTray = d.showTray

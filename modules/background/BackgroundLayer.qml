@@ -182,7 +182,7 @@ PanelWindow {
         }
     }
 
-    // Karartma (Dim) katmanı - Launcher veya AI paneli açıldığında arka planı odaklar
+    // Karartma (Dim) katmanı - Launcher açıldığında arka planı odaklar
     Rectangle {
         id: dimOverlay
         anchors.fill: parent

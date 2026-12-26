@@ -1,5 +1,5 @@
 {
-  description = "Enyxma Shell - AI-native Quickshell desktop environment for Enyxma OS";
+  description = "Enyxma Shell - Adaptive Solid & Glass Quickshell desktop environment for Enyxma OS";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -213,6 +213,8 @@
               chmod +x $out/bin/enyxma-logout
               cp bin/enyxma-timemachine $out/bin/enyxma-timemachine
               chmod +x $out/bin/enyxma-timemachine
+              cp bin/enyxma-health $out/bin/enyxma-health
+              chmod +x $out/bin/enyxma-health
               cp ${launchWrapper} $out/bin/enyxma-launch
               chmod +x $out/bin/enyxma-launch
 
@@ -236,6 +238,9 @@
                 --prefix PATH : "$out/bin:${binPath}" \
                 --suffix PATH : "/run/wrappers/bin:/run/current-system/sw/bin"
               wrapProgram $out/bin/enyxma-timemachine \
+                --prefix PATH : "$out/bin:${binPath}" \
+                --suffix PATH : "/run/wrappers/bin:/run/current-system/sw/bin"
+              wrapProgram $out/bin/enyxma-health \
                 --prefix PATH : "$out/bin:${binPath}" \
                 --suffix PATH : "/run/wrappers/bin:/run/current-system/sw/bin"
             '';

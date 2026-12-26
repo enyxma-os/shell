@@ -26,7 +26,8 @@ PanelWindow {
     }
 
     readonly property bool showScenePill: !SceneState.isDefault && !(SceneState.activeScene === "focus" && FocusState.anyActive)
-    readonly property real scenePillExtra: showScenePill ? Theme.scaled(86) : 0
+    readonly property bool showHealthPill: HealthState.hasAlerts
+    readonly property real scenePillExtra: (showScenePill ? Theme.scaled(86) : 0) + (showHealthPill ? Theme.scaled(94) : 0)
 
     readonly property real targetWidth: {
         if (visualState === "expanded") return Theme.scaled(828)
@@ -165,6 +166,52 @@ PanelWindow {
             RowLayout {
                 anchors.centerIn: parent
                 spacing: 7
+
+                // Yalnizca gercek donanim/servis arizasi varken gorunen saglik rozeti
+                Item {
+                    visible: root.showHealthPill
+                    Layout.alignment: Qt.AlignVCenter
+                    implicitHeight: 20
+                    implicitWidth: idleHealthRow.implicitWidth + 4
+
+                    RowLayout {
+                        id: idleHealthRow
+                        anchors.centerIn: parent
+                        spacing: 4
+
+                        Text {
+                            text: HealthState.hasCritical ? "󰅚" : "󰀦"
+                            color: HealthState.hasCritical ? Theme.danger : Theme.warning
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.fontSizeSmall
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+
+                        Text {
+                            text: HealthState.badgeText
+                            color: HealthState.hasCritical ? Theme.danger : Theme.warning
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.fontSizeXS
+                            font.bold: true
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: SettingsState.openHealth()
+                    }
+                }
+
+                Rectangle {
+                    visible: root.showHealthPill
+                    Layout.preferredWidth: 1
+                    Layout.preferredHeight: 12
+                    Layout.alignment: Qt.AlignVCenter
+                    color: Theme.borderSubtle
+                    opacity: 0.45
+                }
 
                 // Aktif Sahne Modu rozeti (Oyun / Sinema / duraklatilmis Odak)
                 Item {
