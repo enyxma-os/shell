@@ -380,6 +380,7 @@
           bash -n ${./bin/enyxma-logout}
           PYTHONPYCACHEPREFIX=$TMPDIR/pycache python3 -m py_compile ${./bin/enyxma-lens}
           PYTHONPYCACHEPREFIX=$TMPDIR/pycache python3 -m py_compile ${./bin/enyxma-timemachine}
+          PYTHONPYCACHEPREFIX=$TMPDIR/pycache python3 -m py_compile ${./bin/enyxma-health}
           bash -n ${./scripts/doctor.sh}
           grep -q 'foreground="##' ${./bin/enyxma-theme-apply}
           grep -q 'foreground="##' ${./templates/hyprlock.conf.in}
