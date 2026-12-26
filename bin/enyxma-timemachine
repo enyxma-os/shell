@@ -223,6 +223,16 @@ def cmd_list(limit: int = 60):
     except OSError:
         pass
 
+    if (not active_kernel or active_kernel == "—") and SYSTEM_LINK.exists():
+        active_kernel = read_kernel_version(SYSTEM_LINK)
+    if (not booted_kernel or booted_kernel == "—") and BOOTED_LINK.exists():
+        booted_kernel = read_kernel_version(BOOTED_LINK)
+    if not booted_kernel or booted_kernel == "—":
+        try:
+            booted_kernel = os.uname().release
+        except OSError:
+            pass
+
     reboot_rec = bool(
         active_kernel and booted_kernel and active_kernel != "—" and booted_kernel != "—" and active_kernel != booted_kernel
     )

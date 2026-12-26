@@ -219,7 +219,10 @@ Column {
                     Text {
                         Layout.fillWidth: true
                         text: MaintenanceState.rebootRecommended
-                            ? I18n.t("Yeni çekirdek için yeniden başlat", "Reboot recommended for new kernel")
+                            ? (MaintenanceState.bootedKernel
+                                ? I18n.t("Çalışan: " + MaintenanceState.bootedKernel + " · Yeniden başlat",
+                                         "Running: " + MaintenanceState.bootedKernel + " · Reboot required")
+                                : I18n.t("Yeni çekirdek için yeniden başlat", "Reboot recommended for new kernel"))
                             : I18n.t("Güncel ve uyumlu", "Up to date")
                         color: MaintenanceState.rebootRecommended ? Theme.warning : Theme.success
                         font.family: Theme.fontFamily
