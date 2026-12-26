@@ -617,12 +617,12 @@ def run_translate(text: str, engine: str = "auto", target: str = "tr", do_copy: 
     elif eng == "ollama":
         res = run_translate_ollama(clean, tgt)
     else:
-        # Hibrit otomatik akış: Hızlı Çevrimiçi → Çevrimdışı Argos → Yerel Ollama
+        # Otomatik akış: Hızlı Çevrimiçi → Yerel Ollama (çevrimdışıysa)
         res = run_translate_online(clean, tgt)
         if not res.get("ok"):
-            arg_res = run_translate_argos(clean, tgt)
-            if arg_res.get("ok"):
-                res = arg_res
+            ol_res = run_translate_ollama(clean, tgt)
+            if ol_res.get("ok"):
+                res = ol_res
             else:
                 ol_res = run_translate_ollama(clean, tgt)
                 if ol_res.get("ok"):

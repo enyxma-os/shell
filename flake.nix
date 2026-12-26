@@ -24,7 +24,7 @@
         qrencode
         matugen
         imagemagick
-        (python3.withPackages (ps: [ ps.rapidocr ps.argostranslate ]))
+        (python3.withPackages (ps: [ ps.rapidocr ]))
         zbar translate-shell
         networkmanager networkmanagerapplet iw iproute2
         brightnessctl hyprsunset hypridle hyprlock swaylock ddcutil nvd
@@ -42,11 +42,13 @@
         adwaita-icon-theme
       ];
 
-      forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f {
-        inherit system;
-        pkgs = import nixpkgs { inherit system; };
-        qsPkg = quickshell.packages.${system}.default;
-      });
+      forAllSystems = f: nixpkgs.lib.genAttrs systems (system:
+        let
+          pkgs = import nixpkgs { inherit system; };
+          qsPkg = if pkgs ? quickshell then pkgs.quickshell else quickshell.packages.${system}.default;
+        in
+        f { inherit system pkgs qsPkg; }
+      );
     in
     {
       packages = forAllSystems ({ system, pkgs, qsPkg }:

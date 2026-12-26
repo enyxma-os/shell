@@ -49,13 +49,13 @@ def emit(payload, exit_code=0):
 
 def fmt_bytes(num):
     val = float(num)
-    for unit in ("B", "KB", "MB", "GB", "TB"):
-        if abs(val) < 1024.0 or unit == "TB":
-            if unit in ("B", "KB"):
+    for unit in ("B", "KiB", "MiB", "GiB", "TiB"):
+        if abs(val) < 1024.0 or unit == "TiB":
+            if unit in ("B", "KiB"):
                 return f"{int(round(val))} {unit}"
             return f"{val:.1f} {unit}"
         val /= 1024.0
-    return f"{val:.1f} TB"
+    return f"{val:.1f} TiB"
 
 
 def clean_version(raw: str) -> str:

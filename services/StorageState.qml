@@ -38,11 +38,12 @@ Singleton {
     property int rootPercent: 0
     property real rootUsedBytes: 0
     property real rootTotalBytes: 0
+    property real rootAvailBytes: 0
     property string rootMount: "/"
     property string rootFsType: ""
     readonly property real rootUsedGiB: rootUsedBytes / 1073741824
     readonly property real rootTotalGiB: rootTotalBytes / 1073741824
-    readonly property real rootFreeGiB: Math.max(0, rootTotalGiB - rootUsedGiB)
+    readonly property real rootFreeGiB: rootAvailBytes > 0 ? (rootAvailBytes / 1073741824) : Math.max(0, rootTotalGiB - rootUsedGiB)
     property bool isAvailable: false
 
     // Fiziksel suruculer listesi
@@ -150,6 +151,7 @@ Singleton {
                     var fstype = f[1]
                     var total = parseFloat(f[2])
                     var used = parseFloat(f[3])
+                    var avail = parseFloat(f[4])
                     var pct = parseInt(String(f[5]).replace("%", ""))
                     var mnt = f.slice(6).join(" ")
                     if (isNaN(total) || total <= 0 || isNaN(used) || isNaN(pct)) continue
@@ -157,6 +159,7 @@ Singleton {
                         fs: fstype,
                         total: total,
                         used: used,
+                        avail: isNaN(avail) ? Math.max(0, total - used) : Math.max(0, avail),
                         pct: Math.max(0, Math.min(100, pct)),
                         mount: mnt
                     }
@@ -176,6 +179,7 @@ Singleton {
                     root.rootPercent = chosen.pct
                     root.rootUsedBytes = Math.max(0, chosen.used)
                     root.rootTotalBytes = Math.max(0, chosen.total)
+                    root.rootAvailBytes = Math.max(0, chosen.avail)
                     root.rootMount = chosen.mount
                     root.rootFsType = chosen.fs
                     root.isAvailable = true

@@ -801,10 +801,11 @@ ShellRoot {
                     onResizeEnded: root.endResize()
                 }
 
-                // Üst komuta çubuğu: Üst bar ve Island çentiğinin temiz biçimde altında, sabit genişlikte
+                // Üst komuta çubuğu: Yalnızca Enyxma Lens / Ekran Çevirisi modunda görünür;
+                // düz ekran alıntısı (SUPER+SHIFT+S) tamamen sade ve engelsiz açılır.
                 Rectangle {
                     id: selectHintBar
-                    visible: root.phase === "selecting" && !root.capturing && root.anchorOverlay() === win
+                    visible: root.phase === "selecting" && !root.capturing && root.lensMode !== "" && root.anchorOverlay() === win
                     anchors.top: parent.top
                     anchors.topMargin: 56
                     anchors.horizontalCenter: parent.horizontalCenter

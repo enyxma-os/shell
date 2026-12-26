@@ -429,7 +429,7 @@ Item {
                     }
                 }
 
-                // Hibrit Çeviri Motor Çubuğu: Hızlı Çevir (TWP) · Çevrimdışı (Argos) · AI Açıkla (Ollama) · TR/EN
+                // Hibrit Çeviri Motor Çubuğu: Hızlı Çevir (Çevrimiçi) · AI Açıkla (Yerel Ollama) · TR/EN
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 6
@@ -438,7 +438,7 @@ Item {
                         Layout.fillWidth: true
                         implicitHeight: Theme.scaled(36)
                         radius: Theme.radiusSmall
-                        opacity: (card.translateBusy || card.argosInstalling) ? 0.55 : 1.0
+                        opacity: card.translateBusy ? 0.55 : 1.0
                         color: onlMa.containsMouse ? Theme.accent : Theme.surface1
                         border.width: 1
                         border.color: Theme.accent
@@ -466,7 +466,7 @@ Item {
                         MouseArea {
                             id: onlMa
                             anchors.fill: parent
-                            enabled: !card.translateBusy && !card.argosInstalling
+                            enabled: !card.translateBusy
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: card.translateRequested(ocrEdit.text, "online", card.targetLang)
@@ -477,46 +477,7 @@ Item {
                         Layout.fillWidth: true
                         implicitHeight: Theme.scaled(36)
                         radius: Theme.radiusSmall
-                        opacity: (card.translateBusy || card.argosInstalling) ? 0.55 : 1.0
-                        color: argMa.containsMouse ? Theme.surfaceHover : Theme.surface1
-                        border.width: 1
-                        border.color: Theme.borderSubtle
-
-                        Row {
-                            anchors.centerIn: parent
-                            spacing: 6
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: "󰖪"
-                                color: Theme.accent
-                                font.family: Theme.fontMono
-                                font.pixelSize: Theme.iconSm
-                            }
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: Theme.t("Çevrimdışı Argos", "Offline Argos")
-                                color: Theme.textPrimary
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSizeSmall
-                                font.bold: true
-                            }
-                        }
-
-                        MouseArea {
-                            id: argMa
-                            anchors.fill: parent
-                            enabled: !card.translateBusy && !card.argosInstalling
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: card.translateRequested(ocrEdit.text, "argos", card.targetLang)
-                        }
-                    }
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        implicitHeight: Theme.scaled(36)
-                        radius: Theme.radiusSmall
-                        opacity: (card.translateBusy || card.argosInstalling) ? 0.55 : 1.0
+                        opacity: card.translateBusy ? 0.55 : 1.0
                         color: olMa.containsMouse ? Theme.surfaceHover : Theme.surface1
                         border.width: 1
                         border.color: Theme.borderSubtle
@@ -544,7 +505,7 @@ Item {
                         MouseArea {
                             id: olMa
                             anchors.fill: parent
-                            enabled: !card.translateBusy && !card.argosInstalling
+                            enabled: !card.translateBusy
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: card.translateRequested(ocrEdit.text, "ollama", card.targetLang)
