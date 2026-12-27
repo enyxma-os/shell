@@ -30,7 +30,7 @@ enyxma.shell.enable = true;
 
 ### Diğer Linux Dağıtımları
 
-Enyxma Shell yalnızca `~/.config/enyxma/` ve `~/.local/share/enyxma-shell/` dizinlerini kullanır; Hyprland veya uçbirim ayarlarınıza dokunmaz.
+Enyxma Shell durum verilerini `~/.config/enyxma/` ve `~/.local/share/enyxma-shell/` dizinlerinde tutar. Matugen tema senkronu çalıştığında `enyxma-theme-apply` ayrıca Hyprland, GTK, Kitty, Foot, Starship, btop, Yazi ve `hyprlock` için sembolik bağ korumalı tema dosyaları yazar (Nix yönetimindeki bağlantıları asla ezmez). Not: çalışma alanı ve kuşbakışı eylemleri şu an `hyprland-lua` (`hl.dsp.*`) kullanan Hyprland 0.56+ ortamını hedefler.
 
 ```bash
 git clone https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma && \

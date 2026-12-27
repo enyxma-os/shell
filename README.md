@@ -30,7 +30,7 @@ enyxma.shell.enable = true;
 
 ### Other Linux Distributions
 
-Enyxma Shell only reads and writes `~/.config/enyxma/` and `~/.local/share/enyxma-shell/`. It does not touch your Hyprland or terminal configs.
+Enyxma Shell stores its state in `~/.config/enyxma/` and `~/.local/share/enyxma-shell/`. When Matugen theme sync runs, `enyxma-theme-apply` also writes symlink-safe theme files for Hyprland, GTK, Kitty, Foot, Starship, btop, Yazi, and `hyprlock` (never clobbering Nix-managed symlinks). Note: workspace/overview actions currently target Hyprland 0.56+ with `hyprland-lua` (`hl.dsp.*`).
 
 ```bash
 git clone https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma && \

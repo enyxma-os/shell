@@ -623,10 +623,6 @@ def run_translate(text: str, engine: str = "auto", target: str = "tr", do_copy: 
             ol_res = run_translate_ollama(clean, tgt)
             if ol_res.get("ok"):
                 res = ol_res
-            else:
-                ol_res = run_translate_ollama(clean, tgt)
-                if ol_res.get("ok"):
-                    res = ol_res
 
     if res.get("ok") and do_copy and res.get("translated"):
         copy_clipboard(res["translated"])

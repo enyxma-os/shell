@@ -1366,25 +1366,7 @@ Singleton {
     Process {
         id: nixosInfoProc
         running: false
-        command: [
-            "sh", "-c",
-            "isnix=0; command -v nixos-version >/dev/null 2>&1 && isnix=1; " +
-            "hasnh=0; command -v nh >/dev/null 2>&1 && hasnh=1; " +
-            "if [ \"$isnix\" = 1 ]; then ver=$(nixos-version 2>/dev/null | cut -d' ' -f1 || echo '-'); " +
-            "else ver=$(sed -n 's/^PRETTY_NAME=\"\\(.*\\)\"/\\1/p' /etc/os-release 2>/dev/null | head -n1); [ -z \"$ver\" ] && ver='Linux'; fi; " +
-            "ker=$(uname -r 2>/dev/null || echo '-'); " +
-            "gen=$(readlink /nix/var/nix/profiles/system 2>/dev/null | sed -n 's/.*system-\\([0-9]*\\)-link/\\1/p'); " +
-            "[ -z \"$gen\" ] && gen='-'; " +
-            "hst=$(hostname 2>/dev/null || echo '-'); " +
-            "fp=\"${NH_FLAKE:-${ENYXMA_FLAKE:-}}\"; " +
-            "if [ -z \"$fp\" ]; then " +
-            "  if [ -d /persist/nixos-config ]; then fp='/persist/nixos-config'; " +
-            "  elif [ -d \"$HOME/nixos-config\" ]; then fp=\"$HOME/nixos-config\"; " +
-            "  else fp='/etc/nixos'; fi; " +
-            "fi; " +
-            "term=''; for t in kitty foot alacritty wezterm ghostty; do command -v \"$t\" >/dev/null 2>&1 && { term=\"$t\"; break; }; done; " +
-            "printf '%s|%s|%s|%s|%s|%s|%s|%s\n' \"$isnix\" \"$hasnh\" \"$ver\" \"$ker\" \"$gen\" \"$hst\" \"$fp\" \"$term\""
-        ]
+        command: ["enyxma-sysinfo"]
         stdout: StdioCollector {
             onStreamFinished: {
                 var parts = (this.text || "").trim().split("|")

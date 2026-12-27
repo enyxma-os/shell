@@ -551,46 +551,60 @@ Item {
                 }
             }
 
-            // Sekme icerik alani
+            // Sekme icerik alani (her sekme yalnizca acildiginda yuklenir)
             Item {
                 anchors.top: headerBar.bottom; anchors.topMargin: 16
                 anchors.bottom: parent.bottom; anchors.bottomMargin: 16
                 anchors.left: parent.left; anchors.leftMargin: 24
                 anchors.right: parent.right; anchors.rightMargin: 24
 
-                ProfileTab {
+                Loader {
                     anchors.fill: parent
-                    visible: SettingsState.activeTab === "profile"
+                    active: SettingsState.activeTab === "profile"
+                    visible: active
+                    sourceComponent: Component { ProfileTab {} }
                 }
 
-                AppearanceTab {
+                Loader {
                     anchors.fill: parent
-                    visible: SettingsState.activeTab === "appearance"
+                    active: SettingsState.activeTab === "appearance"
+                    visible: active
+                    sourceComponent: Component { AppearanceTab {} }
                 }
 
-                BarTab {
+                Loader {
                     anchors.fill: parent
-                    visible: SettingsState.activeTab === "bar"
+                    active: SettingsState.activeTab === "bar"
+                    visible: active
+                    sourceComponent: Component { BarTab {} }
                 }
 
-                DisplayInputTab {
+                Loader {
                     anchors.fill: parent
-                    visible: SettingsState.activeTab === "display"
+                    active: SettingsState.activeTab === "display"
+                    visible: active
+                    sourceComponent: Component { DisplayInputTab {} }
                 }
 
-                PowerNotifTab {
+                Loader {
                     anchors.fill: parent
-                    visible: SettingsState.activeTab === "power"
+                    active: SettingsState.activeTab === "power"
+                    visible: active
+                    sourceComponent: Component { PowerNotifTab {} }
                 }
 
-                PluginsTab {
+                Loader {
                     anchors.fill: parent
-                    visible: SettingsState.activeTab === "plugins"
+                    active: SettingsState.activeTab === "plugins"
+                    visible: active
+                    sourceComponent: Component { PluginsTab {} }
                 }
 
-                SystemTab {
+                Loader {
                     anchors.fill: parent
-                    visible: SettingsState.activeTab === "system"
+                    active: SettingsState.activeTab === "system"
+                    visible: active
+                    sourceComponent: Component { SystemTab {} }
                 }
             }
         }

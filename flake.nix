@@ -217,6 +217,8 @@
               chmod +x $out/bin/enyxma-timemachine
               cp bin/enyxma-health $out/bin/enyxma-health
               chmod +x $out/bin/enyxma-health
+              cp bin/enyxma-sysinfo $out/bin/enyxma-sysinfo
+              chmod +x $out/bin/enyxma-sysinfo
               cp ${launchWrapper} $out/bin/enyxma-launch
               chmod +x $out/bin/enyxma-launch
 
@@ -243,6 +245,9 @@
                 --prefix PATH : "$out/bin:${binPath}" \
                 --suffix PATH : "/run/wrappers/bin:/run/current-system/sw/bin"
               wrapProgram $out/bin/enyxma-health \
+                --prefix PATH : "$out/bin:${binPath}" \
+                --suffix PATH : "/run/wrappers/bin:/run/current-system/sw/bin"
+              wrapProgram $out/bin/enyxma-sysinfo \
                 --prefix PATH : "$out/bin:${binPath}" \
                 --suffix PATH : "/run/wrappers/bin:/run/current-system/sw/bin"
             '';
@@ -378,6 +383,7 @@
           bash -n ${./bin/enyxma-theme-apply}
           bash -n ${./bin/enyxma-lock}
           bash -n ${./bin/enyxma-logout}
+          bash -n ${./bin/enyxma-sysinfo}
           PYTHONPYCACHEPREFIX=$TMPDIR/pycache python3 -m py_compile ${./bin/enyxma-lens}
           PYTHONPYCACHEPREFIX=$TMPDIR/pycache python3 -m py_compile ${./bin/enyxma-timemachine}
           PYTHONPYCACHEPREFIX=$TMPDIR/pycache python3 -m py_compile ${./bin/enyxma-health}
