@@ -98,6 +98,10 @@ run:
 doctor:
     bash scripts/doctor.sh
 
+# Dağıtım bağımsız XDG / PREFIX kurulumu (varsayılan: ~/.local/bin)
+install prefix="":
+    PREFIX="{{prefix}}" bash scripts/install.sh
+
 # VM senkronizasyonu
 deploy vm="enyxma@localhost":
     @echo "🚀 VM'e senkronize ediliyor: {{vm}}"

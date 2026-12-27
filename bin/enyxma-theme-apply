@@ -20,13 +20,25 @@ if [ -z "$TARGET" ]; then
   exit 1
 fi
 
-RUNTIME_DIR="$HOME/.local/share/enyxma-shell/runtime"
-if [ -d "$RUNTIME_DIR" ]; then
-  SHELL_DIR="$RUNTIME_DIR"
-elif [ -n "${ENYXMA_SHELL_DIR:-}" ] && [ -d "$ENYXMA_SHELL_DIR" ]; then
+SCRIPT_REAL="$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")"
+SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_REAL")" && pwd)"
+REPO_DIR="$(dirname "$SCRIPT_DIR")"
+RUNTIME_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/enyxma-shell/runtime"
+XDG_SHELL_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/enyxma"
+if [ -n "${ENYXMA_SHELL_DIR:-}" ] && [ -f "$ENYXMA_SHELL_DIR/matugen.toml" ]; then
   SHELL_DIR="$ENYXMA_SHELL_DIR"
+elif [ -f "$REPO_DIR/matugen.toml" ]; then
+  SHELL_DIR="$REPO_DIR"
+elif [ -f "$RUNTIME_DIR/matugen.toml" ]; then
+  SHELL_DIR="$RUNTIME_DIR"
+elif [ -f "$XDG_SHELL_DIR/matugen.toml" ]; then
+  SHELL_DIR="$XDG_SHELL_DIR"
+elif [ -f "/etc/xdg/quickshell/enyxma/matugen.toml" ]; then
+  SHELL_DIR="/etc/xdg/quickshell/enyxma"
+elif [ -f "$REPO_DIR/share/enyxma-shell/matugen.toml" ]; then
+  SHELL_DIR="$REPO_DIR/share/enyxma-shell"
 else
-  SHELL_DIR="$(cd "$(dirname "$0")/../share/enyxma-shell" 2>/dev/null && pwd || echo "$RUNTIME_DIR")"
+  SHELL_DIR="$RUNTIME_DIR"
 fi
 CFG="$SHELL_DIR/matugen.toml"
 

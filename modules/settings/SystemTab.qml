@@ -39,7 +39,7 @@ Flickable {
     onSubTabChanged: {
         if (root.subTab === 1) {
             if (!MaintenanceState.doctorLoaded) MaintenanceState.refreshDoctor()
-            if (!UpdateState.hasData) UpdateState.refresh()
+            if (SettingsState.isNixos && !UpdateState.hasData) UpdateState.refresh()
             HealthState.refresh()
         } else if (root.subTab === 2 && SettingsState.isNixos) {
             if (!MaintenanceState.genLoaded) MaintenanceState.refreshGenerations()
@@ -510,7 +510,7 @@ Flickable {
         }
 
         SettingsCard {
-            visible: root.subTab === 1
+            visible: root.subTab === 1 && !MaintenanceState.doctorMissing
             title: I18n.t("Canlı Sistem Sağlığı", "Live System Health")
             subtitle: I18n.t("Oturum, Hyprland, Kabuk, Servisler ve Kayıt bileşenlerinin anlık tanısı", "Live diagnostics across Session, Hyprland, Shell, Services, and Record")
 
@@ -695,7 +695,7 @@ Flickable {
 
         // Flake Girdi Tablosu ve Güncelleme
         SettingsCard {
-            visible: root.subTab === 1 && SettingsState.isNixos
+            visible: root.subTab === 1 && SettingsState.isNixos && !UpdateState.toolMissing
             title: I18n.t("Flake Girdileri ve Güncelleme", "Flake Inputs & Updates")
             subtitle: I18n.t("Kilitli depo yaşları ve terminalde güvenli modüler güncelleme", "Locked input ages and safe modular updates in terminal")
 

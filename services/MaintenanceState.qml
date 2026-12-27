@@ -257,6 +257,12 @@ Singleton {
         running: false
         command: ["enyxma", "doctor", "--json"]
         stdout: StdioCollector { id: doctorOut }
+        onRunningChanged: {
+            if (!running && root.doctorLoading) {
+                root.doctorLoading = false
+                if (!root.doctorLoaded) root.doctorMissing = true
+            }
+        }
         onExited: (code) => {
             root.doctorLoading = false
             if (code === 127) {

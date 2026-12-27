@@ -1,15 +1,42 @@
 #!/usr/bin/env bash
-# Enyxma Shot - Standalone Screenshot & Mockup Suite for Enyxma OS
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SHELL_DIR="$(dirname "$SCRIPT_DIR")"
-export PATH="$SCRIPT_DIR:$PATH"
-unset QS_CONFIG_PATH
+SCRIPT_REAL="$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")"
+SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_REAL")" && pwd)"
+SHELL_DIR="${ENYXMA_SHELL_DIR:-$(dirname "$SCRIPT_DIR")}"
 
-LOCK="${XDG_RUNTIME_DIR:-/tmp}/enyxma-shot.lock"
-if [ "$#" -eq 0 ] && ! flock -n "$LOCK" true 2>/dev/null; then
+if [ ! -f "$SHELL_DIR/modules/screenshot/shell.qml" ]; then
+  for cand in \
+    "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/enyxma" \
+    "/etc/xdg/quickshell/enyxma" \
+    "${XDG_DATA_HOME:-$HOME/.local/share}/enyxma-shell/runtime"
+  do
+    if [ -f "$cand/modules/screenshot/shell.qml" ]; then
+      SHELL_DIR="$cand"
+      break
+    fi
+  done
+fi
+
+export ENYXMA_SHELL_DIR="$SHELL_DIR"
+export PATH="$SHELL_DIR/bin:$PATH"
+
+lock="${XDG_RUNTIME_DIR:-/tmp}/enyxma-shot.lock"
+if [ "${1:-}" = "--lens" ] || [ "${1:-}" = "--ocr" ] || [ "${1:-}" = "--translate" ] || [ "${1:-}" = "--qr" ] || [ "${1:-}" = "--color" ]; then
+  case "$1" in
+    --lens)      export ENYXMA_SHOT_MODE="auto" ;;
+    --ocr)       export ENYXMA_SHOT_MODE="ocr" ;;
+    --translate) export ENYXMA_SHOT_MODE="translate" ;;
+    --qr)        export ENYXMA_SHOT_MODE="qr" ;;
+    --color)     export ENYXMA_SHOT_MODE="color" ;;
+  esac
+  shift
+fi
+
+if [ "$#" -eq 0 ] && ! flock -n "$lock" true 2>/dev/null; then
   pkill -f "$SHELL_DIR/modules/screenshot/shell.qml" 2>/dev/null || true
   exit 0
 fi
-exec flock --close -n "$LOCK" quickshell -p "$SHELL_DIR/modules/screenshot/shell.qml" "$@"
+
+unset QS_CONFIG_PATH
+exec flock --close -n "$lock" quickshell -p "$SHELL_DIR/modules/screenshot/shell.qml" "$@"

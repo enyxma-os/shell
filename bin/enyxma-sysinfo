@@ -2,7 +2,9 @@
 set -euo pipefail
 
 isnix=0
-command -v nixos-version >/dev/null 2>&1 && isnix=1
+if command -v nixos-version >/dev/null 2>&1 && [ -e /nix/var/nix/profiles/system ]; then
+  isnix=1
+fi
 
 hasnh=0
 command -v nh >/dev/null 2>&1 && hasnh=1
@@ -24,6 +26,8 @@ fp="${NH_FLAKE:-${ENYXMA_FLAKE:-}}"
 if [ -z "$fp" ]; then
   if [ -d /persist/nixos-config ]; then
     fp="/persist/nixos-config"
+  elif [ -d "$HOME/enyxma" ]; then
+    fp="$HOME/enyxma"
   elif [ -d "$HOME/nixos-config" ]; then
     fp="$HOME/nixos-config"
   else

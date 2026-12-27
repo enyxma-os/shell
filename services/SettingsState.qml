@@ -89,8 +89,8 @@ Singleton {
     property bool lowPowerMode: false
 
     // ── Canli Sistem & NixOS Kimligi (Evrensel) ──────────────────────
-    property bool isNixos: true
-    property bool hasNh: true
+    property bool isNixos: false
+    property bool hasNh: false
     property string nixosVersion: "—"
     property string nixosKernel: "—"
     property string nixosGeneration: "—"

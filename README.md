@@ -33,13 +33,12 @@ enyxma.shell.enable = true;
 Enyxma Shell stores its state in `~/.config/enyxma/` and `~/.local/share/enyxma-shell/`. When Matugen theme sync runs, `enyxma-theme-apply` also writes symlink-safe theme files for Hyprland, GTK, Kitty, Foot, Starship, btop, Yazi, and `hyprlock` (never clobbering Nix-managed symlinks). Note: workspace/overview actions currently target Hyprland 0.56+ with `hyprland-lua` (`hl.dsp.*`).
 
 ```bash
-git clone https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma && \
-  cd ~/.config/quickshell/enyxma && \
-  ./scripts/doctor.sh && \
-  quickshell -p ./shell.qml
+git clone --depth 1 https://codeberg.org/enyxma/shell ~/.config/quickshell/enyxma && \
+  ~/.config/quickshell/enyxma/scripts/install.sh && \
+  enyxma-shell
 ```
 
-`scripts/doctor.sh` is read-only. If any required tool is missing, it stops before launching and lists what is missing.
+`scripts/install.sh` never invokes any distro package manager; it runs `scripts/doctor.sh` first, symlinks `bin/enyxma-*` into `$PREFIX/bin` (`~/.local/bin` by default), and initializes the theme safely.
 
 ## Features
 

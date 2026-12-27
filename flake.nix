@@ -384,6 +384,10 @@
           bash -n ${./bin/enyxma-lock}
           bash -n ${./bin/enyxma-logout}
           bash -n ${./bin/enyxma-sysinfo}
+          bash -n ${./bin/enyxma-shell}
+          bash -n ${./bin/enyxma-shot}
+          bash -n ${./bin/enyxma-launch}
+          bash -n ${./scripts/install.sh}
           PYTHONPYCACHEPREFIX=$TMPDIR/pycache python3 -m py_compile ${./bin/enyxma-lens}
           PYTHONPYCACHEPREFIX=$TMPDIR/pycache python3 -m py_compile ${./bin/enyxma-timemachine}
           PYTHONPYCACHEPREFIX=$TMPDIR/pycache python3 -m py_compile ${./bin/enyxma-health}

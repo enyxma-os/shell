@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_REAL="$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")"
+SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_REAL")" && pwd)"
+SHELL_DIR="${ENYXMA_SHELL_DIR:-$(dirname "$SCRIPT_DIR")}"
+
+if [ ! -f "$SHELL_DIR/shell.qml" ]; then
+  for cand in \
+    "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/enyxma" \
+    "/etc/xdg/quickshell/enyxma" \
+    "${XDG_DATA_HOME:-$HOME/.local/share}/enyxma-shell/runtime"
+  do
+    if [ -f "$cand/shell.qml" ]; then
+      SHELL_DIR="$cand"
+      break
+    fi
+  done
+fi
+
+if [ ! -f "$SHELL_DIR/shell.qml" ]; then
+  echo "enyxma-shell: shell.qml bulunamadı" >&2
+  exit 1
+fi
+
+export ENYXMA_SHELL_DIR="$SHELL_DIR"
+export PATH="$SHELL_DIR/bin:$PATH"
+
+if [ ! -f "$HOME/.config/enyxma/colors.json" ] && [ -x "$SHELL_DIR/bin/enyxma-theme-apply" ]; then
+  WP="$SHELL_DIR/assets/wallpapers/enyxma-obsidian-monolith.jpg"
+  if [ -f "$WP" ]; then
+    "$SHELL_DIR/bin/enyxma-theme-apply" image "$WP" glass >/dev/null 2>&1 || true
+  fi
+fi
+
+lock="${XDG_RUNTIME_DIR:-/tmp}/enyxma-shell.lock"
+exec flock --close -n "$lock" quickshell -p "$SHELL_DIR/shell.qml" "$@"

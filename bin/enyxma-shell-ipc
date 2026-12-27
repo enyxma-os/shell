@@ -17,11 +17,29 @@ if [ "$#" -lt 1 ]; then
     exit 2
 fi
 
-RUNTIME_SHELL="${ENYXMA_SHELL_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/enyxma-shell/runtime}/shell.qml"
+SCRIPT_REAL="$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")"
+REPO_DIR="$(dirname "$(dirname "$SCRIPT_REAL")")"
+DATA_RUNTIME="${XDG_DATA_HOME:-$HOME/.local/share}/enyxma-shell/runtime"
+XDG_CFG="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/enyxma"
+
+RUNTIME_SHELL=""
+for cand in \
+    "${ENYXMA_SHELL_DIR:-}/shell.qml" \
+    "$DATA_RUNTIME/shell.qml" \
+    "$REPO_DIR/shell.qml" \
+    "$XDG_CFG/shell.qml" \
+    "/etc/xdg/quickshell/enyxma/shell.qml"
+do
+    if [ -n "$cand" ] && [ -f "$cand" ]; then
+        RUNTIME_SHELL="$cand"
+        break
+    fi
+done
+
 TIMEOUT_SEC="${ENYXMA_IPC_TIMEOUT:-3}"
 
-if [ ! -f "$RUNTIME_SHELL" ]; then
-    echo "enyxma-shell-ipc: shell.qml bulunamadı: $RUNTIME_SHELL" >&2
+if [ -z "$RUNTIME_SHELL" ]; then
+    echo "enyxma-shell-ipc: shell.qml bulunamadı (ENYXMA_SHELL_DIR / XDG / runtime)" >&2
     exit 1
 fi
 
