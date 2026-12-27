@@ -18,8 +18,53 @@ PanelWindow {
     id: root
 
     readonly property bool solid: StyleTokens.isSolid
+    property bool osdReady: false
+    property bool osdActive: false
+    property string osdMode: "audio" // audio | brightness
+
+    readonly property bool osdMuted: root.osdMode === "audio" && AudioState.muted
+    readonly property real osdRatio: root.osdMode === "brightness"
+        ? Math.max(0.0, Math.min(1.0, BrightnessState.level))
+        : (AudioState.muted ? 0.0 : Math.max(0.0, Math.min(1.0, AudioState.volume)))
+    readonly property int osdSegments: Math.round(root.osdRatio * 16)
+
+    function triggerIslandOsd(mode) {
+        if (!root.osdReady || !root.visible || IslandState.expanded) return
+        root.osdMode = mode
+        root.osdActive = true
+        osdHideTimer.restart()
+    }
+
+    Timer {
+        id: osdInitTimer
+        interval: 350
+        running: true
+        onTriggered: root.osdReady = true
+    }
+
+    Timer {
+        id: osdHideTimer
+        interval: 1800
+        onTriggered: root.osdActive = false
+    }
+
+    Connections {
+        target: AudioState
+        function onVolumeChanged() { root.triggerIslandOsd("audio") }
+        function onMutedChanged() { root.triggerIslandOsd("audio") }
+    }
+
+    Connections {
+        target: BrightnessState
+        function onLevelChanged() {
+            if (BrightnessState.syncing) return
+            root.triggerIslandOsd("brightness")
+        }
+    }
+
     readonly property string visualState: {
         if (IslandState.expanded) return "expanded"
+        if (root.osdActive) return "osd"
         if (NotificationState.routePopupToIsland) return "notif"
         if (MediaState.hasMedia && MediaState.isPlaying) return "media"
         return "idle"
@@ -30,7 +75,8 @@ PanelWindow {
     readonly property real scenePillExtra: (showScenePill ? Theme.scaled(86) : 0) + (showHealthPill ? Theme.scaled(94) : 0)
 
     readonly property real targetWidth: {
-        if (visualState === "expanded") return Theme.scaled(828)
+        if (visualState === "expanded") return Theme.scaled(864)
+        if (visualState === "osd") return Theme.scaled(376)
         if (visualState === "notif") return Theme.scaled(456)
         if (visualState === "media") return Theme.scaled(FocusState.anyActive ? (FocusState.running && FocusState.stopwatchRunning ? 536 : 476) : 376) + scenePillExtra
         if (FocusState.anyActive) return Theme.scaled((FocusState.running && FocusState.stopwatchRunning) ? 426 : 362) + scenePillExtra
@@ -38,7 +84,8 @@ PanelWindow {
     }
 
     readonly property real targetHeight: {
-        if (visualState === "expanded") return NotificationState.routePopupToIsland ? Theme.scaled(440) : Theme.scaled(398)
+        if (visualState === "expanded") return NotificationState.routePopupToIsland ? Theme.scaled(446) : Theme.scaled(404)
+        if (visualState === "osd") return Theme.barHeight + Theme.scaled(12)
         if (visualState === "notif") return Theme.scaled(96)
         if (visualState === "media") return Theme.barHeight + Theme.scaled(8)
         return FocusState.anyActive ? (Theme.barHeight + Theme.scaled(4)) : Theme.barHeight
@@ -530,6 +577,119 @@ PanelWindow {
                 onWheel: (w) => {
                     const delta = w.angleDelta.y > 0 ? 0.05 : -0.05
                     AudioState.setVolume(Math.max(0.0, Math.min(1.0, AudioState.volume + delta)))
+                }
+            }
+        }
+
+        // ── DURUM 2.5: CANLI DONANIM OSD MORFU (SES / PARLAKLIK) ──────
+        Item {
+            id: osdView
+            anchors.fill: parent
+            visible: root.visualState === "osd"
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 14
+                anchors.rightMargin: 14
+                spacing: 10
+
+                Text {
+                    text: root.osdMode === "brightness"
+                        ? "󰃠"
+                        : (root.osdMuted ? "󰝟" : (root.osdRatio > 0.5 ? "󰕾" : "󰖀"))
+                    color: root.osdMuted ? Theme.danger : Theme.accent
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.iconMd
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (root.osdMode === "audio") AudioState.toggleMute()
+                        }
+                    }
+                }
+
+                Text {
+                    text: root.osdMode === "brightness"
+                        ? I18n.upper(I18n.t("Parlaklık", "Bright"))
+                        : (root.osdMuted ? I18n.upper(I18n.t("Sessiz", "Muted")) : I18n.upper(I18n.t("Ses", "Audio")))
+                    color: root.osdMuted ? Theme.danger : Theme.textSecondary
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.fontSizeXS
+                    font.bold: true
+                }
+
+                // Etkilesimli ilerleme cubugu (Solid: 16 segment, Glass: akici cubuk)
+                Item {
+                    Layout.fillWidth: true
+                    implicitHeight: Theme.scaled(16)
+
+                    RowLayout {
+                        visible: StyleTokens.osdSegmented
+                        anchors.fill: parent
+                        anchors.topMargin: 3
+                        anchors.bottomMargin: 3
+                        spacing: 3
+
+                        Repeater {
+                            model: 16
+                            delegate: Rectangle {
+                                required property int index
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                radius: 0
+                                color: index < root.osdSegments
+                                    ? (root.osdMuted ? Theme.danger : Theme.accent)
+                                    : Theme.bgDark
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        visible: !StyleTokens.osdSegmented
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        height: Theme.scaled(7)
+                        radius: Theme.scaled(4)
+                        color: Theme.bgDark
+
+                        Rectangle {
+                            anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+                            width: Math.max(0, Math.min(parent.width, parent.width * root.osdRatio))
+                            radius: parent.radius
+                            color: root.osdMuted ? Theme.danger : Theme.accent
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        function applyX(mx) {
+                            if (width <= 0) return
+                            var r = Math.max(0.0, Math.min(1.0, mx / width))
+                            if (root.osdMode === "brightness") BrightnessState.setBrightness(r)
+                            else AudioState.setVolume(r)
+                        }
+                        onPressed: (m) => applyX(m.x)
+                        onPositionChanged: (m) => { if (pressed) applyX(m.x) }
+                        onWheel: (w) => {
+                            var step = w.angleDelta.y > 0 ? 0.05 : -0.05
+                            if (root.osdMode === "brightness") BrightnessState.setBrightness(BrightnessState.level + step)
+                            else AudioState.setVolume(AudioState.volume + step)
+                        }
+                    }
+                }
+
+                Text {
+                    Layout.minimumWidth: Theme.scaled(36)
+                    horizontalAlignment: Text.AlignRight
+                    text: root.osdMuted ? "0%" : (Math.round(root.osdRatio * 100) + "%")
+                    color: root.osdMuted ? Theme.danger : Theme.textPrimary
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.bold: true
                 }
             }
         }

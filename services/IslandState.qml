@@ -30,6 +30,7 @@ Singleton {
         }
         root.expanded = true
         PerformanceState.refreshHeavy()
+        SystemState.refreshPowerProfile()
         if (SettingsState.nixosGeneration === "—" || SettingsState.nixosGeneration === "") {
             SettingsState.refreshNixosInfo()
         }
@@ -54,7 +55,10 @@ Singleton {
 
     function setTab(tab) {
         root.activeTab = root.normalizeTab(tab)
-        if (root.activeTab === "home") PerformanceState.refreshHeavy()
+        if (root.activeTab === "home") {
+            PerformanceState.refreshHeavy()
+            SystemState.refreshPowerProfile()
+        }
     }
 
     function togglePin() {

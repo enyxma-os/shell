@@ -61,8 +61,13 @@ PanelWindow {
         onTriggered: root.shown = false
     }
 
+    readonly property bool handledByIsland: SettingsState.enableIsland
+        && SettingsState.barVisible
+        && SystemState.isBarVisible
+        && !HyprlandState.isFullscreen
+
     function show() {
-        if (!isReady) return
+        if (!isReady || root.handledByIsland) return
         root.shown = true
         hideTimer.restart()
     }

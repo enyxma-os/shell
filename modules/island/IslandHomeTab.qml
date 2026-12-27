@@ -2,14 +2,14 @@ import Quickshell
 import QtQuick
 import QtQuick.Layouts
 import "../../services"
-import "../performance"
 
 /**
- * IslandHomeTab — 3 sutunlu canli Enyxma Kokpiti.
+ * IslandHomeTab — 3 sutunlu gercek Enyxma OS Komuta Kokpiti.
  *
- *  1. Sol kart  : Canli Hava Durumu + 4 saatlik tahmin
- *  2. Orta sutun: Su An Calan Medya (veya Saat) + Odak Sayaci
- *  3. Sag kart  : Dairesel CPU/RAM halkalari, GPU/Disk, canli Sparkline ve NixOS nesil rozeti
+ *  1. Sol kart  : Canli Donanim Kontrolu (Ses + Parlaklik kaydiricilari, Guc Profili, 2x2 Sistem Anahtarlari)
+ *  2. Orta sutun: Su An Calan Medya (veya Saat) + Odak / Kronometre Sayaci
+ *  3. Sag kart  : Sistem Radari (CPU/RAM halkalari, GPU/NVMe/Bos Disk, Saglik, NixOS #nesil) + Kompakt Hava Seridi
+ *  4. Alt serit : Enyxma Sahne Modlari (Calisma · Oyun · Odak · Sinema)
  */
 ColumnLayout {
     id: root
@@ -25,8 +25,8 @@ ColumnLayout {
         property real percent: 0
         property color ringColor: Theme.accent
         property string centerLabel: ""
-        implicitWidth: Theme.scaled(50)
-        implicitHeight: Theme.scaled(50)
+        implicitWidth: Theme.scaled(48)
+        implicitHeight: Theme.scaled(48)
 
         onPercentChanged: canvas.requestPaint()
         onRingColorChanged: canvas.requestPaint()
@@ -52,13 +52,11 @@ ColumnLayout {
                 ctx.lineWidth = 4
                 ctx.lineCap = "round"
 
-                // Zemin halkasi (Solid ve Glass'ta her zaman net gorunur)
                 ctx.beginPath()
                 ctx.arc(cx, cy, rad, 0, Math.PI * 2, false)
                 ctx.strokeStyle = Qt.rgba(Theme.textSecondary.r, Theme.textSecondary.g, Theme.textSecondary.b, 0.28)
                 ctx.stroke()
 
-                // Dolu yay (dusuk yuzdelerde de en az ince bir belirti cizer)
                 if (frac > 0.005) {
                     var sweep = Math.max(0.14, Math.PI * 2 * frac)
                     ctx.beginPath()
@@ -79,15 +77,156 @@ ColumnLayout {
         }
     }
 
+    // Kokpit icinde suruklenebilir canli donanim kaydiricisi
+    component CockpitSlider: ColumnLayout {
+        id: cs
+        property string icon: ""
+        property string label: ""
+        property real ratio: 0.0
+        property bool muted: false
+        property bool interactive: true
+        signal valuePicked(real val)
+        signal iconClicked()
+
+        Layout.fillWidth: true
+        spacing: 4
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 6
+
+            Text {
+                text: cs.icon
+                color: cs.muted ? Theme.danger : Theme.accent
+                font.family: Theme.fontMono
+                font.pixelSize: Theme.iconSm
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: cs.iconClicked()
+                }
+            }
+
+            Text {
+                Layout.fillWidth: true
+                text: cs.label
+                color: Theme.textSecondary
+                font.family: Theme.fontMono
+                font.pixelSize: Theme.fontSizeXS
+                font.bold: true
+                elide: Text.ElideRight
+            }
+
+            Text {
+                text: cs.muted ? I18n.t("SESSİZ", "MUTE") : (Math.round(Math.max(0, Math.min(1, cs.ratio)) * 100) + "%")
+                color: cs.muted ? Theme.danger : Theme.textPrimary
+                font.family: Theme.fontMono
+                font.pixelSize: Theme.fontSizeXS
+                font.bold: true
+            }
+        }
+
+        Item {
+            id: trackWrap
+            Layout.fillWidth: true
+            implicitHeight: Theme.scaled(16)
+
+            Rectangle {
+                id: trackBg
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.right: parent.right
+                height: Theme.scaled(7)
+                radius: root.solid ? 0 : Theme.scaled(4)
+                color: Theme.bgDark
+
+                Rectangle {
+                    anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+                    width: Math.max(0, Math.min(parent.width, parent.width * (cs.muted ? 0 : Math.max(0, Math.min(1, cs.ratio)))))
+                    radius: parent.radius
+                    color: cs.muted ? Theme.danger : Theme.accent
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                enabled: cs.interactive
+                cursorShape: cs.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
+                function emitPos(mx) {
+                    if (width <= 0) return
+                    var r = Math.max(0.0, Math.min(1.0, mx / width))
+                    cs.valuePicked(r)
+                }
+                onPressed: (m) => emitPos(m.x)
+                onPositionChanged: (m) => { if (pressed) emitPos(m.x) }
+                onWheel: (w) => {
+                    var step = w.angleDelta.y > 0 ? 0.05 : -0.05
+                    cs.valuePicked(Math.max(0.0, Math.min(1.0, cs.ratio + step)))
+                }
+            }
+        }
+    }
+
+    // 2x2 kompakt komuta anahtari
+    component ToggleTile: Rectangle {
+        id: tt
+        property string icon: ""
+        property string label: ""
+        property bool active: false
+        signal triggered()
+
+        Layout.fillWidth: true
+        implicitHeight: Theme.scaled(32)
+        radius: root.solid ? 0 : Theme.scaled(8)
+        color: tt.active
+            ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.20)
+            : (ttMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
+        border.width: tt.active ? 1 : 0
+        border.color: Theme.accent
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 8
+            anchors.rightMargin: 8
+            spacing: 6
+
+            Text {
+                text: tt.icon
+                color: tt.active ? Theme.accent : Theme.textSecondary
+                font.family: Theme.fontMono
+                font.pixelSize: Theme.iconSm
+            }
+
+            Text {
+                Layout.fillWidth: true
+                text: root.solid ? I18n.upper(tt.label) : tt.label
+                color: tt.active ? Theme.textPrimary : Theme.textSecondary
+                font.family: root.solid ? Theme.fontMono : Theme.fontFamily
+                font.pixelSize: Theme.fontSizeXS
+                font.bold: tt.active
+                elide: Text.ElideRight
+            }
+        }
+
+        MouseArea {
+            id: ttMa
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: tt.triggered()
+        }
+    }
+
     // Ust 3 sutunlu kokpit kartlari
     RowLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         spacing: 10
 
-    // ── 1. SOL KART: CANLI HAVA DURUMU ────────────────────────────────
+    // ── 1. SOL KART: CANLI DONANIM KONTROL MERKEZI ────────────────────
     Rectangle {
-        Layout.preferredWidth: Theme.scaled(236)
+        Layout.preferredWidth: Theme.scaled(278)
         Layout.fillHeight: true
         radius: root.cardRadius
         color: Theme.surface1
@@ -96,13 +235,13 @@ ColumnLayout {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 13
-            spacing: 6
+            anchors.margins: 12
+            spacing: 8
 
             RowLayout {
                 Layout.fillWidth: true
                 Text {
-                    text: "󰖐  " + I18n.upper(I18n.t("Hava Durumu", "Weather"))
+                    text: "󰒓  " + I18n.upper(I18n.t("Donanım Kontrolü", "Hardware Control"))
                     color: Theme.textSecondary
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeXS
@@ -110,90 +249,136 @@ ColumnLayout {
                 }
                 Item { Layout.fillWidth: true }
                 Text {
-                    text: WeatherState.city
-                    color: Theme.textSecondary
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeXS
-                    elide: Text.ElideRight
-                    Layout.maximumWidth: Theme.scaled(86)
+                    text: "󰒔"
+                    color: ccJumpMa.containsMouse ? Theme.accent : Theme.textMuted
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.iconSm
+                    MouseArea {
+                        id: ccJumpMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            IslandState.close()
+                            SettingsState.open()
+                        }
+                    }
                 }
             }
 
+            // Canli Ses Kaydiricisi
+            CockpitSlider {
+                icon: AudioState.muted ? "󰝟" : (AudioState.volume > 0.5 ? "󰕾" : "󰖀")
+                label: AudioState.sinkName || I18n.t("SES", "AUDIO")
+                ratio: AudioState.volume
+                muted: AudioState.muted
+                onIconClicked: AudioState.toggleMute()
+                onValuePicked: (v) => AudioState.setVolume(v)
+            }
+
+            // Canli Ekran Parlakligi Kaydiricisi (DDC/CI + Backlight)
+            CockpitSlider {
+                icon: "󰃠"
+                label: BrightnessState.hasDevice
+                    ? (BrightnessState.deviceName || I18n.t("PARLAKLIK", "BRIGHTNESS"))
+                    : I18n.t("PARLAKLIK", "BRIGHTNESS")
+                ratio: BrightnessState.level
+                muted: false
+                interactive: BrightnessState.hasDevice
+                onIconClicked: BrightnessState.refresh()
+                onValuePicked: (v) => BrightnessState.setBrightness(v)
+            }
+
+            // Guc Profili Secici (powerprofilesctl)
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: 4
 
-                Text {
-                    text: WeatherState.formatTemp(WeatherState.tempC)
-                    color: Theme.textPrimary
-                    font.family: Theme.fontDisplay
-                    font.pixelSize: Theme.fontPx(34)
-                    font.bold: true
-                    Layout.alignment: Qt.AlignVCenter
+                Repeater {
+                    model: [
+                        { id: "power-saver", icon: "󰌪", label: I18n.t("Tasarruf", "Saver") },
+                        { id: "balanced",    icon: "󰾅", label: I18n.t("Dengeli", "Balanced") },
+                        { id: "performance", icon: "󰓅", label: I18n.t("Perf", "Perf") }
+                    ]
+                    delegate: Rectangle {
+                        id: ppBtn
+                        required property var modelData
+                        readonly property bool active: SystemState.powerProfile === modelData.id
+
+                        Layout.fillWidth: true
+                        implicitHeight: Theme.scaled(26)
+                        radius: root.solid ? 0 : Theme.scaled(8)
+                        color: active
+                            ? Theme.accent
+                            : (ppMa.containsMouse ? Theme.surfaceHover : Theme.bgDark)
+                        clip: true
+
+                        RowLayout {
+                            anchors.centerIn: parent
+                            spacing: 3
+                            Text {
+                                text: ppBtn.modelData.icon
+                                color: ppBtn.active ? Theme.accentOn : Theme.textSecondary
+                                font.family: Theme.fontMono
+                                font.pixelSize: Theme.fontSizeXS
+                            }
+                            Text {
+                                text: root.solid ? I18n.upper(ppBtn.modelData.label) : ppBtn.modelData.label
+                                color: ppBtn.active ? Theme.accentOn : Theme.textPrimary
+                                font.family: root.solid ? Theme.fontMono : Theme.fontFamily
+                                font.pixelSize: Theme.fontSizeXS
+                                font.bold: ppBtn.active
+                            }
+                        }
+
+                        MouseArea {
+                            id: ppMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: SystemState.setPowerProfile(ppBtn.modelData.id)
+                        }
+                    }
                 }
-
-                Item { Layout.fillWidth: true }
-
-                Text {
-                    text: WeatherState.conditionGlyph
-                    font.pixelSize: Theme.scaled(30)
-                    Layout.alignment: Qt.AlignVCenter
-                }
-            }
-
-            Text {
-                Layout.fillWidth: true
-                text: WeatherState.conditionText + "  ·  " + I18n.t("Hissedilen ", "Feels ") + WeatherState.displayFeels
-                color: Theme.textSecondary
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeSmall
-                elide: Text.ElideRight
-            }
-
-            Text {
-                Layout.fillWidth: true
-                text: "󰖎 " + WeatherState.humidity + "%   󰖝 " + WeatherState.windSpeed + " km/h"
-                color: Theme.textMuted
-                font.family: Theme.fontMono
-                font.pixelSize: Theme.fontSizeXS
             }
 
             Item { Layout.fillHeight: true }
 
-            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.borderSubtle; opacity: 0.4 }
-
-            // 4 saatlik tahmin satiri
-            RowLayout {
+            // 2x2 Hizli Sistem Komuta Anahtarlari
+            GridLayout {
                 Layout.fillWidth: true
-                spacing: 6
+                columns: 2
+                rowSpacing: 6
+                columnSpacing: 6
 
-                Repeater {
-                    model: WeatherState.hourlyForecast ? WeatherState.hourlyForecast.slice(0, 4) : []
-                    delegate: ColumnLayout {
-                        required property var modelData
-                        Layout.fillWidth: true
-                        spacing: 2
+                ToggleTile {
+                    icon: NotificationState.dnd ? "󰂛" : "󰂚"
+                    label: I18n.t("Sessiz", "DND")
+                    active: NotificationState.dnd
+                    onTriggered: NotificationState.toggleDnd()
+                }
 
-                        Text {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: String(modelData.time || "").slice(0, 2) + "h"
-                            color: Theme.textSecondary
-                            font.family: Theme.fontMono
-                            font.pixelSize: Theme.fontSizeXS
-                        }
-                        Text {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: modelData.glyph || "☀️"
-                            font.pixelSize: Theme.fontSizeNormal
-                        }
-                        Text {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: WeatherState.formatTemp(modelData.temp || 0)
-                            color: Theme.textPrimary
-                            font.family: Theme.fontMono
-                            font.pixelSize: Theme.fontSizeXS
-                            font.bold: true
-                        }
+                ToggleTile {
+                    icon: "󰔎"
+                    label: I18n.t("Gece Işığı", "Night")
+                    active: SettingsState.nightLightEnabled
+                    onTriggered: SettingsState.toggleNightLight()
+                }
+
+                ToggleTile {
+                    icon: "󰅶"
+                    label: I18n.t("Uyanık", "Awake")
+                    active: SettingsState.keepAwake
+                    onTriggered: SettingsState.toggleKeepAwake()
+                }
+
+                ToggleTile {
+                    icon: "󰑋"
+                    label: I18n.t("Kayıt", "Record")
+                    active: false
+                    onTriggered: {
+                        IslandState.close()
+                        Quickshell.execDetached(["enyxma-record", "panel", "toggle"])
                     }
                 }
             }
@@ -206,7 +391,7 @@ ColumnLayout {
         Layout.fillHeight: true
         spacing: 10
 
-        // Ust kart: Su An Calan (medya yoksa canli saat + hizli araclar)
+        // Ust kart: Su An Calan (medya yoksa canli saat)
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -258,8 +443,8 @@ ColumnLayout {
                     spacing: 10
 
                     Rectangle {
-                        Layout.preferredWidth: 50
-                        Layout.preferredHeight: 50
+                        Layout.preferredWidth: Theme.scaled(48)
+                        Layout.preferredHeight: Theme.scaled(48)
                         radius: root.solid ? 0 : 8
                         color: Theme.bgDark
                         border.width: 1
@@ -308,21 +493,47 @@ ColumnLayout {
                             elide: Text.ElideRight
                         }
                     }
+                }
+
+                // Oynatma kontrol seridi (Onceki · Oynat/Duraklat · Sonraki)
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
 
                     Rectangle {
-                        Layout.preferredWidth: Theme.scaled(36)
-                        Layout.preferredHeight: Theme.scaled(36)
-                        radius: root.solid ? 0 : Theme.scaled(18)
-                        color: miniPlayMa.containsMouse ? Theme.accent : Theme.surface2
+                        implicitWidth: Theme.scaled(30); implicitHeight: Theme.scaled(28)
+                        radius: root.solid ? 0 : Theme.scaled(14)
+                        color: prevMa.containsMouse ? Theme.surfaceHover : Theme.bgDark
+                        opacity: MediaState.canGoPrevious ? 1.0 : 0.4
+                        Text {
+                            anchors.centerIn: parent
+                            text: "󰒮"
+                            color: Theme.textPrimary
+                            font.family: Theme.fontMono; font.pixelSize: Theme.iconSm
+                        }
+                        MouseArea {
+                            id: prevMa; anchors.fill: parent; hoverEnabled: true
+                            enabled: MediaState.canGoPrevious
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: MediaState.previous()
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: Theme.scaled(28)
+                        radius: root.solid ? 0 : Theme.scaled(14)
+                        color: miniPlayMa.containsMouse ? Theme.accent : Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.18)
                         border.width: 1
                         border.color: Theme.accent
 
                         Text {
                             anchors.centerIn: parent
-                            text: MediaState.isPlaying ? "󰏤" : "󰐊"
+                            text: MediaState.isPlaying ? ("󰏤  " + I18n.t("Duraklat", "Pause")) : ("󰐊  " + I18n.t("Oynat", "Play"))
                             color: miniPlayMa.containsMouse ? Theme.accentOn : Theme.accent
                             font.family: Theme.fontMono
-                            font.pixelSize: Theme.iconSm
+                            font.pixelSize: Theme.fontSizeXS
+                            font.bold: true
                         }
 
                         MouseArea {
@@ -331,6 +542,25 @@ ColumnLayout {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: MediaState.togglePlayPause()
+                        }
+                    }
+
+                    Rectangle {
+                        implicitWidth: Theme.scaled(30); implicitHeight: Theme.scaled(28)
+                        radius: root.solid ? 0 : Theme.scaled(14)
+                        color: nextMa.containsMouse ? Theme.surfaceHover : Theme.bgDark
+                        opacity: MediaState.canGoNext ? 1.0 : 0.4
+                        Text {
+                            anchors.centerIn: parent
+                            text: "󰒭"
+                            color: Theme.textPrimary
+                            font.family: Theme.fontMono; font.pixelSize: Theme.iconSm
+                        }
+                        MouseArea {
+                            id: nextMa; anchors.fill: parent; hoverEnabled: true
+                            enabled: MediaState.canGoNext
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: MediaState.next()
                         }
                     }
                 }
@@ -384,10 +614,10 @@ ColumnLayout {
             }
         }
 
-        // Alt kart: Odak / Kronometre (hangisi aktifse onu net gosterir)
+        // Alt kart: Odak / Kronometre
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: Theme.scaled(104)
+            Layout.preferredHeight: Theme.scaled(96)
             radius: root.cardRadius
             color: focusCardMa.containsMouse ? Theme.surfaceHover : Theme.surface1
             border.width: root.solid ? 1 : 0
@@ -453,8 +683,8 @@ ColumnLayout {
                     Item { Layout.fillWidth: true }
 
                     Rectangle {
-                        implicitWidth: Theme.scaled(32); implicitHeight: Theme.scaled(32)
-                        radius: root.solid ? 0 : Theme.scaled(16)
+                        implicitWidth: Theme.scaled(30); implicitHeight: Theme.scaled(30)
+                        radius: root.solid ? 0 : Theme.scaled(15)
                         color: fPlayMa.containsMouse ? Theme.accent : Theme.surface2
                         Text {
                             anchors.centerIn: parent
@@ -473,8 +703,8 @@ ColumnLayout {
                     }
 
                     Rectangle {
-                        implicitWidth: Theme.scaled(32); implicitHeight: Theme.scaled(32)
-                        radius: root.solid ? 0 : Theme.scaled(16)
+                        implicitWidth: Theme.scaled(30); implicitHeight: Theme.scaled(30)
+                        radius: root.solid ? 0 : Theme.scaled(15)
                         color: fRstMa.containsMouse ? Theme.surfaceHover : Theme.surface2
                         Text {
                             anchors.centerIn: parent
@@ -495,9 +725,9 @@ ColumnLayout {
         }
     }
 
-    // ── 3. SAG KART: SISTEM KOKPITI VE NIXOS ROZETI ──────────────────
+    // ── 3. SAG KART: SISTEM RADARI, SAGLIK VE KOMPAKT HAVA ───────────
     Rectangle {
-        Layout.preferredWidth: Theme.scaled(272)
+        Layout.preferredWidth: Theme.scaled(268)
         Layout.fillHeight: true
         radius: root.cardRadius
         color: Theme.surface1
@@ -506,7 +736,7 @@ ColumnLayout {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 13
+            anchors.margins: 12
             spacing: 8
 
             RowLayout {
@@ -523,14 +753,13 @@ ColumnLayout {
 
                 Item { Layout.fillWidth: true }
 
-                // NixOS aktif nesil rozeti (kutusuz yumusak yuzey hapi)
+                // NixOS aktif nesil rozeti
                 Rectangle {
                     visible: SettingsState.isNixos && SettingsState.nixosGeneration !== "—" && SettingsState.nixosGeneration !== ""
-                    implicitWidth: genTxt.implicitWidth + 14
+                    implicitWidth: genTxt.implicitWidth + 12
                     implicitHeight: Theme.scaled(22)
                     radius: root.solid ? 0 : Theme.scaled(11)
                     color: genMa.containsMouse ? Theme.accent : Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.16)
-                    border.width: 0
 
                     Text {
                         id: genTxt
@@ -558,7 +787,7 @@ ColumnLayout {
             // CPU ve RAM dairesel gostergeler
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 12
+                spacing: 10
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -617,10 +846,10 @@ ColumnLayout {
                 }
             }
 
-            // GPU, NVMe ve Saglik ozeti
+            // GPU · NVMe · Gercek Bos Disk + Saglik Ozeti
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: 6
 
                 Text {
                     text: "GPU " + PerformanceState.gpuPercent + "%" + (PerformanceState.gpuTempC > 0 ? (" · " + PerformanceState.gpuTempC + "°C") : "")
@@ -632,87 +861,126 @@ ColumnLayout {
                 Item { Layout.fillWidth: true }
 
                 Text {
-                    visible: HealthState.hasAlerts
-                    text: (HealthState.hasCritical ? "󰅚 " : "󰀦 ") + HealthState.badgeText
-                    color: HealthState.hasCritical ? Theme.danger : Theme.warning
-                    font.family: Theme.fontMono
-                    font.pixelSize: Theme.fontSizeXS
-                    font.bold: true
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            IslandState.close()
-                            SettingsState.openHealth()
-                        }
-                    }
-                }
-
-                Text {
-                    visible: !HealthState.hasAlerts && HealthState.telemetry.nvmeTempC > 0
-                    text: "NVMe " + HealthState.telemetry.nvmeTempC + "°C"
-                    color: HealthState.telemetry.nvmeTempC >= 70 ? Theme.warning : Theme.textSecondary
-                    font.family: Theme.fontMono
-                    font.pixelSize: Theme.fontSizeXS
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            IslandState.close()
-                            SettingsState.openHealth()
-                        }
-                    }
-                }
-
-                Text {
-                    text: "󰋊 " + StorageState.rootPercent + "%"
+                    text: StorageState.rootFreeGiB > 0
+                        ? ("󰋊 " + StorageState.rootFreeGiB.toFixed(1) + " GiB")
+                        : ("󰋊 " + StorageState.rootPercent + "%")
                     color: StorageState.rootPercent > 85 ? Theme.danger : Theme.textSecondary
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeXS
                 }
             }
 
-            Item { Layout.fillHeight: true }
-
-            // Canli CPU sparkline cerceveli kokpit kutusu
+            // Donanim Saglik Seridi (tiklaninca Ayarlar -> Donanim Gozetimi)
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Theme.scaled(56)
-                radius: root.solid ? 0 : 8
-                color: Theme.bgDark
-                border.width: 0
-                clip: true
+                implicitHeight: Theme.scaled(28)
+                radius: root.solid ? 0 : Theme.scaled(8)
+                color: healthMa.containsMouse ? Theme.surfaceHover : Theme.bgDark
 
-                // Orta referans cizgisi (%50)
-                Rectangle {
-                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
-                    height: 1
-                    color: Theme.borderSubtle
-                    opacity: 0.28
-                }
-
-                Text {
-                    anchors { top: parent.top; left: parent.left; topMargin: 5; leftMargin: 8 }
-                    text: I18n.t("CPU YÜKÜ", "CPU LOAD")
-                    color: Theme.textSecondary
-                    font.family: Theme.fontMono
-                    font.pixelSize: Theme.fontSizeXS
-                    font.bold: true
-                    z: 2
-                }
-
-                Sparkline {
+                RowLayout {
                     anchors.fill: parent
-                    anchors.margins: 4
-                    value: PerformanceState.cpuPercent
-                    max: 100
-                    samples: 36
-                    intervalMs: 1200
-                    active: IslandState.expanded && IslandState.activeTab === "home"
-                    lineColor: Theme.accent
-                    fillOpacity: 0.22
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 6
+
+                    Text {
+                        text: HealthState.hasCritical ? "󰅚" : (HealthState.hasAlerts ? "󰀦" : "󰄬")
+                        color: HealthState.hasCritical ? Theme.danger : (HealthState.hasAlerts ? Theme.warning : Theme.success)
+                        font.family: Theme.fontMono
+                        font.pixelSize: Theme.iconSm
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: HealthState.hasAlerts
+                            ? HealthState.badgeText
+                            : I18n.t("Sistem Sağlıklı", "System Healthy")
+                        color: HealthState.hasCritical ? Theme.danger : (HealthState.hasAlerts ? Theme.warning : Theme.textPrimary)
+                        font.family: Theme.fontMono
+                        font.pixelSize: Theme.fontSizeXS
+                        font.bold: HealthState.hasAlerts
+                        elide: Text.ElideRight
+                    }
+
+                    Text {
+                        visible: HealthState.telemetry.nvmeTempC > 0
+                        text: "NVMe " + HealthState.telemetry.nvmeTempC + "°C"
+                        color: HealthState.telemetry.nvmeTempC >= 70 ? Theme.warning : Theme.textMuted
+                        font.family: Theme.fontMono
+                        font.pixelSize: Theme.fontSizeXS
+                    }
+                }
+
+                MouseArea {
+                    id: healthMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        IslandState.close()
+                        SettingsState.openHealth()
+                    }
+                }
+            }
+
+            Item { Layout.fillHeight: true }
+
+            // Kompakt Hava Durumu Seridi (tiklaninca Takvim / Detayli Hava sekmesi)
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: Theme.scaled(42)
+                radius: root.solid ? 0 : Theme.scaled(8)
+                color: weatherStripMa.containsMouse ? Theme.surfaceHover : Theme.bgDark
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 10
+                    spacing: 8
+
+                    Text {
+                        text: WeatherState.conditionGlyph
+                        font.pixelSize: Theme.fontPx(20)
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: WeatherState.formatTemp(WeatherState.tempC) + "  ·  " + WeatherState.conditionText
+                            color: Theme.textPrimary
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSizeSmall
+                            font.bold: true
+                            elide: Text.ElideRight
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: WeatherState.city + "  ·  󰖎 " + WeatherState.humidity + "%  󰖝 " + WeatherState.windSpeed + " km/h"
+                            color: Theme.textMuted
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.fontSizeXS
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    Text {
+                        text: "›"
+                        color: Theme.textMuted
+                        font.family: Theme.fontMono
+                        font.pixelSize: Theme.fontSizeLarge
+                    }
+                }
+
+                MouseArea {
+                    id: weatherStripMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: IslandState.setTab("calendar")
                 }
             }
         }

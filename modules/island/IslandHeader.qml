@@ -262,22 +262,6 @@ Item {
             }
 
             QuickBtn {
-                icon: "󰑋"
-                hint: I18n.t("Ekran Kaydı", "Screen Record")
-                onTriggered: {
-                    IslandState.close()
-                    Quickshell.execDetached(["enyxma-record", "panel", "toggle"])
-                }
-            }
-
-            QuickBtn {
-                icon: "󰅶"
-                hint: SettingsState.keepAwake ? I18n.t("Uyanık Tut: Açık", "Keep Awake: On") : I18n.t("Uyanık Tut", "Keep Awake")
-                active: SettingsState.keepAwake
-                onTriggered: SettingsState.toggleKeepAwake()
-            }
-
-            QuickBtn {
                 icon: "󰐃"
                 hint: IslandState.pinned ? I18n.t("Sabitlemeyi Kaldır", "Unpin Island") : I18n.t("Ada'yı Sabitle", "Pin Island")
                 active: IslandState.pinned
