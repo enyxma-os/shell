@@ -120,7 +120,14 @@ Item {
                     color: Theme.surface1
                     border.color: Theme.accent
                     border.width: 1
-                    Text { anchors.centerIn: parent; text: "󰈈"; color: Theme.accent; font.family: Theme.fontMono; font.pixelSize: Theme.iconSm }
+                    EnyxmaGlyph {
+                        anchors.centerIn: parent
+                        glyph: SettingsState.brandMark
+                        tint: Theme.accent
+                        size: Theme.iconSm
+                        strokeWidth: 2.0
+                        sharp: StyleTokens.isSolid
+                    }
                 }
 
                 Column {

@@ -106,6 +106,189 @@ Flickable {
             }
         }
 
+        // Alt sekme 0: Marka Damgasi ve Calisma Alani Simgeleri
+        SettingsCard {
+            visible: root.subTab === 0
+            title: I18n.t("Marka ve Çalışma Alanı Simgeleri", "Brand & Workspace Glyphs")
+            subtitle: I18n.t("Üst çubuk marka damgası ve Göktürk / rakam / nokta çalışma alanı stili", "Top bar brand mark and Orkhon / numeric / dot workspace indicators")
+
+            // 1. Marka Damgasi Secici
+            Column {
+                width: parent.width
+                spacing: 8
+
+                Text {
+                    text: StyleTokens.isSolid
+                        ? I18n.upper(I18n.t("Marka Damgası", "Brand Mark"))
+                        : I18n.t("Marka Damgası", "Brand Mark")
+                    color: Theme.textSecondary
+                    font.family: StyleTokens.isSolid ? Theme.fontMono : Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeXS
+                    font.bold: true
+                }
+
+                RowLayout {
+                    width: parent.width
+                    height: Theme.scaled(40)
+                    spacing: 8
+
+                    Repeater {
+                        model: [
+                            { id: "tamga",  label: I18n.t("Enyxma Damgası", "Enyxma Tamga") },
+                            { id: "tengri", label: I18n.t("Orhun Damgası",  "Orkhon Rune")  },
+                            { id: "spark",  label: I18n.t("Yıldız",         "Spark")        }
+                        ]
+
+                        delegate: Rectangle {
+                            id: bmBtn
+                            required property var modelData
+                            readonly property bool active: SettingsState.brandMark === modelData.id
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: Theme.scaled(40)
+                            radius: root.r
+                            color: active
+                                ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.16)
+                                : (bmMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
+                            border.color: active
+                                ? Theme.accent
+                                : (bmMa.containsMouse ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.4))
+                            border.width: 1
+
+                            Row {
+                                anchors.centerIn: parent
+                                spacing: 7
+
+                                EnyxmaGlyph {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    glyph: bmBtn.modelData.id
+                                    tint: bmBtn.active ? Theme.accent : Theme.textPrimary
+                                    size: Theme.scaled(16)
+                                    strokeWidth: 2.0
+                                    sharp: StyleTokens.isSolid
+                                }
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: bmBtn.modelData.label
+                                    color: bmBtn.active ? Theme.accent : Theme.textPrimary
+                                    font.family: StyleTokens.isSolid ? Theme.fontMono : Theme.fontFamily
+                                    font.pixelSize: Theme.fontSizeXS
+                                    font.bold: bmBtn.active
+                                }
+                            }
+
+                            MouseArea {
+                                id: bmMa
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: SettingsState.setBrandMark(bmBtn.modelData.id)
+                            }
+                        }
+                    }
+                }
+            }
+
+            Item { width: parent.width; height: 6 }
+            Rectangle { width: parent.width; height: 1; color: Theme.borderSubtle; opacity: 0.18 }
+            Item { width: parent.width; height: 4 }
+
+            // 2. Calisma Alani Stili Secici
+            Column {
+                width: parent.width
+                spacing: 8
+
+                Text {
+                    text: StyleTokens.isSolid
+                        ? I18n.upper(I18n.t("Çalışma Alanı İşaretleri", "Workspace Indicators"))
+                        : I18n.t("Çalışma Alanı İşaretleri", "Workspace Indicators")
+                    color: Theme.textSecondary
+                    font.family: StyleTokens.isSolid ? Theme.fontMono : Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeXS
+                    font.bold: true
+                }
+
+                RowLayout {
+                    width: parent.width
+                    height: Theme.scaled(40)
+                    spacing: 8
+
+                    Repeater {
+                        model: [
+                            { id: "tamga",   label: I18n.t("Göktürk",  "Orkhon")  },
+                            { id: "numbers", label: I18n.t("Rakamlar", "Numbers") },
+                            { id: "dots",    label: I18n.t("Noktalar", "Dots")    }
+                        ]
+
+                        delegate: Rectangle {
+                            id: wsBtn
+                            required property var modelData
+                            readonly property bool active: SettingsState.workspaceLabelStyle === modelData.id
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: Theme.scaled(40)
+                            radius: root.r
+                            color: active
+                                ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.16)
+                                : (wsBtnMa.containsMouse ? Theme.surfaceHover : Theme.surface1)
+                            border.color: active
+                                ? Theme.accent
+                                : (wsBtnMa.containsMouse ? Theme.accent : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.4))
+                            border.width: 1
+
+                            Row {
+                                anchors.centerIn: parent
+                                spacing: 7
+
+                                EnyxmaGlyph {
+                                    visible: wsBtn.modelData.id === "tamga"
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    glyph: "ws9"
+                                    tint: wsBtn.active ? Theme.accent : Theme.textPrimary
+                                    size: Theme.scaled(14)
+                                    strokeWidth: 2.0
+                                    sharp: StyleTokens.isSolid
+                                }
+
+                                Text {
+                                    visible: wsBtn.modelData.id === "numbers"
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: "01"
+                                    color: wsBtn.active ? Theme.accent : Theme.textPrimary
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: Theme.fontSizeXS
+                                    font.bold: true
+                                }
+
+                                Rectangle {
+                                    visible: wsBtn.modelData.id === "dots"
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 14; height: 7; radius: StyleTokens.isSolid ? 0 : 4
+                                    color: wsBtn.active ? Theme.accent : Theme.textPrimary
+                                }
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: wsBtn.modelData.label
+                                    color: wsBtn.active ? Theme.accent : Theme.textPrimary
+                                    font.family: StyleTokens.isSolid ? Theme.fontMono : Theme.fontFamily
+                                    font.pixelSize: Theme.fontSizeXS
+                                    font.bold: wsBtn.active
+                                }
+                            }
+
+                            MouseArea {
+                                id: wsBtnMa
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: SettingsState.setWorkspaceLabelStyle(wsBtn.modelData.id)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // Alt sekme 1: Sol ve Orta Moduller
         SettingsCard {
             visible: root.subTab === 1

@@ -51,6 +51,20 @@ Singleton {
     property bool reduceMotion: false
     property bool barVisible: true
     property int barHeightOffset: 0
+    property string brandMark: "tamga"            // tamga | tengri | spark
+    property string workspaceLabelStyle: "tamga"  // tamga | numbers | dots
+
+    function normalizeBrandMark(id) {
+        var s = String(id || "").trim().toLowerCase()
+        if (s === "tengri" || s === "spark") return s
+        return "tamga"
+    }
+
+    function normalizeWorkspaceLabelStyle(id) {
+        var s = String(id || "").trim().toLowerCase()
+        if (s === "numbers" || s === "dots") return s
+        return "tamga"
+    }
 
     function normalizeStyleProfile(id) {
         var s = String(id || "").trim().toLowerCase()
@@ -258,6 +272,7 @@ Singleton {
         { tab: "appearance", title: "Hyprland Window Geometry",      keywords: "rounding gaps border blur opacity shadow animations" },
         { tab: "appearance", title: "Low Power & Reduce Motion",     keywords: "animation reduce motion low power performance vm battery" },
         { tab: "bar",        title: "Top Bar Visibility & Height",   keywords: "top bar height visible hide show" },
+        { tab: "bar",        title: "Brand Mark & Workspace Glyphs", keywords: "brand logo icon glyph tamga orkhon gokturk turkic runic tengri spark workspace numbers dots" },
         { tab: "bar",        title: "Top Bar Modules & Order",       keywords: "workspaces window title clock seconds quick shelf island notch cava spectrum notifications telemetry capsule network audio power screentime tray" },
         { tab: "display",    title: "Monitors, VRR & Night Light",   keywords: "resolution refresh rate hz scale monitor vrr adaptive sync hdr night light hyprsunset kelvin" },
         { tab: "display",    title: "Keyboard & Pointer",            keywords: "keyboard layout tr us de repeat rate delay mouse sensitivity natural scroll touchpad" },
@@ -276,6 +291,7 @@ Singleton {
         { tab: "appearance", title: "Hyprland Pencere Geometrisi",   keywords: "köşe yuvarlaklık rounding boşluk gaps kenarlık border bulanıklık blur opaklık opacity gölge shadow animasyon" },
         { tab: "appearance", title: "Düşük Güç ve Hareket Azalt",    keywords: "animasyon reduce motion düşük güç performans vm pil" },
         { tab: "bar",        title: "Üst Çubuk Görünürlük ve Boyut", keywords: "üst çubuk yükseklik görünür gizle göster" },
+        { tab: "bar",        title: "Marka Damgası ve Çalışma Alanı Simgeleri", keywords: "marka logo ikon simge damga tamga orhun göktürk tengri yıldız çalışma alanı rakam nokta" },
         { tab: "bar",        title: "Üst Çubuk Modülleri ve Sıra",   keywords: "çalışma alanları pencere adı saat saniye hızlı raf telemetri kapsül ağ ses güç ekran süresi bildirim tepsi" },
         { tab: "display",    title: "Monitör, VRR ve Gece Işığı",    keywords: "çözünürlük yenileme hızı hz ölçek scale monitör vrr adaptive sync hdr gece ışığı hyprsunset kelvin" },
         { tab: "display",    title: "Klavye ve Fare",                keywords: "klavye düzeni tr us de tekrar hızı gecikme fare hassasiyet doğal kaydırma" },
@@ -373,6 +389,8 @@ Singleton {
             reduceMotion: root.reduceMotion,
             barVisible: root.barVisible,
             barHeightOffset: root.barHeightOffset,
+            brandMark: root.brandMark,
+            workspaceLabelStyle: root.workspaceLabelStyle,
             customHyprStyle: root.customHyprStyle,
             customHyprRounding: root.customHyprRounding,
             hyprRounding: root.hyprRounding,
@@ -468,6 +486,22 @@ Singleton {
             root.barHeightOffset = next
             root.save()
         }
+    }
+
+    function setBrandMark(markId) {
+        var next = root.normalizeBrandMark(markId)
+        if (next === root.brandMark) return
+        recordUndo(I18n.t("Marka damgası değişti", "Brand mark changed"))
+        root.brandMark = next
+        root.save()
+    }
+
+    function setWorkspaceLabelStyle(styleId) {
+        var next = root.normalizeWorkspaceLabelStyle(styleId)
+        if (next === root.workspaceLabelStyle) return
+        recordUndo(I18n.t("Çalışma alanı stili değişti", "Workspace style changed"))
+        root.workspaceLabelStyle = next
+        root.save()
     }
 
     function setUiScale(scaleVal) {
@@ -1113,6 +1147,8 @@ Singleton {
             if (typeof d.reduceMotion === "boolean") root.reduceMotion = d.reduceMotion
             if (typeof d.barVisible === "boolean") root.barVisible = d.barVisible
             if (typeof d.barHeightOffset === "number") root.barHeightOffset = Math.max(-4, Math.min(8, Math.round(d.barHeightOffset)))
+            if (typeof d.brandMark === "string") root.brandMark = root.normalizeBrandMark(d.brandMark)
+            if (typeof d.workspaceLabelStyle === "string") root.workspaceLabelStyle = root.normalizeWorkspaceLabelStyle(d.workspaceLabelStyle)
             if (typeof d.customHyprStyle === "boolean") root.customHyprStyle = d.customHyprStyle
             if (typeof d.customHyprRounding === "boolean") root.customHyprRounding = d.customHyprRounding
             if (typeof d.hyprRounding === "number") root.hyprRounding = Math.max(0, Math.min(24, Math.round(d.hyprRounding)))

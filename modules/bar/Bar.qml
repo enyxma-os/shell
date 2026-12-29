@@ -145,11 +145,12 @@ Rectangle {
                 else SettingsState.toggle()
             }
 
-            Text {
-                text: root.solid ? "󰈈" : "✦"
-                color: root.solid ? Theme.accent : ((SettingsState.isOpen || LauncherState.isOpen) ? Theme.accent : Theme.textPrimary)
-                font.family: root.solid ? Theme.fontMono : Theme.fontDisplay
-                font.pixelSize: Theme.fontSizeNormal
+            EnyxmaGlyph {
+                glyph: SettingsState.brandMark
+                tint: root.solid ? Theme.accent : ((SettingsState.isOpen || LauncherState.isOpen) ? Theme.accent : Theme.textPrimary)
+                size: Theme.scaled(16)
+                strokeWidth: 2.0
+                sharp: root.solid
             }
 
             Text {

@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import "../../services"
+import "../../widgets"
 
 /**
  * ProfileTab — Enyxma OS hafif Sistem Dosyasi ve Kimlik acilis sayfasi.
@@ -98,12 +99,13 @@ Flickable {
                     visible: faceImg.status !== Image.Ready
                     spacing: 2
 
-                    Text {
+                    EnyxmaGlyph {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "󰈈"
-                        color: Theme.accent
-                        font.family: Theme.fontMono
-                        font.pixelSize: Theme.fontPx(28)
+                        glyph: SettingsState.brandMark
+                        tint: Theme.accent
+                        size: Theme.fontPx(28)
+                        strokeWidth: 1.9
+                        sharp: StyleTokens.isSolid
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter

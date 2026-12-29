@@ -2,16 +2,27 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
 import "../../services"
+import "../../widgets"
 
 /**
  * Workspaces — Tek Dosyalı Çalışma Alanı ve Özel Alan (Magic) Göstergesi.
- * Hem Solid numaralı hücre hem Glass genişleyen hap stilinde dolu alanları gösterir.
+ * Sayılar, Göktürk/Orhun damgaları veya minimal noktalar arasında Ayarlar'dan seçilebilir.
  */
 RowLayout {
     id: root
-    spacing: StyleTokens.workspaceStyle === "cells" ? 3 : Theme.spacingXS
+    spacing: root.cellMode ? 3 : Theme.spacingXS
 
     readonly property bool cellMode: StyleTokens.workspaceStyle === "cells"
+    readonly property string labelStyle: SettingsState.workspaceLabelStyle // tamga | numbers | dots
+    readonly property bool isTamga: labelStyle === "tamga"
+    readonly property bool isDots: labelStyle === "dots"
+    readonly property bool isNumbers: labelStyle === "numbers"
+
+    function wsGlyphFor(id) {
+        if (id >= 1 && id <= 9) return "ws" + id
+        if (id === 10) return "ws0"
+        return "ws" + (((id - 1) % 9) + 1)
+    }
 
     Repeater {
         model: HyprlandState.workspaceSlots
@@ -23,15 +34,21 @@ RowLayout {
             readonly property bool isFocused: wsId === HyprlandState.focusedWorkspaceId
             readonly property bool isOccupied: HyprlandState.isOccupied(wsId)
 
-            implicitWidth: root.cellMode ? Theme.scaled(28) : (isFocused ? Theme.scaled(28) : (isOccupied ? Theme.scaled(14) : Theme.scaled(10)))
-            implicitHeight: root.cellMode ? Theme.scaled(22) : Theme.scaled(10)
-            radius: root.cellMode ? 0 : (height / 2)
+            implicitWidth: root.isDots
+                ? (isFocused ? Theme.scaled(26) : (isOccupied ? Theme.scaled(12) : Theme.scaled(8)))
+                : (root.cellMode ? Theme.scaled(28) : (isFocused ? Theme.scaled(28) : Theme.scaled(22)))
+            implicitHeight: root.isDots
+                ? Theme.scaled(9)
+                : (root.cellMode ? Theme.scaled(22) : Theme.scaled(20))
+            radius: root.isDots
+                ? (root.cellMode ? 0 : (height / 2))
+                : (root.cellMode ? 0 : (height / 2))
 
             color: isFocused
                 ? Theme.accent
                 : (isOccupied
-                    ? (wsMouse.containsMouse ? Theme.surfaceActive : (root.cellMode ? Theme.surface1 : Theme.textSecondary))
-                    : (wsMouse.containsMouse ? Theme.surfaceHover : (root.cellMode ? "transparent" : Theme.surface1)))
+                    ? (wsMouse.containsMouse ? Theme.surfaceActive : (root.isDots ? Theme.textSecondary : Theme.surface1))
+                    : (wsMouse.containsMouse ? Theme.surfaceHover : (root.cellMode ? "transparent" : (root.isDots ? Theme.surface1 : "transparent"))))
 
             border.color: isFocused
                 ? Theme.accent
@@ -48,8 +65,20 @@ RowLayout {
                 ColorAnimation { duration: Theme.animNormal; easing.type: Easing.OutQuint }
             }
 
+            EnyxmaGlyph {
+                visible: root.isTamga
+                anchors.centerIn: parent
+                glyph: root.wsGlyphFor(wsItem.wsId)
+                tint: wsItem.isFocused
+                    ? Theme.accentOn
+                    : (wsItem.isOccupied ? Theme.textPrimary : Theme.textMuted)
+                size: Theme.scaled(14)
+                strokeWidth: wsItem.isFocused ? 2.2 : 1.9
+                sharp: root.cellMode
+            }
+
             Text {
-                visible: root.cellMode
+                visible: root.isNumbers
                 anchors.centerIn: parent
                 text: wsItem.wsId < 10 ? ("0" + wsItem.wsId) : ("" + wsItem.wsId)
                 color: wsItem.isFocused
@@ -61,7 +90,7 @@ RowLayout {
             }
 
             Rectangle {
-                visible: root.cellMode && wsItem.isOccupied && !wsItem.isFocused
+                visible: !root.isDots && root.cellMode && wsItem.isOccupied && !wsItem.isFocused
                 anchors { top: parent.top; right: parent.right; margins: 2 }
                 width: 3
                 height: 3
