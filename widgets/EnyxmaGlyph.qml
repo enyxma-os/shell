@@ -1,11 +1,11 @@
 import QtQuick
-import QtQuick.Shapes
 
 /**
- * EnyxmaGlyph — Font bagimsiz, GPU vektorlu Orhun / Gokturk damga ve marka ikonu.
+ * EnyxmaGlyph — Font bagimsiz, kararli 2D Canvas vektor Orhun / Gokturk damga ikonu.
  *
- * Hicbir harici Unicode fontuna (Noto Sans Old Turkic vb.) ihtiyac duymaz;
- * NixOS, Fedora ve Arch uzerinde her boyutta keskin cizilir.
+ * QtQuick.Shapes CurveRenderer'in dinamik strokeWidth/scale degisimlerindeki GPU
+ * bozulma hatasini tamamen ortadan kaldirir; harici Unicode fontu veya qtsvg
+ * eklentisi gerektirmez, NixOS/Fedora/Arch uzerinde her boyutta keskin cizilir.
  */
 Item {
     id: root
@@ -19,47 +19,85 @@ Item {
     implicitWidth: size
     implicitHeight: size
 
-    readonly property real vb: 24
-
-    readonly property var paths: ({
+    // Her damga 24x24 izgarada [x0, y0, x1, y1, ...] coklu cizgi segmentlerinden olusur
+    readonly property var strokes: ({
         // ── Ana Marka Damgalari ──────────────────────────────────────
-        // Enyxma Orhun Damgasi (dikey omurga + keskin E/X runik kanatlar)
-        "tamga":  "M12 3V21 M6 7L12 12L18 7 M6 17L12 12L18 17 M6 5V9 M18 15V19",
-        // Saf Orhun T / Tengri Damgasi
-        "tengri": "M12 4V20 M6 9L12 4L18 9 M7 15H17",
-        // Minimalist Dort Uclu Yildiz
-        "spark":  "M12 3L14.5 9.5L21 12L14.5 14.5L12 21L9.5 14.5L3 12L9.5 9.5Z",
+        "tamga":  [
+            [12, 3, 12, 21],
+            [6, 7, 12, 12, 18, 7],
+            [6, 17, 12, 12, 18, 17],
+            [6, 5, 6, 9],
+            [18, 15, 18, 19]
+        ],
+        "tengri": [
+            [12, 4, 12, 20],
+            [6, 9, 12, 4, 18, 9],
+            [7, 15, 17, 15]
+        ],
+        "spark":  [
+            [12, 3, 14.5, 9.5, 21, 12, 14.5, 14.5, 12, 21, 9.5, 14.5, 3, 12, 9.5, 9.5, 12, 3]
+        ],
 
         // ── Calisma Alani Gokturk Damgalari (1..10) ──────────────────
-        "ws1": "M16 4V20 M8 10L16 4 M8 16L16 10",
-        "ws2": "M12 4V20 M12 8L18 4 M12 14L6 10",
-        "ws3": "M7 5V19 M17 5V19 M7 12H17 M12 5V12",
-        "ws4": "M12 4V20 M6 12L12 4L18 12 M7 18H17",
-        "ws5": "M12 4V20 M6 8L12 12L18 8 M6 16L12 12L18 16",
-        "ws6": "M7 6V16L12 20L17 16V6",
-        "ws7": "M8 4V20 M8 12L16 5 M8 12L16 19",
-        "ws8": "M8 4V20 M16 4V20 M8 9L16 15",
-        "ws9": "M12 4V20 M6 9L12 4L18 9 M7 15H17",
-        "ws0": "M6 6H18L6 18H18 M12 6V18"
+        "ws1": [ [16, 4, 16, 20], [8, 10, 16, 4], [8, 16, 16, 10] ],
+        "ws2": [ [12, 4, 12, 20], [12, 8, 18, 4], [12, 14, 6, 10] ],
+        "ws3": [ [7, 5, 7, 19], [17, 5, 17, 19], [7, 12, 17, 12], [12, 5, 12, 12] ],
+        "ws4": [ [12, 4, 12, 20], [6, 12, 12, 4, 18, 12], [7, 18, 17, 18] ],
+        "ws5": [ [12, 4, 12, 20], [6, 8, 12, 12, 18, 8], [6, 16, 12, 12, 18, 16] ],
+        "ws6": [ [7, 6, 7, 16, 12, 20, 17, 16, 17, 6] ],
+        "ws7": [ [8, 4, 8, 20], [8, 12, 16, 5], [8, 12, 16, 19] ],
+        "ws8": [ [8, 4, 8, 20], [16, 4, 16, 20], [8, 9, 16, 15] ],
+        "ws9": [ [12, 4, 12, 20], [6, 9, 12, 4, 18, 9], [7, 15, 17, 15] ],
+        "ws0": [ [6, 6, 18, 6, 6, 18, 18, 18], [12, 6, 12, 18] ]
     })
 
-    readonly property string svgPath: paths[glyph] !== undefined ? paths[glyph] : paths["tamga"]
+    onGlyphChanged: canvas.requestPaint()
+    onTintChanged: canvas.requestPaint()
+    onSizeChanged: canvas.requestPaint()
+    onStrokeWidthChanged: canvas.requestPaint()
+    onSharpChanged: canvas.requestPaint()
+    onVisibleChanged: if (visible) canvas.requestPaint()
 
-    Shape {
+    Canvas {
+        id: canvas
         anchors.centerIn: parent
-        width: root.vb
-        height: root.vb
-        scale: root.size / root.vb
-        preferredRendererType: Shape.CurveRenderer
+        width: Math.max(1, Math.round(root.size))
+        height: Math.max(1, Math.round(root.size))
         antialiasing: true
+        smooth: true
 
-        ShapePath {
-            strokeColor: root.tint
-            strokeWidth: root.strokeWidth
-            fillColor: root.glyph === "spark" ? root.tint : "transparent"
-            capStyle: root.sharp ? ShapePath.SquareCap : ShapePath.RoundCap
-            joinStyle: root.sharp ? ShapePath.MiterJoin : ShapePath.RoundJoin
-            PathSvg { path: root.svgPath }
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.setTransform(1, 0, 0, 1, 0, 0)
+            ctx.clearRect(0, 0, width, height)
+
+            var s = width / 24.0
+            ctx.scale(s, s)
+
+            var segs = root.strokes[root.glyph] || root.strokes["tamga"]
+            ctx.strokeStyle = root.tint
+            ctx.fillStyle = root.tint
+            ctx.lineWidth = root.strokeWidth
+            ctx.lineCap = root.sharp ? "square" : "round"
+            ctx.lineJoin = root.sharp ? "miter" : "round"
+            ctx.miterLimit = 4
+
+            ctx.beginPath()
+            for (var i = 0; i < segs.length; i++) {
+                var pts = segs[i]
+                if (pts.length < 4) continue
+                ctx.moveTo(pts[0], pts[1])
+                for (var j = 2; j < pts.length; j += 2) {
+                    ctx.lineTo(pts[j], pts[j + 1])
+                }
+            }
+
+            if (root.glyph === "spark") {
+                ctx.closePath()
+                ctx.fill()
+            } else {
+                ctx.stroke()
+            }
         }
     }
 }

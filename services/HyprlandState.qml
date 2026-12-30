@@ -12,7 +12,9 @@ Singleton {
     readonly property bool isFullscreen: Hyprland.focusedWorkspace?.hasFullscreen ?? false
 
     // En az 4 sabit calisma alani (01..04) + varsa daha yuksek dolu/aktif alanlar
-    readonly property var workspaceSlots: {
+    // Yalnizca ID listesi gercekten degistiginde yeniden uretilir; odak gecislerinde
+    // Repeater'in tum hucreleri gereksiz yere yikip kurmasini engeller.
+    readonly property string workspaceIdsKey: {
         const seen = {}
         for (let i = 1; i <= 4; i++) seen[i] = true
         const wsList = Hyprland.workspaces ? Hyprland.workspaces.values : []
@@ -22,8 +24,23 @@ Singleton {
         }
         const ids = Object.keys(seen).map(k => parseInt(k, 10)).filter(n => n > 0)
         ids.sort((a, b) => a - b)
-        return ids.map(id => ({ id: id }))
+        return ids.join(",")
     }
+
+    property var workspaceSlots: [ { id: 1 }, { id: 2 }, { id: 3 }, { id: 4 } ]
+
+    function rebuildWorkspaceSlots() {
+        const parts = root.workspaceIdsKey.split(",")
+        const next = []
+        for (let i = 0; i < parts.length; i++) {
+            const n = parseInt(parts[i], 10)
+            if (n > 0) next.push({ id: n })
+        }
+        if (next.length > 0) root.workspaceSlots = next
+    }
+
+    onWorkspaceIdsKeyChanged: root.rebuildWorkspaceSlots()
+    Component.onCompleted: root.rebuildWorkspaceSlots()
 
     // Acik pencereleri olan calisma alanlari kumesi
     readonly property var occupiedWorkspaceIds: {
