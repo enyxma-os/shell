@@ -259,11 +259,18 @@ Flickable {
                                     font.bold: true
                                 }
 
-                                Rectangle {
+                                Row {
                                     visible: wsBtn.modelData.id === "dots"
                                     anchors.verticalCenter: parent.verticalCenter
-                                    width: 14; height: 7; radius: StyleTokens.isSolid ? 0 : 4
-                                    color: wsBtn.active ? Theme.accent : Theme.textPrimary
+                                    spacing: 3
+                                    Rectangle {
+                                        width: 12; height: 6; radius: 3
+                                        color: wsBtn.active ? Theme.accent : Theme.textPrimary
+                                    }
+                                    Rectangle {
+                                        width: 6; height: 6; radius: 3
+                                        color: wsBtn.active ? Theme.accent : Theme.textMuted
+                                    }
                                 }
 
                                 Text {

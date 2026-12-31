@@ -10,7 +10,7 @@ import "../../widgets"
  */
 RowLayout {
     id: root
-    spacing: root.cellMode ? 3 : Theme.spacingXS
+    spacing: root.isDots ? Theme.spacingXS : (root.cellMode ? 3 : Theme.spacingXS)
 
     readonly property bool cellMode: StyleTokens.workspaceStyle === "cells"
     readonly property string labelStyle: SettingsState.workspaceLabelStyle // tamga | numbers | dots
@@ -35,33 +35,35 @@ RowLayout {
             readonly property bool isOccupied: HyprlandState.isOccupied(wsId)
 
             implicitWidth: root.isDots
-                ? (isFocused ? Theme.scaled(26) : (isOccupied ? Theme.scaled(12) : Theme.scaled(8)))
+                ? (isFocused ? Theme.scaled(24) : (isOccupied ? Theme.scaled(10) : Theme.scaled(8)))
                 : (root.cellMode ? Theme.scaled(28) : (isFocused ? Theme.scaled(28) : Theme.scaled(22)))
             implicitHeight: root.isDots
-                ? Theme.scaled(9)
+                ? Theme.scaled(8)
                 : (root.cellMode ? Theme.scaled(22) : Theme.scaled(20))
             radius: root.isDots
-                ? (root.cellMode ? 0 : (height / 2))
+                ? (height / 2)
                 : (root.cellMode ? 0 : (height / 2))
 
             color: isFocused
                 ? Theme.accent
                 : (isOccupied
                     ? (wsMouse.containsMouse ? Theme.surfaceActive : (root.isDots ? Theme.textSecondary : Theme.surface1))
-                    : (wsMouse.containsMouse ? Theme.surfaceHover : (root.cellMode ? "transparent" : (root.isDots ? Theme.surface1 : "transparent"))))
+                    : (wsMouse.containsMouse ? Theme.surfaceHover : (root.isDots ? Theme.surface2 : (root.cellMode ? "transparent" : "transparent"))))
 
-            border.color: isFocused
-                ? Theme.accent
-                : (isOccupied ? Theme.borderSubtle : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35))
-            border.width: 1
+            border.color: root.isDots
+                ? (isFocused ? Theme.accent : "transparent")
+                : (isFocused
+                    ? Theme.accent
+                    : (isOccupied ? Theme.borderSubtle : Qt.rgba(Theme.borderSubtle.r, Theme.borderSubtle.g, Theme.borderSubtle.b, 0.35)))
+            border.width: root.isDots ? 0 : 1
 
             Behavior on implicitWidth {
-                enabled: !root.cellMode && !Theme.reduceMotion
+                enabled: (root.isDots || !root.cellMode) && !Theme.reduceMotion
                 NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutQuint }
             }
 
             Behavior on color {
-                enabled: !root.cellMode && !Theme.reduceMotion
+                enabled: (root.isDots || !root.cellMode) && !Theme.reduceMotion
                 ColorAnimation { duration: Theme.animNormal; easing.type: Easing.OutQuint }
             }
 
